@@ -436,5 +436,11 @@
     "value_krw": 41344091,
     "return_pct": 16.61,
     "return_price_pct": 20.72
+  },
+  {
+    "date": "2026-12-01",
+    "value_krw": 41244056,
+    "return_pct": 16.36,
+    "return_price_pct": 22.1
   }
 ]
