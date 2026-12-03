@@ -1,8 +1,8 @@
 {
-  "as_of": "2026-12-03T01:58:34+09:00",
+  "as_of": "2026-12-04T06:07:30+09:00",
   "fx": {
-    "USD": 1326.34,
-    "JPY": 8.217
+    "USD": 1317.97,
+    "JPY": 8.175
   },
   "positions": [
     {
@@ -14,29 +14,29 @@
       "qty": 40,
       "buy_price": 72.0378,
       "buy_fx": 1444.0827,
-      "price": 70.635,
-      "fx": 1326.34,
+      "price": 70.64,
+      "fx": 1317.97,
       "cost_krw": 4161142,
-      "value_krw": 3747441,
-      "profit_krw": -413701,
-      "profit_price_krw": -81030,
-      "return_pct": -9.94,
-      "return_price_pct": -1.95,
+      "value_krw": 3724056,
+      "profit_krw": -437086,
+      "profit_price_krw": -80742,
+      "return_pct": -10.5,
+      "return_price_pct": -1.94,
       "periods": {
-        "d1": -0.05,
-        "w1": -1.35,
-        "m1": -0.97,
-        "y1": -1.35,
-        "ytd": -1.35
+        "d1": 0.0,
+        "w1": -1.34,
+        "m1": -0.79,
+        "y1": -1.31,
+        "ytd": -1.34
       },
       "periods_fx": {
-        "d1": 0.13,
-        "w1": -2.55,
-        "m1": -0.91,
-        "y1": -11.0,
-        "ytd": -9.0
+        "d1": -0.72,
+        "w1": -3.18,
+        "m1": -2.77,
+        "y1": -11.35,
+        "ytd": -9.57
       },
-      "weight_pct": 8.99
+      "weight_pct": 8.9
     },
     {
       "ticker": "DGRO",
@@ -47,29 +47,29 @@
       "qty": 10,
       "buy_price": 73.55,
       "buy_fx": 1445.8,
-      "price": 80.5954,
-      "fx": 1326.34,
+      "price": 80.52,
+      "fx": 1317.97,
       "cost_krw": 1063386,
-      "value_krw": 1068969,
-      "profit_krw": 5583,
-      "profit_price_krw": 101863,
-      "return_pct": 0.53,
-      "return_price_pct": 9.58,
+      "value_krw": 1061229,
+      "profit_krw": -2157,
+      "profit_price_krw": 100772,
+      "return_pct": -0.2,
+      "return_price_pct": 9.48,
       "periods": {
-        "d1": 0.87,
-        "w1": 1.25,
-        "m1": -0.81,
-        "y1": 18.83,
-        "ytd": 17.73
+        "d1": 0.11,
+        "w1": 1.16,
+        "m1": -0.3,
+        "y1": 17.86,
+        "ytd": 17.62
       },
       "periods_fx": {
-        "d1": 1.05,
-        "w1": 0.02,
-        "m1": -0.74,
-        "y1": 7.2,
-        "ytd": 8.6
+        "d1": -0.61,
+        "w1": -0.73,
+        "m1": -2.29,
+        "y1": 5.86,
+        "ytd": 7.81
       },
-      "weight_pct": 2.56
+      "weight_pct": 2.54
     },
     {
       "ticker": "GPIX",
@@ -80,29 +80,29 @@
       "qty": 10,
       "buy_price": 55.52,
       "buy_fx": 1504.2,
-      "price": 53.3,
-      "fx": 1326.34,
+      "price": 53.31,
+      "fx": 1317.97,
       "cost_krw": 835132,
-      "value_krw": 706939,
-      "profit_krw": -128193,
-      "profit_price_krw": -33393,
-      "return_pct": -15.35,
-      "return_price_pct": -4.0,
+      "value_krw": 702610,
+      "profit_krw": -132522,
+      "profit_price_krw": -33243,
+      "return_pct": -15.87,
+      "return_price_pct": -3.98,
       "periods": {
-        "d1": 0.04,
-        "w1": 2.25,
-        "m1": -2.15,
-        "y1": 9.9,
-        "ytd": 9.15
+        "d1": 0.08,
+        "w1": 2.27,
+        "m1": -2.51,
+        "y1": 9.52,
+        "ytd": 9.17
       },
       "periods_fx": {
-        "d1": 0.22,
-        "w1": 1.01,
-        "m1": -2.09,
-        "y1": -0.85,
-        "ytd": 0.68
+        "d1": -0.64,
+        "w1": 0.37,
+        "m1": -4.45,
+        "y1": -1.63,
+        "ytd": 0.06
       },
-      "weight_pct": 1.7
+      "weight_pct": 1.68
     },
     {
       "ticker": "QLD",
@@ -113,29 +113,29 @@
       "qty": 120,
       "buy_price": 42.893,
       "buy_fx": 1363.86,
-      "price": 75.11,
-      "fx": 1326.34,
+      "price": 76.47,
+      "fx": 1317.97,
       "cost_krw": 7020006,
-      "value_krw": 11954567,
-      "profit_krw": 4934562,
-      "profit_price_krw": 5272737,
-      "return_pct": 70.29,
-      "return_price_pct": 75.11,
+      "value_krw": 12094220,
+      "profit_krw": 5074214,
+      "profit_price_krw": 5495319,
+      "return_pct": 72.28,
+      "return_price_pct": 78.28,
       "periods": {
-        "d1": -1.15,
-        "w1": 10.21,
-        "m1": -6.46,
-        "y1": 3.8,
-        "ytd": 6.8
+        "d1": 1.81,
+        "w1": 12.21,
+        "m1": -5.92,
+        "y1": 5.46,
+        "ytd": 8.73
       },
       "periods_fx": {
-        "d1": -0.97,
-        "w1": 8.87,
-        "m1": -6.41,
-        "y1": -6.36,
-        "ytd": -1.49
+        "d1": 1.08,
+        "w1": 10.12,
+        "m1": -7.8,
+        "y1": -5.28,
+        "ytd": -0.34
       },
-      "weight_pct": 28.68
+      "weight_pct": 28.9
     },
     {
       "ticker": "SCHD",
@@ -146,29 +146,29 @@
       "qty": 150,
       "buy_price": 26.28,
       "buy_fx": 1366.6,
-      "price": 35.72,
-      "fx": 1326.34,
+      "price": 35.58,
+      "fx": 1317.97,
       "cost_krw": 5387137,
-      "value_krw": 7106530,
-      "profit_krw": 1719393,
-      "profit_price_krw": 1935106,
-      "return_pct": 31.92,
-      "return_price_pct": 35.92,
+      "value_krw": 7034006,
+      "profit_krw": 1646869,
+      "profit_price_krw": 1906407,
+      "return_pct": 30.57,
+      "return_price_pct": 35.39,
       "periods": {
-        "d1": 1.1,
-        "w1": 1.22,
-        "m1": -0.5,
-        "y1": 34.94,
-        "ytd": 33.43
+        "d1": -0.06,
+        "w1": 0.82,
+        "m1": 0.08,
+        "y1": 32.71,
+        "ytd": 32.9
       },
       "periods_fx": {
-        "d1": 1.28,
-        "w1": -0.01,
-        "m1": -0.44,
-        "y1": 21.74,
-        "ytd": 23.07
+        "d1": -0.77,
+        "w1": -1.06,
+        "m1": -1.91,
+        "y1": 19.2,
+        "ytd": 21.82
       },
-      "weight_pct": 17.05
+      "weight_pct": 16.81
     },
     {
       "ticker": "SPYM",
@@ -179,29 +179,29 @@
       "qty": 20,
       "buy_price": 71.49,
       "buy_fx": 1382.43,
-      "price": 86.9901,
-      "fx": 1326.34,
+      "price": 87.01,
+      "fx": 1317.97,
       "cost_krw": 1976598,
-      "value_krw": 2307569,
-      "profit_krw": 330970,
-      "profit_price_krw": 428556,
-      "return_pct": 16.74,
-      "return_price_pct": 21.68,
+      "value_krw": 2293531,
+      "profit_krw": 316933,
+      "profit_price_krw": 429106,
+      "return_pct": 16.03,
+      "return_price_pct": 21.71,
       "periods": {
-        "d1": -0.01,
-        "w1": 3.11,
-        "m1": -1.73,
-        "y1": 9.68,
-        "ytd": 9.3
+        "d1": 0.05,
+        "w1": 3.13,
+        "m1": -1.99,
+        "y1": 9.22,
+        "ytd": 9.33
       },
       "periods_fx": {
-        "d1": 0.17,
-        "w1": 1.85,
-        "m1": -1.67,
-        "y1": -1.05,
-        "ytd": 0.82
+        "d1": -0.67,
+        "w1": 1.21,
+        "m1": -3.95,
+        "y1": -1.9,
+        "ytd": 0.21
       },
-      "weight_pct": 5.54
+      "weight_pct": 5.48
     },
     {
       "ticker": "TLT",
@@ -212,29 +212,29 @@
       "qty": 20,
       "buy_price": 91.18,
       "buy_fx": 1383.98,
-      "price": 79.9143,
-      "fx": 1326.34,
+      "price": 79.87,
+      "fx": 1317.97,
       "cost_krw": 2523826,
-      "value_krw": 2119871,
-      "profit_krw": -403955,
-      "profit_price_krw": -311830,
-      "return_pct": -16.01,
-      "return_price_pct": -12.36,
+      "value_krw": 2105325,
+      "profit_krw": -418501,
+      "profit_price_krw": -313056,
+      "return_pct": -16.58,
+      "return_price_pct": -12.4,
       "periods": {
-        "d1": 0.04,
-        "w1": -2.83,
-        "m1": -2.22,
-        "y1": -6.12,
-        "ytd": -4.72
+        "d1": 0.09,
+        "w1": -2.88,
+        "m1": -1.53,
+        "y1": -5.93,
+        "ytd": -4.77
       },
       "periods_fx": {
-        "d1": 0.22,
-        "w1": -4.01,
-        "m1": -2.16,
-        "y1": -15.31,
-        "ytd": -12.11
+        "d1": -0.63,
+        "w1": -4.69,
+        "m1": -3.49,
+        "y1": -15.51,
+        "ytd": -12.71
       },
-      "weight_pct": 5.09
+      "weight_pct": 5.03
     },
     {
       "ticker": "TLTW",
@@ -245,29 +245,29 @@
       "qty": 80,
       "buy_price": 22.9025,
       "buy_fx": 1469.46,
-      "price": 20.549,
-      "fx": 1326.34,
+      "price": 20.5385,
+      "fx": 1317.97,
       "cost_krw": 2692345,
-      "value_krw": 2180397,
-      "profit_krw": -511948,
-      "profit_price_krw": -276670,
-      "return_pct": -19.01,
-      "return_price_pct": -10.28,
+      "value_krw": 2165530,
+      "profit_krw": -526815,
+      "profit_price_krw": -277904,
+      "return_pct": -19.57,
+      "return_price_pct": -10.32,
       "periods": {
-        "d1": -1.11,
-        "w1": -2.75,
-        "m1": -1.66,
-        "y1": -2.3,
-        "ytd": -1.13
+        "d1": -0.01,
+        "w1": -1.9,
+        "m1": -0.27,
+        "y1": -1.23,
+        "ytd": -0.27
       },
       "periods_fx": {
-        "d1": -0.94,
-        "w1": -3.93,
-        "m1": -1.6,
-        "y1": -11.86,
-        "ytd": -8.8
+        "d1": -0.72,
+        "w1": -3.73,
+        "m1": -2.26,
+        "y1": -11.29,
+        "ytd": -8.59
       },
-      "weight_pct": 5.23
+      "weight_pct": 5.18
     },
     {
       "ticker": "USD",
@@ -278,29 +278,29 @@
       "qty": 80,
       "buy_price": 34.7681,
       "buy_fx": 1358.01,
-      "price": 45.47,
-      "fx": 1326.34,
+      "price": 47.28,
+      "fx": 1317.97,
       "cost_krw": 3777234,
-      "value_krw": 4824694,
-      "profit_krw": 1047460,
-      "profit_price_krw": 1162663,
-      "return_pct": 27.73,
-      "return_price_pct": 30.78,
+      "value_krw": 4985089,
+      "profit_krw": 1207855,
+      "profit_price_krw": 1359303,
+      "return_pct": 31.98,
+      "return_price_pct": 35.99,
       "periods": {
-        "d1": -4.29,
-        "w1": 15.49,
-        "m1": -31.13,
-        "y1": -14.35,
-        "ytd": -13.06
+        "d1": 4.28,
+        "w1": 20.09,
+        "m1": -31.69,
+        "y1": -12.06,
+        "ytd": -9.6
       },
       "periods_fx": {
-        "d1": -4.12,
-        "w1": 14.09,
-        "m1": -31.08,
-        "y1": -22.73,
-        "ytd": -19.81
+        "d1": 3.53,
+        "w1": 17.86,
+        "m1": -33.05,
+        "y1": -21.01,
+        "ytd": -17.14
       },
-      "weight_pct": 11.58
+      "weight_pct": 11.91
     },
     {
       "ticker": "VNQ",
@@ -311,29 +311,29 @@
       "qty": 10,
       "buy_price": 91.77,
       "buy_fx": 1387.6,
-      "price": 95.445,
-      "fx": 1326.34,
+      "price": 95.71,
+      "fx": 1317.97,
       "cost_krw": 1273401,
-      "value_krw": 1265925,
-      "profit_krw": -7475,
-      "profit_price_krw": 50994,
-      "return_pct": -0.59,
-      "return_price_pct": 4.0,
+      "value_krw": 1261429,
+      "profit_krw": -11971,
+      "profit_price_krw": 54671,
+      "return_pct": -0.94,
+      "return_price_pct": 4.29,
       "periods": {
-        "d1": 0.49,
-        "w1": -0.22,
-        "m1": 0.41,
-        "y1": 10.1,
-        "ytd": 10.93
+        "d1": 0.3,
+        "w1": 0.05,
+        "m1": 0.74,
+        "y1": 10.39,
+        "ytd": 11.24
       },
       "periods_fx": {
-        "d1": 0.67,
-        "w1": -1.44,
-        "m1": 0.47,
-        "y1": -0.67,
-        "ytd": 2.32
+        "d1": -0.41,
+        "w1": -1.81,
+        "m1": -1.27,
+        "y1": -0.85,
+        "ytd": 1.96
       },
-      "weight_pct": 3.04
+      "weight_pct": 3.01
     },
     {
       "ticker": "VTIP",
@@ -344,29 +344,29 @@
       "qty": 10,
       "buy_price": 49.83,
       "buy_fx": 1384.6,
-      "price": 48.6382,
-      "fx": 1326.34,
+      "price": 48.55,
+      "fx": 1317.97,
       "cost_krw": 689946,
-      "value_krw": 645108,
-      "profit_krw": -44838,
-      "profit_price_krw": -16502,
-      "return_pct": -6.5,
-      "return_price_pct": -2.39,
+      "value_krw": 639874,
+      "profit_krw": -50072,
+      "profit_price_krw": -17723,
+      "return_pct": -7.26,
+      "return_price_pct": -2.57,
       "periods": {
-        "d1": -0.0,
-        "w1": -0.17,
-        "m1": -0.43,
-        "y1": 1.73,
-        "ytd": 1.66
+        "d1": -0.12,
+        "w1": -0.35,
+        "m1": -0.51,
+        "y1": 1.5,
+        "ytd": 1.48
       },
       "periods_fx": {
-        "d1": 0.17,
-        "w1": -1.38,
-        "m1": -0.37,
-        "y1": -8.23,
-        "ytd": -6.23
+        "d1": -0.84,
+        "w1": -2.2,
+        "m1": -2.5,
+        "y1": -8.83,
+        "ytd": -6.99
       },
-      "weight_pct": 1.55
+      "weight_pct": 1.53
     },
     {
       "ticker": "1306.T",
@@ -377,29 +377,29 @@
       "qty": 600,
       "buy_price": 426.9417,
       "buy_fx": 9.1996,
-      "price": 411.9,
-      "fx": 8.217,
+      "price": 418.8,
+      "fx": 8.175,
       "cost_krw": 2356616,
-      "value_krw": 2030749,
-      "profit_krw": -325866,
-      "profit_price_krw": -83027,
-      "return_pct": -13.83,
-      "return_price_pct": -3.52,
+      "value_krw": 2054214,
+      "profit_krw": -302402,
+      "profit_price_krw": -44940,
+      "return_pct": -12.83,
+      "return_price_pct": -1.91,
       "periods": {
-        "d1": 0.98,
-        "w1": 4.04,
-        "m1": -1.08,
-        "y1": 19.91,
-        "ytd": 17.3
+        "d1": 1.9,
+        "w1": 6.11,
+        "m1": 1.4,
+        "y1": 22.1,
+        "ytd": 19.26
       },
       "periods_fx": {
-        "d1": 0.1,
-        "w1": 1.42,
-        "m1": -3.81,
-        "y1": 4.26,
-        "ytd": 4.84
+        "d1": 0.85,
+        "w1": 2.84,
+        "m1": -2.62,
+        "y1": 5.98,
+        "ytd": 6.05
       },
-      "weight_pct": 4.87
+      "weight_pct": 4.91
     },
     {
       "ticker": "1615.T",
@@ -410,29 +410,29 @@
       "qty": 120,
       "buy_price": 755.4,
       "buy_fx": 8.8324,
-      "price": 699.1,
-      "fx": 8.217,
+      "price": 709.4,
+      "fx": 8.175,
       "cost_krw": 800639,
-      "value_krw": 689341,
-      "profit_krw": -111299,
-      "profit_price_krw": -59672,
-      "return_pct": -13.9,
-      "return_price_pct": -7.45,
+      "value_krw": 695921,
+      "profit_krw": -104718,
+      "profit_price_krw": -48755,
+      "return_pct": -13.08,
+      "return_price_pct": -6.09,
       "periods": {
-        "d1": 3.68,
-        "w1": 3.45,
-        "m1": -2.7,
-        "y1": 38.59,
-        "ytd": 36.15
+        "d1": 2.8,
+        "w1": 7.27,
+        "m1": 0.24,
+        "y1": 42.55,
+        "ytd": 38.15
       },
       "periods_fx": {
-        "d1": 2.77,
-        "w1": 0.84,
-        "m1": -5.38,
-        "y1": 20.5,
-        "ytd": 21.69
+        "d1": 1.74,
+        "w1": 3.97,
+        "m1": -3.73,
+        "y1": 23.74,
+        "ytd": 22.85
       },
-      "weight_pct": 1.65
+      "weight_pct": 1.66
     },
     {
       "ticker": "USD-RP7",
@@ -444,9 +444,9 @@
       "buy_price": 1,
       "buy_fx": null,
       "price": 1.0,
-      "fx": 1326.34,
+      "fx": 1317.97,
       "cost_krw": null,
-      "value_krw": 901911,
+      "value_krw": 896220,
       "profit_krw": null,
       "profit_price_krw": null,
       "return_pct": null,
@@ -459,13 +459,13 @@
         "ytd": 0.0
       },
       "periods_fx": {
-        "d1": 0.18,
-        "w1": -1.21,
-        "m1": 0.06,
-        "y1": -9.78,
-        "ytd": -7.76
+        "d1": -0.72,
+        "w1": -1.86,
+        "m1": -2.0,
+        "y1": -10.18,
+        "ytd": -8.34
       },
-      "weight_pct": 2.16
+      "weight_pct": 2.14
     },
     {
       "ticker": "USD-CASH",
@@ -477,9 +477,9 @@
       "buy_price": 1,
       "buy_fx": null,
       "price": 1.0,
-      "fx": 1326.34,
+      "fx": 1317.97,
       "cost_krw": null,
-      "value_krw": 49075,
+      "value_krw": 48765,
       "profit_krw": null,
       "profit_price_krw": null,
       "return_pct": null,
@@ -492,11 +492,11 @@
         "ytd": 0.0
       },
       "periods_fx": {
-        "d1": 0.18,
-        "w1": -1.21,
-        "m1": 0.06,
-        "y1": -9.78,
-        "ytd": -7.76
+        "d1": -0.72,
+        "w1": -1.86,
+        "m1": -2.0,
+        "y1": -10.18,
+        "ytd": -8.34
       },
       "weight_pct": 0.12
     },
@@ -510,9 +510,9 @@
       "buy_price": 1,
       "buy_fx": null,
       "price": 1.0,
-      "fx": 8.217,
+      "fx": 8.175,
       "cost_krw": null,
-      "value_krw": 81184,
+      "value_krw": 80769,
       "profit_krw": null,
       "profit_price_krw": null,
       "return_pct": null,
@@ -525,52 +525,52 @@
         "ytd": 0.0
       },
       "periods_fx": {
-        "d1": -0.87,
-        "w1": -2.52,
-        "m1": -2.76,
-        "y1": -13.05,
-        "ytd": -10.62
+        "d1": -1.03,
+        "w1": -3.08,
+        "m1": -3.96,
+        "y1": -13.2,
+        "ytd": -11.08
       },
       "weight_pct": 0.19
     }
   ],
   "totals": {
-    "value_krw": 41680270,
+    "value_krw": 41842790,
     "cost_krw": 34557407,
-    "profit_krw": 6090693,
-    "profit_price_krw": 8089796,
-    "return_pct": 17.62,
-    "return_price_pct": 23.41,
+    "profit_krw": 6259629,
+    "profit_price_krw": 8529217,
+    "return_pct": 18.11,
+    "return_price_pct": 24.68,
     "periods": {
-      "d1": -0.58,
-      "w1": 4.68,
-      "m1": -7.27,
-      "y1": 6.15,
-      "ytd": 7.24
+      "d1": 1.16,
+      "w1": 5.85,
+      "m1": -7.04,
+      "y1": 6.88,
+      "ytd": 8.49
     },
     "periods_fx": {
-      "d1": -0.47,
-      "w1": 3.31,
-      "m1": -7.38,
-      "y1": -4.41,
-      "ytd": -1.23
+      "d1": 0.42,
+      "w1": 3.79,
+      "m1": -9.01,
+      "y1": -4.16,
+      "ytd": -0.71
     },
     "benchmark": {
       "ticker": "^GSPC",
       "name": "S&P 500",
       "periods": {
-        "d1": 0.04,
-        "w1": 3.12,
-        "m1": -1.78,
-        "y1": 8.46,
-        "ytd": 8.2
+        "d1": 0.06,
+        "w1": 3.11,
+        "m1": -2.15,
+        "y1": 8.0,
+        "ytd": 8.19
       },
       "periods_fx": {
-        "d1": 0.22,
-        "w1": 1.87,
-        "m1": -1.72,
-        "y1": -2.15,
-        "ytd": -0.19
+        "d1": -0.65,
+        "w1": 1.19,
+        "m1": -4.11,
+        "y1": -2.99,
+        "ytd": -0.84
       }
     },
     "excluded_from_return": [
