@@ -25,7 +25,7 @@
   function menu() {
     const cats = `<a data-cat="" href="${home()}">전체 글 <span>${POSTS.length}</span></a>` + Object.entries(CATS).map(([k, v]) =>
       `<a data-cat="${k}" href="${home('?c=' + k)}">${v} <span>${POSTS.filter(p => p.cat === k).length}</span></a>`).join('');
-    const ser = SERIES.map(s => `<a data-ser="${s.name}" href="${home('?s=' + enc(s.name))}">${s.name} <span>${s.posts.length}편</span></a>`).join('');
+    const ser = SERIES.map(s => `<a data-ser="${s.name}" href="${home('?s=' + enc(s.name))}">${s.name} <span>${s.posts.length}/${s.posts.length + s.plan.length}</span></a>`).join('');
     return `<p>경제학·금융·수학·컴퓨터과학 에세이</p>
       <div class="lk"><a href="https://github.com/maerchen00" target="_blank" rel="noopener">GitHub</a><a href="${ROOT}feed.xml">RSS</a><a href="#" class="mail">이메일</a></div>
       <h2>카테고리</h2><nav class="ct" aria-label="카테고리">${cats}</nav>
@@ -49,7 +49,9 @@
 
   /* ── 홈: 목록과 필터 ── */
   function list() {
-    $('#list').innerHTML = POSTS.map(p => `<div class="po" data-id="${p.id}"><div><article class="c-${p.cat}"><div class="bd"><div class="hd">${meta(p)}<h2><a href="${link(p)}">${p.title}</a></h2></div><p>${p.desc}</p>${tags(p)}</div><a class="ta" href="${link(p)}" tabindex="-1" aria-hidden="true">${thumb(p)}</a></article></div></div>`).join('');
+    $('#list').innerHTML = POSTS.map(p => `<div class="po" data-id="${p.id}"><div><article class="c-${p.cat}"><div class="bd"><div class="hd">${meta(p)}<h2><a href="${link(p)}">${p.title}</a></h2></div><p>${p.desc}</p>${tags(p)}</div><a class="ta" href="${link(p)}" tabindex="-1" aria-hidden="true">${thumb(p)}</a></article></div></div>`).join('')
+      // 시리즈를 골랐을 때만 보이는 예정 글
+      + SERIES.map(s => s.plan.map((t, i) => `<div class="po soon hide" data-id="${s.name}/${s.posts.length + i + 1}"><article><div class="bd"><div class="hd"><div class="mt" data-no="${s.posts.length + i + 1}편"><span>예정</span></div><h2>${t}</h2></div></div></article></div>`).join('')).join('');
 
     const F = { c: '', s: '', t: [], q: '' };
     const read = () => {
@@ -68,9 +70,18 @@
     /* 목록 전환: 빠질 글이 흐려지고, 남는 글은 새 자리로 미끄러지고, 들어올 글이 떠오른다 */
     const EASE = 'cubic-bezier(.3,.7,.2,1)';
     let run = 0;
+    // 시리즈에서는 1편부터 순서대로, 나머지는 최신순
+    const order = () => {
+      const s = SERIES.find(s => s.name === F.s);
+      $$('.po:not(.soon)').forEach(el => {
+        const n = s ? s.posts.indexOf(el.dataset.id) + 1 : 0, m = el.querySelector('.mt');
+        el.style.order = n || ''; n ? m.dataset.no = n + '편' : delete m.dataset.no;
+      });
+      $$('.soon').forEach(el => el.style.order = el.dataset.id.split('/').pop());
+    };
     async function swap(show, animate, toTop) {
-      const me = ++run, els = $$('.po'), on = el => show.some(p => p.id === el.dataset.id);
-      const none = $('#none');
+      const me = ++run, els = $$('.po'), on = el => el.classList.contains('soon') ? !!plan && el.dataset.id.startsWith(plan) : show.some(p => p.id === el.dataset.id);
+      const none = $('#none'), plan = F.s && !F.t.length && !F.q ? F.s + '/' : null;
       if (animate) {
         const out = els.filter(el => !el.classList.contains('hide') && !on(el));
         out.forEach(el => el.animate({ opacity: [getComputedStyle(el).opacity, 0] }, { duration: 150, easing: 'ease-out', fill: 'forwards' }));
@@ -79,12 +90,13 @@
       }
       const was = new Map(els.filter(el => !el.classList.contains('hide')).map(el => [el, el.getBoundingClientRect().top]));
       els.forEach(el => { el.getAnimations().forEach(a => a.cancel()); el.classList.toggle('hide', !on(el)); });
+      order();
       none.hidden = show.length > 0;
       if (toTop && scrollY > 160) scrollTo({ top: 0, behavior: 'instant' });
       if (!animate) return;
       if (!show.length) none.animate({ opacity: [0, 1] }, { duration: 250 });
       let k = 0;
-      els.filter(on).forEach(el => {
+      els.filter(on).sort((a, b) => a.style.order - b.style.order).forEach(el => {
         const top = el.getBoundingClientRect().top;
         if (top > innerHeight + 200) return;
         const dy = was.has(el) ? was.get(el) - top : null;
@@ -105,7 +117,7 @@
         cur(el, on);
         if (el.closest('.sd')) el.classList.toggle('off', !on && !POSTS.some(p => hit(p, [...F.t, t])));
       });
-      const h = `${F.s ? F.s + ' 시리즈' : F.c ? CATS[F.c] : F.t.length || F.q ? '찾은 글' : '전체 글'} <span>${show.length}</span>`;
+      const h = `${F.s ? F.s + ' 시리즈' : F.c ? CATS[F.c] : F.t.length || F.q ? '찾은 글' : '전체 글'} <span>${show.length}${F.s && !F.t.length && !F.q ? '/' + (show.length + SERIES.find(s => s.name === F.s).plan.length) : ''}</span>`;
       if ($('#lh').innerHTML !== h) {
         $('#lh').innerHTML = h;
         if (animate) $('#lh').animate({ opacity: [0, 1] }, { duration: 300, easing: 'ease' });

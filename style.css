@@ -89,13 +89,18 @@ strong { font-weight: 700; }
 .fl button { border: 0; background: var(--accent); color: #fff; font-size: 14px; line-height: 1.3; font-weight: 600; padding: 7px 12px; border-radius: 20px; cursor: pointer; }
 .fl button.new { animation: pop .28s ease; }
 .fl button.clr { background: none; color: var(--ink-muted); font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
-.po { max-width: 860px; }
+#list { display: flex; flex-direction: column; }
+.po { width: 100%; max-width: 860px; }
 .po.hide { display: none; }
 .po article { display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 34px; align-items: start; padding: 30px 0; border-bottom: 1px solid var(--rule); }
 .po h2 { font-size: 21px; line-height: 1.45; font-weight: 700; letter-spacing: -.02em; margin: 3px 0 6px; }
 .po h2 a { transition: color .15s; }
 .po article:hover h2 a { color: var(--accent); }
 .po p { font-size: 15px; line-height: 1.7; color: #474e59; margin-bottom: 13px; }
+/* 시리즈의 편 번호와 예정 글 */
+.mt[data-no]::before { content: attr(data-no); font-weight: 700; color: var(--accent); }
+.soon article { display: block; padding: 20px 0; }
+.soon h2, .soon article:hover h2 { font-size: 18px; color: var(--ink-dim); font-weight: 600; margin: 2px 0 0; }
 .none { padding: 50px 0; color: var(--ink-muted); }
 .mt { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
 .mt b { font-weight: 700; color: var(--c); }

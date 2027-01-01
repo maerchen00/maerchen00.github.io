@@ -1,7 +1,7 @@
 /* 글 정보. 새 글은 맨 위에 한 항목을 추가한다 (최신순).
    썸네일은 thumbs/<id>.jpg (720×450), 사진 출처는 thumbs/CREDITS.md에 적는다 */
 window.BLOG = {
-  CATS: {"Economics": "경제", "Finance": "금융", "Math": "수학", "Club": "학회 보고서"},
+  CATS: {"Economics": "경제", "Finance": "금융", "Math": "수학", "Club": "학회 개인보고서"},
   POSTS: [
     { id: "slutsky-lagrangian", cat: "Economics", date: "2026. 11", len: "15분 읽기", url: "posts/economics/slutsky-lagrangian.html", title: "슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안", desc: "효용극대화의 1계 조건을 전미분해 대체효과와 소득효과를 분리한다. 유테 헤시안에서 슬러츠키 방정식과 대체행렬의 대칭성·음반정치성을 유도하고 수치 예시로 확인한다.", tags: ["미시경제", "슬러츠키", "수식"] },
     { id: "year-end-macro-report", cat: "Club", date: "2026. 11", len: "14쪽", url: "posts/club/year-end-macro-report.html", title: "기말 경기 분석 보고서", desc: "10월 초 함께 정점에 오른 유가와 AI 성장 프리미엄이 11월 초 동반 조정을 받았지만 원인은 달랐다. 두 프리미엄의 조정을 정점·균열·재평가 세 국면으로 추적한다.", tags: ["거시경제", "유가", "보고서"] },
@@ -19,6 +19,6 @@ window.BLOG = {
   SERIES: [
     { name: "레버리지 ETF 설계", posts: ["leverage-rebalancing", "grid-search"], plan: [] },
     { name: "옵션가격", posts: ["gbm-verification"], plan: ["브라운 운동과 이토 정리", "블랙-숄즈 방정식 유도"] },
-    { name: "슬러츠키 방정식", posts: ["slutsky-lagrangian"], plan: ["지출함수와 셰퍼드 보조정리"] },
+    { name: "슬러츠키 방정식", posts: ["slutsky-lagrangian"], plan: ["지출함수와 셰퍼드 보조정리", "주제 미정"] },
   ],
 };

@@ -1,6 +1,6 @@
 # 썸네일 사진 출처
 
-모두 퍼블릭 도메인 또는 CC0이며, 자르고 명암과 채도를 조정했다. 학회 보고서는 각 보고서의 표지를 썼다.
+모두 퍼블릭 도메인 또는 CC0이며, 자르고 명암과 채도를 조정했다. 학회 개인보고서는 각 보고서의 표지를 썼다.
 
 - `great-depression`: American union bank.gif, National Archives Photo, Public domain. https://commons.wikimedia.org/wiki/File:American_union_bank.gif
 - `gbm-verification`: Misc pollen.jpg, Dartmouth College Electron Microscope Facility, Public domain. https://commons.wikimedia.org/wiki/File:Misc_pollen.jpg
