@@ -32,6 +32,7 @@
       <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
         <div class="td-item d1">Economics</div>
         <a class="td-item d2 active" href="great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
+        <a class="td-item d2" href="slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
         <div class="td-divider"></div>
         <div class="td-item d1">Finance</div>
         <a class="td-item d2" href="../finance/capm-report.html">CAPM SML의 OOS 설명력 검정</a>
@@ -62,14 +63,16 @@
   <!-- TOC 고정 사이드바 -->
   <div class="toc-panel">
     <div class="toc-head">목차</div>
-    <a class="toc-item on" href="#sec-abct">오스트리아 학파란</a>
-    <a class="toc-item" href="#sec-1920">1920년대: 번영의 이면</a>
-    <a class="toc-item" href="#sec-trigger">방아쇠</a>
-    <a class="toc-item" href="#sec-bust">버스트</a>
-    <a class="toc-item sub" href="#sec-debt">가계부채와 소비 급감</a>
-    <a class="toc-item sub" href="#sec-asset">주가폭락과 순자산 붕괴</a>
-    <a class="toc-item sub" href="#sec-bank">은행공황과 연준</a>
-    <a class="toc-item" href="#sec-end">마치며</a>
+    <a class="toc-item on" href="#sec-abstract">요약</a>
+    <a class="toc-item" href="#sec-intro">1. 1929년의 두 진단</a>
+    <a class="toc-item" href="#sec-abct">2. 왜곡된 금리와 말투자</a>
+    <a class="toc-item" href="#sec-1920">3. 저축을 앞지른 신용</a>
+    <a class="toc-item" href="#sec-trigger">4. 신용팽창의 중단</a>
+    <a class="toc-item" href="#sec-bust">5. 침체의 심화</a>
+    <a class="toc-item sub" href="#sec-debt">⑴ 가계부채</a>
+    <a class="toc-item sub" href="#sec-asset">⑵ 주가 폭락과 디플레이션</a>
+    <a class="toc-item sub" href="#sec-bank">⑶ 은행공황</a>
+    <a class="toc-item" href="#sec-end">6. 결론</a>
   </div>
 
   <!-- 본문 -->
@@ -84,23 +87,25 @@
     <div class="post-body">
     <article>
 
-      <p>"주가는 영구적으로 높은 고원에 도달했다(Stock prices have reached what looks like a permanently high plateau)." 1929년 10월 17일, 어빙 피셔(Irving Fisher)가 뉴욕 타임즈를 통해 남긴 발언이었다. 단순한 낙관론이 아니었다. 1920년대 내내 물가는 안정적이었고, 실업률은 낮았으며, 자동차·라디오·전기제품의 보급으로 미국 가정의 생활 수준은 눈에 띄게 높아졌다. 연방준비제도가 통화를 안정적으로 관리하고 있다는 것이 그 근거였고, 경기침체는 이제 과거의 일이 됐다는 믿음이 경제학계 전반에 퍼져 있었다.</p>
+      <h2 id="sec-abstract">요약</h2>
 
-      <p>그러나 피셔가 강력한 경제 지표를 근거로 낙관적인 전망을 펼치는 사이, 루트비히 폰 미제스(Ludwig von Mises)와 프리드리히 하이에크(Friedrich Hayek)를 중심으로 한 <strong>오스트리아 학파</strong>는 전혀 다른 곳을 들여다보고 있었다. 신용이었다. 물가가 안정적이더라도 은행이 인위적으로 신용을 팽창시키면 자원 배분이 왜곡되고, 그 왜곡은 반드시 청산된다는 것이 이들의 결론이었다. 미제스는 1920년대 초부터 이 팽창이 지속 불가능한 호황을 만들고 있다고 경고했으며, 하이에크는 피셔보다 여덟 달 앞선 1929년 2월 연준의 정책이 주식·신용 시장의 위기로 이어질 것이라는 논문을 발표했다.<sup>1</sup></p>
+      <p>오스트리아 학파 경기변동이론은 대공황의 원인을 1929년의 주가 폭락이 아니라 그에 앞선 1920년대의 신용팽창에서 찾는다. 저축의 뒷받침 없이 낮아진 금리가 주택과 내구소비재, 신기술 산업에 과잉 투자를 유발했고, 1928년 이후 금리가 오르자 낮은 이자를 전제로 한 투자부터 채산성을 잃었다는 것이다. 다만 이 이론은 호황이 무너진 이유에 비해 침체가 10년 이상 이어진 이유를 충분히 설명하지 못하며, 이를 이해하려면 가계부채, 순자산 감소, 은행공황이라는 2차적 현상을 함께 보아야 한다.</p>
 
-      <p>그리고 불과 일주일 뒤인 10월 24일, 월스트리트가 무너졌다.</p>
+      <h2 id="sec-intro">1. 1929년의 두 진단: 물가 안정과 신용팽창</h2>
 
-      <div class="divider">· · ·</div>
+      <p>1929년 10월 15일, 어빙 피셔(Irving Fisher)는 "주가는 영구적으로 높은 고원에 도달했다(Stock prices have reached what looks like a permanently high plateau)"고 말했다. 1920년대 내내 물가가 안정되고 실업률이 낮았으며, 자동차·라디오·전기제품의 보급으로 미국 가정의 생활 수준도 크게 높아진 시기였다. 연방준비제도가 통화를 안정적으로 관리하는 한 심각한 경기침체는 재발하지 않는다는 믿음이 경제학계 전반에 퍼져 있었고, 피셔의 발언도 이러한 지표와 믿음에 근거했다.</p>
 
-      <h2 id="sec-abct">오스트리아 학파는 경기침체를 어떻게 보는가</h2>
+      <p>반면 루트비히 폰 미제스(Ludwig von Mises)와 프리드리히 하이에크(Friedrich Hayek)를 중심으로 한 <strong>오스트리아 학파</strong>는 물가가 아니라 신용에 주목했다. 물가가 안정적이더라도 은행이 인위적으로 신용을 팽창시키면 자원 배분이 왜곡되고, 그 왜곡은 반드시 청산된다는 것이 이들의 결론이었다. 두 사람은 1920년대 중반에 이미 이러한 이론의 토대를 마련해 두고 있었다.<sup>1</sup></p>
 
-      <p>오스트리아 학파 경기변동이론(Austrian Business Cycle Theory, ABCT)은 금리를 단순한 가격이 아니라 저축과 투자 사이의 신호로 본다.</p>
+      <p>다만 이론이 호황의 취약성을 지적했다는 것과 폭락을 예측했다는 것은 구분해야 한다. 하이에크가 1929년 2월 미국의 위기를 예측했다는 주장이 널리 인용되지만, 그가 책임편집을 맡은 오스트리아 경기변동연구소 월보에서는 근거를 찾기 어렵다. 2월호에는 경기가 나빠지더라도 일시적일 것이라는 하버드 경제학회의 전망이 실렸고, 10월호는 주가가 서서히 내려갈 가능성을 언급하면서도 뉴욕 증시의 갑작스러운 붕괴를 예상할 이유는 없다고 썼다.<sup>2</sup> 이 10월호가 발행된 26일은 이미 폭락이 시작된 지 이틀 뒤였다.</p>
 
-      <p>자유로운 시장에서 금리는 사람들의 시간선호, 즉 현재 소비와 미래 소비 사이의 선택에 대한 집합적 판단을 반영한다. 저축이 늘면 금리는 이 의사결정을 반영해 내려가고, 기업가는 그 신호를 받아 생산 구조를 더 자본집약적이고 장기적인 투자 방향으로 전환한다.</p>
+      <h2 id="sec-abct">2. 오스트리아 학파 경기변동이론: 왜곡된 금리와 말투자</h2>
 
-      <p>문제는 중앙은행이 이 신호 자체를 조작할 때 생긴다. 인위적인 신용팽창은 실제 저축이 늘지 않았는데도 금리를 낮춘다. 기업가들은 마치 사람들이 저축으로 이 투자를 뒷받침할 것이라 착각하고, 평시라면 시작하지 않았을 사업에 자본을 투입한다. 새로 공급된 화폐가 경제 전체에 균등하게 퍼지는 것도 아니다. 금융권에서 건설로, 건설에서 소비재로 흘러들어가면서 각 부문의 가격이 서로 다른 속도로 오른다.<sup>2</sup> 조작된 가격 신호를 보고 내려진 투자 결정은 실물 수요가 뒷받침되지 않는 <strong>'말투자(malinvestment)'</strong>가 된다.</p>
+      <p>오스트리아 학파 경기변동이론(Austrian Business Cycle Theory, ABCT)은 금리를 저축과 투자를 조율하는 신호로 본다. 자유로운 시장에서 금리는 현재 소비와 미래 소비 사이의 선택, 즉 시간선호에 대한 사회 전체의 판단을 반영한다. 저축이 늘면 금리가 내려가고, 기업가는 이를 신호로 삼아 생산 구조를 더 자본집약적이고 장기적인 방향으로 전환한다.</p>
 
-      <p>이러한 팽창에는 한계가 있다. 은행이 신용을 계속 늘리려면 지급준비금이 뒷받침되어야 하고, 중앙은행이 그 팽창을 무한정 허용하지도 않는다. 신용팽창이 멈추거나 금리가 오르는 순간, 낮은 이자를 전제로 설계된 장기 투자들은 수익성을 잃는다. 말투자의 민낯이 드러나고, 시장은 고통스러운 조정 국면에 들어간다. 오스트리아 학파가 보기에, 이 조정을 막으려는 재정·통화 부양책은 치료를 지연시키고 왜곡을 더 키울 뿐이다.<sup>1</sup></p>
+      <p>중앙은행의 인위적인 신용팽창은 실제 저축이 늘지 않은 상태에서 금리를 낮춰 이 신호를 왜곡한다. 기업가는 투자를 뒷받침할 저축이 충분하다고 오인해 평시라면 시작하지 않았을 사업에 자본을 투입한다. 새로 공급된 화폐는 경제 전체에 균등하게 퍼지지 않고 금융에서 건설로, 건설에서 소비재로 이동하므로 부문별 가격도 서로 다른 속도로 오른다.<sup>3</sup> 이처럼 왜곡된 가격을 근거로 이루어져 실물 수요가 뒷받침되지 않는 투자를 <strong>말투자(malinvestment)</strong>라 한다.</p>
+
+      <p>신용팽창은 은행의 지급준비금과 중앙은행의 정책에 제약되므로 무한정 지속될 수 없다. 팽창이 멈추거나 금리가 오르면 낮은 이자를 전제로 설계된 장기 투자가 수익성을 잃고, 시장은 말투자를 청산하는 조정 국면에 들어간다. 오스트리아 학파는 조정을 막으려는 재정·통화 부양책이 청산을 지연시키고 왜곡을 키운다고 보며, 불황을 선행한 호황의 필연적 결과로 해석한다.<sup>1</sup></p>
 
       <blockquote>
         "이것이 경기 순환에서 불황 국면이 갖는 의미다. 이 국면은 선행하는 팽창적 호황에서 비롯되며, 필연적으로 그럴 수밖에 없다. 불황 국면을 불가피하게 만드는 것은 바로 앞선 인플레이션이다."
@@ -109,13 +114,9 @@
         <span class="bq-source">— Murray N. Rothbard, <em>Economic Depressions: Their Cause and Cure</em> (1969)</span>
       </blockquote>
 
-      <div class="divider">· · ·</div>
+      <h2 id="sec-1920">3. 1920년대의 번영: 저축을 앞지른 신용</h2>
 
-      <h2 id="sec-1920">1920년대: 번영의 이면</h2>
-
-      <p>1차 세계대전 이후 미국 경제는 빠르게 회복했다. 1919년부터 1929년까지 GNP 연평균 성장률은 3.4%였고, 소비는 10년간 55% 늘었다. 호황이었다. 그런데 그 호황을 떠받친 것이 무엇이었는지 보면 전혀 다른 그림이 나온다.</p>
-
-      <p>1921년부터 1929년까지 M1(요구불예금+현금)은 26% 오르는 데 그쳤지만, 상업은행의 대출은 37%, 은행 투자는 무려 <strong>70%</strong> 증가했다.<sup>3</sup> 실제 저축이 뒷받침되지 않은 채 은행이 신용을 만들어냈고, 낮아진 금리는 평시라면 채산성이 맞지 않았을 장기 투자들을 수익성 있어 보이게 만들었다.</p>
+      <p>1차 세계대전 이후 미국 경제는 빠르게 회복해 1919년부터 1929년까지 GNP가 연평균 3.4% 성장했고, 소비는 10년간 55% 늘었다. 그러나 같은 시기 은행 신용은 통화량보다 훨씬 빠르게 증가했다. 1921년부터 1929년까지 M1(요구불예금+현금)이 26% 늘어나는 동안 상업은행의 대출은 37%, <strong>은행 투자는 70% 증가했다.</strong><sup>4</sup> 오스트리아 학파의 해석에 따르면 이는 실제 저축이 뒷받침되지 않은 신용이며, 그 결과 낮아진 금리가 평시라면 채산성이 맞지 않았을 장기 투자를 수익성 있어 보이게 만들었다.</p>
 
       <div class="table-wrap table-center-first">
         <p class="table-num">표 1</p>
@@ -132,31 +133,23 @@
         <p class="table-source">자료: Gordon(1974)</p>
       </div>
 
-      <p>먼저 주택 부문을 살펴보면, 은행과 저축대부조합으로 인한 건설 대출이 급격히 증가했다.<sup>4</sup> 모기지 부채는 1919년 80억 달러에서 1929년 270억 달러로 10년 새 세 배 이상 폭증했고, 많은 지역에서 수년째 비어 있는 건물들이 쌓여갔다. 내구소비재 시장에서는 할부금융이 소비를 떠받쳤는데, 개인 소득에서 소비자 부채가 차지하는 비율이 1918~1920년 4.5%에서 1929년 9%로 두 배가 되었으며, 1927년에는 미국 신차의 3분의 2가 할부로 팔렸다. 신기술 산업에서의 낙관주의는 더욱 극단적이었다. 당시 라디오는 지금의 인터넷에 비견할 만한 혁신적 매체였고, 업계 선두 기업이었던 RCA의 주가는 1921년 12달러에서 1929년 549달러로 치솟았다. 기술이 상업적으로 성숙하기까지 얼마나 걸릴지는 아무도 따지지 않았다.</p>
+      <p>신용이 가장 뚜렷하게 유입된 부문은 주택이었다. 은행과 저축대부조합의 건설 대출이 급증하면서<sup>5</sup> 모기지 부채는 1919년 80억 달러에서 1929년 270억 달러로 세 배 이상 늘었고, 빈 아파트와 분할만 된 채 개발되지 않은 택지가 수년간 방치됐다. 내구소비재 시장에서는 할부금융이 소비를 떠받쳐, 개인 소득 대비 소비자 부채 비율이 1918~1920년 4.5%에서 1929년 9% 이상으로 두 배가 되었으며 1927년에는 미국 신차의 3분의 2 가까이가 할부로 팔렸다.<sup>5</sup></p>
 
-      <div class="divider">· · ·</div>
+      <p>신기술 산업에서는 낙관론이 주가에 집중됐다. 당시 라디오는 오늘날의 인터넷에 비견할 만한 혁신적 매체였고, 선두 기업 RCA의 주가(수정주가)는 1921년 1.5달러에서 1929년 최고 549달러까지 올랐다. 배당을 한 번도 지급하지 않은 기업의 주가가 이익의 약 73배에 달한 것이다.<sup>5</sup></p>
 
-      <h2 id="sec-trigger">방아쇠: 신용팽창이 멈추는 순간</h2>
+      <h2 id="sec-trigger">4. 1928~1929년의 금리 인상: 신용팽창의 중단</h2>
 
-      <p>1928년에 접어들자 연방준비제도는 주식시장의 투기 열풍을 진정시켜야 한다는 압박을 받기 시작했다. 재할인율은 1928년 초 3.5%에서 세 차례 인상을 거쳐 그해 여름 5%까지 올랐고, 1929년 8월에는 6%에 달했다. 통화량 증가율도 1928년 말부터 정체되기 시작했다.</p>
+      <p>1928년 들어 주식시장의 투기를 진정시켜야 한다는 압박이 커지자 연방준비제도는 긴축으로 돌아섰다. 재할인율은 1928년 초 3.5%에서 세 차례 인상을 거쳐 그해 여름 5%까지 올랐고 1929년 8월에는 6%에 달했으며, 통화량 증가율도 1928년 말부터 정체됐다. 이에 따라 신용에 의존해 온 주택 건설과 내구재 생산의 채산성이 악화되면서, 산업생산과 건설 지표는 주가 폭락 이전인 1929년 여름부터 하락하기 시작했다.</p>
 
-      <p>금리가 오르자 낮은 이자를 전제로 설계된 장기 투자 프로젝트들이 직격탄을 맞았다. 저축이 충분하지 않은 상태에서 신용으로 부풀려진 주택 건설과 내구재 생산은 더 이상 채산성을 맞출 수 없었다. 1929년 여름부터 이미 산업생산과 건설 지표가 하락하기 시작했다.</p>
+      <p>실물 지표가 먼저 꺾였다는 점에서, 오스트리아 학파는 10월 24일 '검은 목요일(Black Thursday)'을 <strong>돌발적인 심리적 패닉이 아니라 신용팽창 중단의 결과</strong>로 해석한다. 낮은 금리를 전제로 한 투자의 수익성이 무너지자 그 수익을 선반영했던 주가도 유지될 수 없었으며, 피셔가 말한 고원 역시 신용이 떠받친 가격이었다는 것이다.</p>
 
-      <p>그해 10월 24일 '검은 목요일(Black Thursday)'은 갑작스러운 심리적 패닉이 아니었다. 낮은 금리를 전제로 성립했던 투자들의 채산성이 무너지면서, 그것을 선반영하던 주식시장도 뒤따라 무너졌다. 피셔가 "영구적으로 높은 고원"이라고 불렀던 것은 신용이 만들어낸 허상이었다.</p>
+      <h2 id="sec-bust">5. 침체의 심화: 1차적 왜곡과 2차적 현상</h2>
 
-      <div class="divider">· · ·</div>
+      <p>말투자의 청산만으로 조정이 끝났다면 침체는 길지 않았어야 하지만, 대공황은 10년 이상 이어졌다. 신용팽창이 호황을 만드는 과정은 설명하면서도 이후의 조정이 그토록 깊고 길었던 이유는 구체적으로 제시하지 못한다는 것이 오스트리아 학파에 대한 주된 비판이다. 학파와 가까웠던 하벌러(Haberler)도 이 한계를 인식해, 자본구조의 왜곡이라는 1차적 현상에 더해 조정 과정에서 발생한 <strong>2차적 현상</strong>이 대공황을 심화시켰다고 지적했다.<sup>6</sup></p>
 
-      <h2 id="sec-bust">버스트: 왜 그렇게 깊고 길었는가</h2>
+      <h3 id="sec-debt">⑴ 가계부채: 할부금융이 키운 소비 급감</h3>
 
-      <p>주가 폭락 이후 말투자가 청산되고 시장이 조정되었어야 한다. 하지만 현실은 달랐다. 대공황은 단순한 조정을 넘어 10년 이상 지속되는 침체가 되었다. 오스트리아 학파의 설명은 이 지점에서 비판을 받아왔다. 신용팽창이 붐을 만든다는 것은 설명하지만, 왜 이후의 조정이 그토록 심각하고 길었는지에 대해서는 구체적이지 않다는 것이다.</p>
-
-      <p>오스트리아 학파 내에서도 이 한계는 일찍이 인식됐다. 이에 하벌러(Haberler)는 자본구조의 왜곡이라는 1차적 현상에 더해, 시장 조정 과정에서 비롯하는 <strong>'2차적 현상들'</strong>이 대공황을 심화시켰다고 지적했다.<sup>5</sup></p>
-
-      <h3 id="sec-debt">가계부채와 소비 급감: 당겨 쓴 미래가 돌아오다</h3>
-
-      <p>1929년 당시 소비자 비모기지 부채는 소득의 9.3%에 달했다. 1939년이 될 때까지 다시 경신되지 않을 만큼 이례적인 수준이었다. 당시 할부금융 계약은 연체 즉시 제품이 회수되고 이미 납부한 원금마저 잃는 구조였다.<sup>6</sup> 디폴트의 비용이 컸기 때문에 소비자들은 채무불이행 대신 다른 모든 지출을 극단적으로 줄이는 방식을 택했다.</p>
-
-      <p>이 점은 전간기 다른 침체들과 비교하면 더 선명해진다. 1920~1921년의 침체에서 소비지출은 4.6% 감소했고, 1937~1938년 침체에서는 2.2% 감소하는 데 그쳤다. 반면 1929~1930년에는 6.2%가 감소했다.</p>
+      <p>1929년 소비자의 비모기지 부채는 소득의 9.3%인 76억 달러로, 1939년에야 다시 넘어선 규모였다. 당시 할부 계약은 연체 즉시 제품이 회수되고 이미 납부한 원금까지 잃는 구조여서 채무불이행의 비용이 컸고, 소비자는 할부금을 갚기 위해 다른 지출을 극단적으로 줄였다.<sup>7</sup> 그 결과 1929~1930년 소비지출은 6.2% 감소해, 1920~1921년(−4.6%)과 1937~1938년(−2.2%) 침체 때보다 감소 폭이 컸다. 다만 1930년의 감소분에는 증권 중개수수료의 급감이 포함되어 있어, 이를 제외하면 감소율은 4.6%로 낮아진다.</p>
 
       <div class="table-wrap table-center-first">
         <p class="table-num">표 2</p>
@@ -169,20 +162,20 @@
             <tr><td>1937–1938<br><span style="font-size:0.65rem;color:var(--accent-muted);">(루스벨트 침체)</span></td><td>−2.2%</td></tr>
           </tbody>
         </table>
-        <p class="table-source">자료: Romer(1990)</p>
+        <p class="table-source">자료: Olney(1999), 표 IV</p>
       </div>
 
-      <h3 id="sec-asset">주가폭락과 가계 순자산 붕괴: 두 개의 충격이 겹치다</h3>
+      <h3 id="sec-asset">⑵ 주가 폭락과 디플레이션: 소득 불확실성과 순자산 감소</h3>
 
-      <p>당시 주식을 보유한 가계는 전체의 2%에 불과했지만, 폭락은 미래 소득에 대한 불확실성을 경제 전반에 퍼뜨렸다.<sup>7</sup> 소득을 예측할 수 없게 된 소비자들에게 내구재 구매는 위험한 선택이 됐다. 냉장고나 자동차를 지금 사면 수년간 할부금을 감당해야 하는데, 소득이 줄어들면 그 부담을 질 수 없다. 주가 폭락 직후 소비재 지출은 소폭 상승했지만, 내구재 지출은 급격히 감소할 수밖에 없었다.</p>
+      <p>주식을 보유한 가계는 전체의 2% 미만으로 추정되지만, 폭락은 미래 소득에 대한 불확실성을 경제 전반에 퍼뜨렸다.<sup>8</sup> 냉장고나 자동차를 할부로 사면 수년간 상환 부담을 져야 하므로 소득 전망이 불투명해진 소비자는 내구재 구매부터 미뤘다. Romer는 폭락 직후 내구재 지출이 급감한 반면 비내구재 지출은 소폭 늘었다는 점을 그 근거로 들었다. 이에 대해 Olney는 비내구재 자료가 식료품 체인점 매출에 치우쳐 있으며, 1930년 전체로는 식료품 지출도 2.2% 줄었다고 반박한다.<sup>7</sup></p>
 
-      <p>가계의 자산 자체도 동시에 무너지고 있었다. 디플레이션이 부채의 실질 부담을 키웠다. 명목 부채 금액은 그대로여도 물가가 내려가면 실질 상환 부담은 올라간다. 1929년 한 해에만 실질 가계부채는 약 20% 증가했다.<sup>8</sup></p>
+      <p>디플레이션은 가계의 재무 상태를 추가로 악화시켰다. 명목 부채가 그대로여도 물가가 내려가면 실질 상환 부담은 커지며, 실질 가계부채는 1929년 653억 달러에서 1930년 781억 달러로 약 20% 증가했다.<sup>9</sup> 같은 기준의 가계 순자산은 1929년 8,441억 달러에서 1933년 7,527억 달러로 약 11% 감소해, <strong>부채 부담이 늘고 자산이 줄어드는 충격이 동시에 소비를 제약했다.</strong></p>
 
       <div class="table-wrap table-center-first">
         <p class="table-num">표 3</p>
         <p class="table-caption">가계부채 및 순자산 추이 (단위: 10억 달러, 1958년 불변가격)</p>
         <table>
-          <thead><tr><th>연도</th><th>가계부채</th><th>명목 금융자산</th><th>가계 순자산</th></tr></thead>
+          <thead><tr><th>연도</th><th>가계부채</th><th>금융자산</th><th>가계 순자산</th></tr></thead>
           <tbody>
             <tr><td>1929</td><td>65.3</td><td>637.8</td><td>844.1</td></tr>
             <tr><td>1930</td><td>78.1</td><td>613.0</td><td>828.9</td></tr>
@@ -194,28 +187,27 @@
         <p class="table-source">자료: Mishkin(1978)</p>
       </div>
 
-      <h3 id="sec-bank">은행공황과 연준의 부재: 작은 불이 대화재가 되다</h3>
+      <h3 id="sec-bank">⑶ 은행공황: 연준의 방치와 신용 경색</h3>
 
-      <p>1930년부터 은행 도산은 농촌에서 시작해 전국으로 번졌다. 연준은 본래 이런 위기를 관리하기 위해 만들어진 기관이었지만, 내부에서는 적극적 통화확장론과 청산주의가 충돌했고 결정적인 순간에 은행시스템을 방치했다. 같은 해 12월 뉴욕의 유나이티드 스테이츠 은행(Bank of United States) 도산을 계기로 뱅크런의 공포가 전국으로 확산되면서, 예금자들의 인출 행렬은 건전한 은행까지 무너뜨렸다. 신용 경색은 기업 투자를 더욱 위축시켰고, 1929~1933년 사이 전체 상업은행의 절반 가까이가 문을 닫거나 다른 은행에 합병되었다.</p>
+      <p>1930년 농촌에서 시작된 은행 도산은 같은 해 12월 뉴욕의 유나이티드 스테이츠 은행(Bank of United States) 도산을 계기로 전국적인 뱅크런으로 번졌고, 예금 인출이 몰리면서 건전한 은행까지 무너졌다. 연준은 이러한 위기를 관리하기 위해 설립된 기관이었으나, 내부에서 적극적 통화확장론과 청산주의가 충돌하면서 결정적인 시기에 은행시스템을 방치했다. 파산과 합병으로 상업은행 수는 1929년 24,970개에서 1933년 14,207개로 43.1% 줄었으며, 이에 따른 신용 경색은 기업 투자를 더욱 위축시켰다.</p>
 
-      <div class="divider">· · ·</div>
+      <h2 id="sec-end">6. 결론: 호황의 원인을 묻는 이론</h2>
 
-      <h2 id="sec-end">마치며</h2>
+      <p>오스트리아 학파의 설명은 붕괴 이후의 수습보다 붕괴한 호황이 만들어진 과정에 초점을 둔다. 이 관점에서 침체는 그 자체로 병이 아니라 신용팽창이 남긴 왜곡을 시장이 바로잡는 과정이며, 물가와 성장률이 안정적이더라도 금리가 시간선호를 반영하지 못하면 경제 내부에는 불균형이 쌓인다. 물가 안정을 근거로 호황의 지속을 낙관한 피셔와 신용의 왜곡에 주목한 오스트리아 학파의 차이도 여기에서 비롯된다. 다만 하이에크의 월보가 보여주듯, 불균형을 설명하는 이론이 위기의 시점까지 알려준 것은 아니었다.</p>
 
-        <p>대공황을 설명하는 오스트리아 학파의 핵심은 붕괴 그 자체가 아니라 '번영의 성격'을 묻는 데 있다. 주류 경제학이 1929년 10월 이후 자산 시장이 왜 무너졌고 이를 어떻게 수습할 것인가에 매달릴 때, 이들은 무너져 내린 그 호황이 애초에 어떻게 만들어졌는지에 주목했다. 중앙은행이 금리를 억눌러 공급한 신용은 잘못된 가격 신호를 보내고, 실제 저축이 뒷받침되지 않은 투자는 결국 청산된다. 오스트리아 학파에게 침체란 병이 아니라, 신용 팽창이라는 병이 시장을 통해 치유되는 고통스러운 회복기다.</p>
-
-        <p>물론 이것이 대공황의 모든 것을 설명하는 것은 아니다. 통화주의는 1930년대 연준의 뒤늦은 긴축 실패를 더욱 결정적인 변수로 보고, 케인즈 학파는 총수요 붕괴와 재정정책의 부재를 지적한다. 대공황은 지금도 단일한 설명으로 수렴되지 않는 역사다. 다만 오스트리아 학파는 위기 이후의 수습이 아니라 위기의 출발점을 먼저 들여다봤다는 점에서 결이 다르다. 겉보기에 물가가 안정되고 지표가 견고해 보이더라도, 금리가 시장의 시간선호를 반영하지 못한다면 그 경제는 내부에서부터 뒤틀리기 마련이다. 피셔가 "영구적으로 높은 고원"을 선언하던 1929년 10월, 하이에크의 경고는 이미 여덟 달이 지나 있었다.</p>
+      <p>그러나 대공황의 깊이와 기간까지 이 이론만으로 설명하기는 어렵다. 통화주의는 연준이 은행 도산과 통화량 감소를 막지 못한 점을 더 결정적인 원인으로 보고,<sup>10</sup> 케인즈 학파는 총수요 붕괴와 재정정책의 부재를 지적한다. 5장의 2차적 현상 역시 상당 부분 이들 설명과 겹친다. 따라서 오스트리아 학파의 이론은 대공황 전체에 대한 단일한 설명보다는 <strong>위기의 출발점에 대한 설명</strong>으로 볼 때 설득력이 크다.</p>
 
       <div class="footnotes">
         <p><sup>1</sup> Rothbard, M.N. (1969). <em>Economic Depressions: Their Cause and Cure.</em> Ludwig von Mises Institute.; Ebeling, R.M. (2017). "America's Great Depression and Austrian Business Cycle Theory." <em>The Future of Freedom Foundation.</em></p>
-        <p><sup>2</sup> Herger, N. (2021). "Mr. Hayek and the Classics." <em>Quarterly Journal of Austrian Economics</em>, 24(1), 79–109.</p>
-        <p><sup>3</sup> Gordon, R.A. (1974). <em>Economic Instability and Growth: The American Record.</em> Harper and Row.</p>
-        <p><sup>4</sup> Eichengreen, B. &amp; Mitchener, K. (2004). "The Great Depression as a Credit Boom Gone Wrong." <em>Research in Economic History</em>, 22, 183–237.</p>
-        <p><sup>5</sup> Haberler, G. (1937). <em>Prosperity and Depression.</em> Geneva: League of Nations.; Garrison, R.W. (1996). <em>The Austrian Theory of Trade Cycle and Other Essays.</em> Ludwig von Mises Institute.</p>
-        <p><sup>6</sup> Olney, M.L. (1999). "Avoiding Default: The Role of Credit in the Consumption Collapse of 1930." <em>Quarterly Journal of Economics</em>, 114(1), 319–335.</p>
-        <p><sup>7</sup> Romer, C.D. (1990). "The Great Crash and the Onset of the Great Depression." <em>Quarterly Journal of Economics</em>, 105(3), 597–624.</p>
-        <p><sup>8</sup> Mishkin, F.S. (1978). "The Household Balance Sheet and the Great Depression." <em>Journal of Economic History</em>, 38(4), 918–937.</p>
-        <p><sup>9</sup> Friedman, M. &amp; Schwartz, A.J. (1963). <em>A Monetary History of the United States, 1867–1960.</em> Princeton University Press.</p>
+        <p><sup>2</sup> <em>Monatsberichte des Österreichischen Institutes für Konjunkturforschung</em>, 3(2), 1929년 2월; 3(10), 1929년 10월 26일, 182쪽.</p>
+        <p><sup>3</sup> Herger, N. (2021). "Mr. Hayek and the Classics." <em>Quarterly Journal of Austrian Economics</em>, 24(1), 79–109.</p>
+        <p><sup>4</sup> Gordon, R.A. (1974). <em>Economic Instability and Growth: The American Record.</em> Harper and Row.</p>
+        <p><sup>5</sup> Eichengreen, B. &amp; Mitchener, K. (2004). "The Great Depression as a Credit Boom Gone Wrong." <em>Research in Economic History</em>, 22, 183–237.</p>
+        <p><sup>6</sup> Haberler, G. (1937). <em>Prosperity and Depression.</em> Geneva: League of Nations.; Garrison, R.W. (1996). <em>The Austrian Theory of Trade Cycle and Other Essays.</em> Ludwig von Mises Institute.</p>
+        <p><sup>7</sup> Olney, M.L. (1999). "Avoiding Default: The Role of Credit in the Consumption Collapse of 1930." <em>Quarterly Journal of Economics</em>, 114(1), 319–335.</p>
+        <p><sup>8</sup> Romer, C.D. (1990). "The Great Crash and the Onset of the Great Depression." <em>Quarterly Journal of Economics</em>, 105(3), 597–624.</p>
+        <p><sup>9</sup> Mishkin, F.S. (1978). "The Household Balance Sheet and the Great Depression." <em>Journal of Economic History</em>, 38(4), 918–937.</p>
+        <p><sup>10</sup> Friedman, M. &amp; Schwartz, A.J. (1963). <em>A Monetary History of the United States, 1867–1960.</em> Princeton University Press.</p>
       </div>
 
     </article>
@@ -226,17 +218,17 @@
         <div class="chart-grid">
           <div class="chart-box">
             <div class="chart-label">실질 GDP (1929 = 100)</div>
-            <div class="chart-val">▾30% 감소</div>
+            <div class="chart-val">▾26% 감소</div>
             <canvas id="gdp-chart" height="90"></canvas>
           </div>
           <div class="chart-box">
             <div class="chart-label">산업생산 지수 (1929 = 100)</div>
-            <div class="chart-val">▾47% 하락</div>
+            <div class="chart-val">▾46% 하락</div>
             <canvas id="ip-chart" height="90"></canvas>
           </div>
           <div class="chart-box">
-            <div class="chart-label">실업률 (%p)</div>
-            <div class="chart-val">▴24.9%p 상승</div>
+            <div class="chart-label">실업률 (%)</div>
+            <div class="chart-val">▴21.7%p 상승</div>
             <canvas id="unemp-chart" height="90"></canvas>
           </div>
           <div class="chart-box">
@@ -252,7 +244,7 @@
               <div class="chart-label" style="margin-bottom:0.6rem;">미국 상업은행 현황 (1929→1933)</div>
               <div style="display:flex;gap:1.2rem;">
                 <div>
-                  <div style="font-family:var(--sans);font-size:0.62rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.3rem;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0;"></span>파산·합병</div>
+                  <div style="font-family:var(--sans);font-size:0.62rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.3rem;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0;"></span>감소</div>
                   <div style="padding-left:1rem;text-align:right;"><div style="font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--accent);line-height:1.1;white-space:nowrap;">10,763개</div><div style="font-family:var(--sans);font-size:0.58rem;color:var(--accent);">43.1%</div></div>
                 </div>
                 <div>
@@ -268,6 +260,7 @@
             <div style="font-family:var(--sans);font-size:0.7rem;color:var(--ink-muted);margin-top:0.3rem;">1930년대 전반에 걸쳐 회복 지연</div>
           </div>
         </div>
+        <p class="table-source">자료: BEA·연준(FRED, 연평균), Lebergott(실업률), Historical Statistics of the United States(은행 수)</p>
       </div>
     </aside>
 
@@ -288,13 +281,13 @@
       }
     }
   });
-  new Chart(document.getElementById('gdp-chart'), lineOpts(['1929','1930','1931','1932','1933'],[100,91.1,83.5,72.2,72.0]));
-  new Chart(document.getElementById('ip-chart'), lineOpts(['1929','1930','1931','1932','1933'],[100,83,75,58,69]));
+  new Chart(document.getElementById('gdp-chart'), lineOpts(['1929','1930','1931','1932','1933'],[100,91.5,85.6,74.6,73.7]));
+  new Chart(document.getElementById('ip-chart'), lineOpts(['1929','1930','1931','1932','1933'],[100,83.1,68.8,53.7,63.6]));
   new Chart(document.getElementById('unemp-chart'), lineOpts(['1929','1930','1931','1932','1933'],[3.2,8.7,15.9,23.6,24.9],'%'));
   new Chart(document.getElementById('dow-chart'), lineOpts(["'29.9","'30.3","'30.9","'31.3","'31.9","'32.3","'32.7","'33.3"],[381,273,215,180,100,73,41,66]));
   new Chart(document.getElementById('bank-chart'), {
     type: 'doughnut',
-    data: { labels: ['파산·합병','존속'], datasets: [{ data: [10763,14207], backgroundColor: ['#92400e','#a8a29e'], borderWidth: 0, hoverOffset: 4 }] },
+    data: { labels: ['감소','존속'], datasets: [{ data: [10763,14207], backgroundColor: ['#92400e','#a8a29e'], borderWidth: 0, hoverOffset: 4 }] },
     options: { responsive: false, cutout: '60%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed.toLocaleString() + '개' } } } }
   });
 

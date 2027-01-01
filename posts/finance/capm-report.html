@@ -25,6 +25,7 @@
       <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
         <div class="td-item d1">Economics</div>
         <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
+        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
         <div class="td-divider"></div>
         <div class="td-item d1">Finance</div>
         <a class="td-item d2 active" href="capm-report.html">CAPM SML의 OOS 설명력 검정</a>
@@ -84,7 +85,7 @@
 
 <p>자본자산가격결정모형(Capital Asset Pricing Model, CAPM)은 체계적 위험(\(\beta\))과 기대수익률 사이의 선형 관계를 예측한다. 이 관계는 증권시장선(Security Market Line, SML)으로 표현되는데, CAPM이 성립한다면 SML의 절편은 무위험수익률(\(R_{\mathrm{f}}\))과, 기울기는 시장위험프리미엄(Equity Risk Premium, \(\mathrm{ERP} = R_{\mathrm{m}} - R_{\mathrm{f}}\))과 일치해야 한다.</p>
 
-<p>그러나 이론이 현실에서 작동하는지는 별개의 문제다. CAPM이 예측하는 SML, 즉 \(R_{\mathrm{f}} + \beta_{i,\mathrm{IS}}\cdot\mathrm{ERP}\)라는 관계식이 실제 미래 수익률을 설명할 수 있는가? 본 글은 추정 구간(In-Sample, IS)과 검증 구간(Out-of-Sample, OS)으로 구분한 실증 검정을 통해 이를 검토해보고자 한다. 아울러 IS 실증 SML이 이론 대비 규모 예측을 개선하는지도 함께 살펴본다.</p>
+<p>본 글은 CAPM이 예측하는 SML, 즉 \(R_{\mathrm{f}} + \beta_{i,\mathrm{IS}}\cdot\mathrm{ERP}\)가 실제 미래 수익률을 설명하는지를 추정 구간(In-Sample, IS)과 검증 구간(Out-of-Sample, OS)으로 나누어 검정한다. 아울러 IS 실증 SML이 이론 대비 규모 예측을 개선하는지도 함께 확인한다.</p>
 
 <p>분석 대상은 S&amp;P500 구성 종목 중 7개 섹터 60개 종목이다. IS 기간(2018.01–2022.12)에서 \(\beta\)와 SML을 추정하고, OS 기간(2023.01–2025.12)의 실제 수익률과 대조한다. OS 정보는 검증에만 쓰며 예측에 사용하지 않는다.</p>
 
@@ -96,7 +97,7 @@
 
 <div class="disp-eq">\[ R_{it} - R_{\mathrm{f}t} = \alpha_i + \beta_i\left(R_{\mathrm{m}t} - R_{\mathrm{f}t}\right) + \varepsilon_{it} \]</div>
 
-<p>60개 종목 모두에서 p(\(\beta\)) &lt; 0.01로 베타가 유의하게 추정되었다. \(\beta\)의 분포는 0.374(DUK)에서 2.042(TSLA)까지 넓게 분포하며 평균은 1.028이다. 유틸리티·헬스케어는 \(\beta < 0.9\)의 저베타로, 에너지·테크는 \(\beta \geq 1.3\)의 고베타로 집중된다.</p>
+<p>60개 종목 모두에서 p(\(\beta\)) &lt; 0.01로 베타가 유의하게 추정되었다. \(\beta\)의 분포는 0.374(DUK)에서 2.045(TSLA)까지 넓게 퍼져 있으며 평균은 1.028이다. 섹터 평균으로는 유틸리티·헬스케어·소비재가 0.8 미만의 저베타, 에너지·테크가 1.3 이상의 고베타에 속한다.</p>
 
 <div class="table-wrap">
   <p class="table-num">표 1</p>
@@ -104,16 +105,16 @@
   <table>
     <thead><tr><th>섹터</th><th>종목 수</th><th>\(\beta\) 평균</th><th>\(\beta\) 최솟값</th><th>\(\beta\) 최댓값</th></tr></thead>
     <tbody>
-      <tr><td>Tech</td><td>10</td><td>1.314</td><td>0.810</td><td>2.042</td></tr>
-      <tr><td>Health</td><td>10</td><td>0.860</td><td>0.617</td><td>1.258</td></tr>
-      <tr><td>Finance</td><td>10</td><td>1.190</td><td>0.785</td><td>1.494</td></tr>
-      <tr><td>Consumer</td><td>10</td><td>0.880</td><td>0.538</td><td>1.243</td></tr>
-      <tr><td>Energy</td><td>8</td><td>1.308</td><td>0.924</td><td>1.753</td></tr>
-      <tr><td>Indust</td><td>8</td><td>1.098</td><td>0.626</td><td>1.563</td></tr>
-      <tr><td>Util</td><td>4</td><td>0.468</td><td>0.374</td><td>0.609</td></tr>
+      <tr><td>Tech</td><td>10</td><td>1.345</td><td>0.753</td><td>2.045</td></tr>
+      <tr><td>Health</td><td>10</td><td>0.672</td><td>0.417</td><td>1.352</td></tr>
+      <tr><td>Finance</td><td>10</td><td>1.140</td><td>0.442</td><td>1.415</td></tr>
+      <tr><td>Consumer</td><td>10</td><td>0.743</td><td>0.407</td><td>1.090</td></tr>
+      <tr><td>Energy</td><td>8</td><td>1.435</td><td>1.080</td><td>1.807</td></tr>
+      <tr><td>Indust</td><td>8</td><td>1.169</td><td>0.977</td><td>1.421</td></tr>
+      <tr><td>Util</td><td>4</td><td>0.464</td><td>0.374</td><td>0.550</td></tr>
     </tbody>
   </table>
-  <p class="table-source">에너지·테크: \(\beta \geq 1.3\) 고베타 &nbsp;/&nbsp; 유틸리티·헬스케어: \(\beta < 0.9\) 저베타</p>
+  <p class="table-source">섹터 평균 기준 에너지·테크: \(\beta \geq 1.3\) 고베타 &nbsp;/&nbsp; 유틸리티·헬스케어·소비재: \(\beta < 0.8\) 저베타</p>
 </div>
 
 <div class="viz-wrap">
@@ -295,7 +296,7 @@
   <p class="table-source">구간당 12종목 / IS 고정 가중치 / 월간 리밸런싱</p>
 </div>
 
-<p>\(\mathrm{Pred}_i\) 기준 5분위 정렬의 결과는 대체로 β-수익률 관계의 유효성을 지지한다. Q2를 제외하면 Q1(0.798%)에서 Q5(2.509%)까지 OS 실제 수익률이 증가하며, Q5의 OS CAGR(32.39%)은 S&amp;P500(21.26%)을 11.1%p 상회한다. 예측값이 높은 종목군이 실제로도 높은 수익을 기록했다는 점에서, δ&gt;0의 통계적 결과가 개별 종목 단위에서도 일관되게 확인된다. 다만 Q2(0.707%)가 Q1(0.798%)을 하회한 점은 예외로, 중간 구간에서의 잡음은 피하기 어려워 보인다. 이 증가 패턴이 강세장 구간의 고베타 테크 편중 효과인지, β-수익률 관계의 구조적 반영인지는 다양한 시장 국면에서의 추가 검증이 필요하다.</p>
+<p>\(\mathrm{Pred}_i\) 기준 5분위 정렬의 결과는 대체로 β-수익률 관계의 유효성을 지지한다. Q2를 제외하면 Q1(0.798%)에서 Q5(2.509%)까지 OS 실제 수익률이 증가하며, Q5의 OS CAGR(32.39%)은 S&amp;P500(21.26%)을 11.1%p 상회한다. 예측값이 높은 종목군이 실제로도 높은 수익을 기록했다는 점에서, δ&gt;0의 통계적 결과가 포트폴리오 단위에서도 대체로 확인된다. 다만 Q2(0.707%)가 Q1(0.798%)을 하회한 점은 예외로, 중간 구간에서의 잡음은 피하기 어려워 보인다. 이 증가 패턴이 강세장 구간의 고베타 테크 편중 효과인지, β-수익률 관계의 구조적 반영인지는 다양한 시장 국면에서의 추가 검증이 필요하다.</p>
 
 <div class="divider">· · ·</div>
 
@@ -351,7 +352,7 @@
   </div>
 </div>
 
-<p><strong>Pred-High(Q5)</strong>가 CAGR 32.39%, Jensen \(\alpha\) +0.554%로 유일하게 리스크 조정 후 초과수익을 기록하였다. IS 실증 SML이 높게 예측한 종목들 — NVDA, AMD, TSLA, BA, GS, COF 등 고베타 테크·금융·에너지 — 에서 그 예측이 OS에 걸쳐 실현된 셈이다. 다만 MDD 13.07%로 전략 중 가장 높아, 초과수익의 상당 부분이 높은 변동성 리스크를 감내한 대가임을 감안하면, Sharpe 1.323이라는 수치가 더 적절한 성과 지표가 된다.</p>
+<p><strong>Pred-High(Q5)</strong>가 CAGR 32.39%, Jensen \(\alpha\) +0.554%로 유일하게 리스크 조정 후 초과수익을 기록하였다. IS 실증 SML이 높게 예측한 고베타 테크(NVDA·AMD·TSLA), 에너지(SLB·VLO·MPC 등), 금융(BAC·COF·GS) 중심의 12종목에서 그 예측이 OS에 걸쳐 실현된 셈이다. 다만 MDD가 13.07%로 전략 중 가장 깊고, Sharpe로 비교하면 1.323으로 S&amp;P500(1.286)과의 차이가 크지 않다. 초과수익의 상당 부분은 높은 변동성을 감내한 대가로 보아야 한다.</p>
 
 <p>나머지 전략에서의 Jensen \(\alpha\)는 모두 음수를 기록했다. High-Beta(CAGR 22.44%, Jensen \(\alpha\) −1.770%)는 수익 자체는 높으나 β 1.199에 비해 리스크 조정 기준으로는 시장을 하회한다. Alpha-Long(Jensen \(\alpha\) −4.573%)은 IS 잔차가 양수인 종목을 선택했으나 가장 저조하였다. IS 알파는 기업 고유의 일회성 요인을 반영하는 경우가 많아 OS 예측 지표로는 작동하지 않았다. 방어적 관점에서는 Low-Beta(MDD 7.15%)와 Min-Var(MDD 8.09%)가 하방 위험을 가장 잘 통제하였으나, 이들 전략의 진가는 강세장보다 하락장에서 확인해야 한다.</p>
 
@@ -359,11 +360,11 @@
 
 <h2 id="sec-conc">7. 결론</h2>
 
-<p>실증 검정 결과, CAPM SML은 OS 수익률을 유의하게 설명하며 \(\beta\)가 미래 수익률의 방향을 예고하는 유효한 지표임을 확인하였다(\(\delta\) = 2.856, HC3 p = 0.0017). 다만 \(\delta \gg 1\)로 규모 과소추정이 뚜렷하고 \(R^2 = 0.189\)로 설명력은 제한적이어서, 단일 팩터 모형의 한계가 그대로 드러난다. IS 횡단면 회귀를 거치면 \(\delta\)가 1.892로 줄고 RMSE도 개선되는 등 예측 정확도의 가능성은 확인되었다. 이론(0.639%) → IS(0.965%) → OS(1.699%)로 가팔라진 기울기는 AI 주도 강세장이라는 구간 특성을 반영한 것으로, 다양한 시장 국면에서의 추가 검증이 필요하다.</p>
+<p>실증 검정 결과, CAPM SML은 OS 수익률을 유의하게 설명하며 \(\beta\)가 높은 종목일수록 이후 수익률도 높은 경향을 확인하였다(\(\delta\) = 2.856, HC3 p = 0.0017). 다만 \(\delta \gg 1\)로 규모 과소추정이 뚜렷하고 \(R^2 = 0.189\)로 설명력은 제한적이어서, 단일 팩터 모형의 한계가 그대로 드러난다. IS 횡단면 회귀를 거치면 \(\delta\)가 1.892로 줄고 RMSE도 개선되는 등 규모 예측은 일부 개선되었다. 이론(0.639%) → IS(0.965%) → OS(1.699%)로 가팔라진 기울기는 AI 주도 강세장이라는 구간 특성을 반영한 것으로, 다양한 시장 국면에서의 추가 검증이 필요하다.</p>
 
-<p>이 통계적 유의성이 실제 수익으로 이어지는지는 포트폴리오 전략별로 결과가 엇갈렸다. 퀸타일 Q1→Q5의 대체로 증가하는 패턴과 Pred-High의 Jensen \(\alpha\) +0.554%는 SML 예측값이 통계적 잔상을 넘어 실효성 있는 종목 선별 지표로 작동했음을 보여준다. 반면 Alpha-Long의 실패는 주목할 만하다. IS 알파가 OS로 이어지지 않는다는 결과는, 구간 특수 초과수익을 구조적 초과수익과 혼동했을 때의 한계를 드러낸다.</p>
+<p>이 통계적 유의성이 실제 수익으로 이어지는지는 포트폴리오 전략별로 결과가 엇갈렸다. 퀸타일 Q1→Q5의 대체로 증가하는 패턴과 Pred-High의 Jensen \(\alpha\) +0.554%는 SML 예측값이 이 구간에서 종목 선별 지표로도 작동했음을 보여준다. 반면 Alpha-Long은 Jensen \(\alpha\)가 가장 낮았다. IS 알파가 OS로 이어지지 않는다는 결과는, 구간 특수 초과수익을 구조적 초과수익과 혼동했을 때의 한계를 드러낸다.</p>
 
-<p>본 분석은 60개 대형주와 36개월이라는 제한된 표본, 그리고 무엇보다 대세 상승장에 편중된 구간에서 이루어졌다는 명확한 한계를 지닌다. 표본 60종목은 분석 시점의 S&amp;P500 구성종목에서 골랐기 때문에, IS 기간 중 지수에 없던 종목(예: TSLA, 2020년 12월 편입)이 포함되는 선정 편향(Selection Bias)도 있다. 고베타 종목이 시장 상승분을 폭발적으로 증폭시킨 강세장과 달리, 하락장이나 횡보장에서도 IS 실증 SML의 롱 포트폴리오(Q5)가 하방 경직성을 유지하며 온전한 복원력을 보여줄지는 별개의 문제다. 단일 팩터로서 \(\beta\)가 지닌 미래 방향성의 예측 가능성을 확인한 만큼, 향후에는 가치(Value)나 모멘텀(Momentum) 등 이질적인 팩터들을 결합한 다요인(Multi-factor) 모형으로 확장하여 규모 예측의 오차를 줄이고 다양한 시장 국면에서의 강건성을 검증하는 것이 다음 과제가 될 것이다.</p>
+<p>본 분석은 60개 대형주와 36개월이라는 제한된 표본, 그리고 무엇보다 대세 상승장에 편중된 구간에서 이루어졌다는 명확한 한계를 지닌다. 표본 60종목은 분석 시점의 S&amp;P500 구성종목에서 골랐기 때문에, IS 기간 중 지수에 없던 종목(예: TSLA, 2020년 12월 편입)이 포함되는 선정 편향(Selection Bias)도 있다. 고베타 종목이 시장 상승분을 증폭시킨 강세장과 달리, 하락장이나 횡보장에서도 IS 실증 SML의 롱 포트폴리오(Q5)가 초과수익을 유지할지는 확인되지 않았다. 향후에는 가치(Value)나 모멘텀(Momentum) 등 이질적인 팩터들을 결합한 다요인(Multi-factor) 모형으로 확장하여 규모 예측의 오차를 줄이고 다양한 시장 국면에서의 강건성을 검증하는 것이 다음 과제가 될 것이다.</p>
 
 <div class="footnotes">
   <p><sup>1</sup> Black, F., Jensen, M. C., &amp; Scholes, M. (1972). The capital asset pricing model: Some empirical tests. In M. C. Jensen (Ed.), <em>Studies in the Theory of Capital Markets</em>. Praeger.</p>
@@ -372,6 +373,7 @@
   <p><sup>4</sup> Fama, E. F., &amp; MacBeth, J. D. (1973). Risk, return, and equilibrium: Empirical tests. <em>Journal of Political Economy</em>, 81(3), 607–636.</p>
   <p><sup>5</sup> 데이터: Yahoo Finance 월말 Adj Close (2017.12–2025.12) &nbsp;/&nbsp; 무위험수익률: Investing.com, United States 3-Month Bond Yield 월별 종가 연율 → 월환산</p>
   <p>2026.11 수정 — IS α 검정 결론을 "성립한다"에서 "모순되지 않는다"로 정정(귀무가설 미기각과 모형 성립을 혼동), 퀸타일 수익률의 "단조증가" 표현을 Q2 예외를 반영해 완화, Sortino 비율 연환산 누락(×√12) 수정, 표본선정편향 한계 추가. 결론 변동 없음.</p>
+  <p>2027.1 수정 — 표 1의 섹터별 \(\beta\)를 Fig. 1·종목별 회귀 결과와 일치하도록 재집계, Q5 구성 섹터 설명과 사이드바 α 주석 정정, 문장 정리. 결론 변동 없음.</p>
 </div>
 
     </article>
@@ -447,7 +449,7 @@
             </tbody>
           </table>
         </div>
-        <p class="table-source">*p≤0.10 &nbsp;**p≤0.05 (IS 횡단면 α 유의성) &nbsp;/&nbsp; 색상 = 섹터 (Fig.1과 동일)</p>
+        <p class="table-source">*p≤0.10 &nbsp;**p≤0.05 (IS 시계열 회귀 α 유의성) &nbsp;/&nbsp; 색상 = 섹터 (Fig.1과 동일)</p>
       </div>
     </aside>
 

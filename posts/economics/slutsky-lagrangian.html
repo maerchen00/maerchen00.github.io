@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="../../common.css"/>
+<link rel="stylesheet" href="../../article.css"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+</head>
+<body>
+
+<div class="overlay" id="overlay"></div>
+
+<nav class="nav">
+  <div class="nav-logo">무제</div>
+  <div class="nav-right">
+    <a class="nav-back" href="../../index.html">← 목록으로</a>
+    <span class="nav-tag" id="tag-btn">Economics ▾
+      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
+        <div class="td-item d1">Economics</div>
+        <a class="td-item d2" href="great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
+        <a class="td-item d2 active" href="slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주와 유테 헤시안</a>
+        <div class="td-divider"></div>
+        <div class="td-item d1">Finance</div>
+        <a class="td-item d2" href="../finance/capm-report.html">CAPM SML의 OOS 설명력 검정</a>
+        <a class="td-item d2" href="../finance/volatility-harvesting.html">변동성 수확</a>
+        <a class="td-item d2" href="../finance/leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
+        <a class="td-item d2" href="../finance/grid-search.html">리밸런싱 파라미터 그리드서치</a>
+        <div class="td-divider"></div>
+        <div class="td-item d1">Math</div>
+        <a class="td-item d2" href="../math/gbm-verification.html">기하 브라운 운동 실증검증</a>
+        <div class="td-divider"></div>
+        <div class="td-item d1">Club</div>
+        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
+        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
+        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
+        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
+        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
+        <div class="td-divider"></div>
+        <div class="td-item d1">Portfolio</div>
+        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
+      </div>
+    </span>
+    <span class="nav-date">2026. 11</span>
+  </div>
+</nav>
+
+<div class="page-wrap">
+
+  <!-- TOC -->
+  <div class="toc-panel">
+    <div class="toc-head">목차</div>
+    <a class="toc-item on" href="#sec-abstract">요약</a>
+    <a class="toc-item" href="#sec-intro">1. 가격 효과의 두 구성 요소</a>
+    <a class="toc-item" href="#sec-setup">2. 1계 조건과 2계 조건</a>
+    <a class="toc-item" href="#sec-diff">3. 1계 조건의 전미분</a>
+    <a class="toc-item" href="#sec-two">4. 재화 2개</a>
+    <a class="toc-item sub" href="#sec-two-own">⑴ 자기가격 효과</a>
+    <a class="toc-item sub" href="#sec-two-cross">⑵ 교차가격 효과</a>
+    <a class="toc-item" href="#sec-general">5. n재 일반화</a>
+    <a class="toc-item" href="#sec-props">6. 대체행렬의 성질</a>
+    <a class="toc-item sub" href="#sec-props-sym">⑴ 대칭성</a>
+    <a class="toc-item sub" href="#sec-props-hom">⑵ 0차 동차성과 계수</a>
+    <a class="toc-item sub" href="#sec-props-engel">⑶ 엥겔 합산</a>
+    <a class="toc-item sub" href="#sec-props-nsd">⑷ 음반정치성</a>
+    <a class="toc-item" href="#sec-example">7. 수치 예시</a>
+    <a class="toc-item" href="#sec-conc">8. 결론</a>
+  </div>
+
+  <!-- 본문 -->
+  <div class="post-wrap">
+    <div class="post-header">
+      <div class="post-cat">Economics</div>
+      <h1>슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</h1>
+      <p class="post-sub">1계 조건을 전미분해서 대체효과와 소득효과를 분리하기</p>
+      <div class="post-meta">2026. 11</div>
+    </div>
+
+    <div class="post-body">
+    <article>
+
+<h2 id="sec-abstract">요약</h2>
+
+<p>슬러츠키 방정식은 마셜 수요의 가격 반응을 효용을 고정한 대체효과와 실질소득 변화에 따른 소득효과로 나눈다. 효용 극대화의 1계 조건을 가격과 소득에 대해 전미분하면 유테 헤시안을 계수로 하는 연립방정식이 되며, 그 역행렬의 블록에서 대체효과 \(K = \lambda S\)와 소득효과 \(-x_j\,\partial x_i/\partial m\)이 분리된다. \(K\)의 대칭성은 효용함수 2계 편미분의 대칭에서, \(Kp = 0\)과 엥겔 합산은 가격 벡터 테두리에서, 음반정치성은 2계 조건에서 나온다. 대체효과를 효용함수의 도함수로 직접 쓸 수 있다는 장점이 있는 반면, 계산량이 많고 \(K\)가 효용의 단조변환에 불변이라는 성질이 유도 과정에서 드러나지 않는다는 한계가 있다.</p>
+
+<h2 id="sec-intro">1. 슬러츠키 방정식: 가격 효과의 두 구성 요소</h2>
+
+<p>가격이 오르면 소비자의 선택은 상대가격 변화에 따른 대체와 실질소득 감소에 따른 소비 축소라는 두 경로로 바뀐다. 슬러츠키 방정식은 시장에서 관찰되는 가격 반응을 이 두 효과로 분리한다.</p>
+
+<div class="disp-eq">\[\frac{\partial x_i}{\partial p_j} = \frac{\partial h_i}{\partial p_j} - x_j \frac{\partial x_i}{\partial m}\]</div>
+
+<p>\(x_i(p, m)\)는 가격 \(p\)와 소득 \(m\)에서의 마셜 수요, \(h_i(p, \bar u)\)는 효용 \(\bar u\)를 최소 지출로 달성하는 힉스 수요다. 우변 첫 항이 효용을 고정한 대체효과, 둘째 항이 소득효과이며, 소득효과에 \(x_j\)가 곱해지는 것은 \(p_j\)가 1원 오를 때 같은 묶음을 사는 데 필요한 지출이 \(x_j\)원 늘어나기 때문이다.</p>
+
+<p>현재 교과서는 대개 지출함수와 셰퍼드 보조정리로 이 식을 유도하지만, Slutsky(1915)와 Hicks·Allen(1934)의 원래 유도는 효용 극대화의 1계 조건을 가격과 소득에 대해 전미분한 뒤 연립방정식을 행렬식으로 푸는 방식이었다.<sup>1</sup> 계산은 길지만, 대체효과의 대칭성과 부호가 효용함수의 어떤 성질에서 비롯되는지가 식에 직접 나타난다.</p>
+
+<h2 id="sec-setup">2. 효용 극대화의 1계 조건과 2계 조건</h2>
+
+<p>재화는 \(n\)개, 가격 벡터는 \(p = (p_1, \dots, p_n)^\top\), 소득은 \(m\)이다. 효용함수 \(u(x)\)는 두 번 연속 미분 가능하고 모든 재화의 한계효용이 양수이며, 해는 내부해로 가정한다. 소비자의 문제는</p>
+
+<div class="disp-eq">\[\max_{x} \; u(x) \quad \text{s.t.} \quad p^\top x = m\]</div>
+
+<p>이고, 라그랑주 함수 \(\mathcal{L} = u(x) + \lambda\,(m - p^\top x)\)에서 \(u_i = \partial u / \partial x_i\)로 쓰면 1계 조건은 다음과 같다.</p>
+
+<div class="disp-eq">\[u_i(x) = \lambda\, p_i \quad (i = 1, \dots, n), \qquad p^\top x = m\]</div>
+
+<p>미지수 \(x_1, \dots, x_n, \lambda\)와 방정식이 모두 \(n+1\)개이며, 이 연립방정식의 해가 마셜 수요 \(x(p, m)\)과 승수 \(\lambda(p, m)\)이다. \(\lambda\)는 소득의 한계효용으로, \(u_i > 0\)이므로 양수다.</p>
+
+<p>1계 조건이 극대를 보장하려면 예산선에 접하는 방향에서 효용이 오목해야 한다. \(U = [u_{ij}]\)를 \(u\)의 헤시안이라 하면 2계 조건은</p>
+
+<div class="disp-eq">\[v^\top U v < 0 \quad \text{for all } v \neq 0 \text{ with } p^\top v = 0\]</div>
+
+<p>이며, \(U\) 전체가 음정치일 필요는 없다. 무차별곡선이 원점에 대해 볼록하다는 준오목성 조건을 국소적으로 표현한 것으로, 이후 대체효과의 부호는 모두 이 조건에서 결정된다.</p>
+
+<h2 id="sec-diff">3. 1계 조건의 전미분: 유테 헤시안 연립방정식</h2>
+
+<p>가격과 소득이 변해도 최적점에서는 1계 조건이 계속 성립해야 하므로, \(x\)와 \(\lambda\)는 조건을 유지하는 방향으로 함께 움직인다. \(u_i(x) - \lambda p_i = 0\)과 예산제약 \(p^\top x - m = 0\)을 각각 전미분하면</p>
+
+<div class="disp-eq">\[\sum_{j} u_{ij}\, dx_j - p_i\, d\lambda = \lambda\, dp_i, \qquad -\sum_{j} p_j\, dx_j = \sum_j x_j\, dp_j - dm\]</div>
+
+<p>이고, 두 식을 행렬로 묶으면 다음과 같다.</p>
+
+<div class="disp-eq">\[\underbrace{\begin{pmatrix} U & -p \\ -p^\top & 0 \end{pmatrix}}_{H} \begin{pmatrix} dx \\ d\lambda \end{pmatrix} = \begin{pmatrix} \lambda\, dp \\ x^\top dp - dm \end{pmatrix}\]</div>
+
+<p>계수행렬 \(H\)는 효용함수의 헤시안 \(U\)를 가격 벡터로 둘러싼 유테 헤시안(bordered Hessian)이며, 예산제약의 전미분에 \(-1\)을 곱해 테두리를 \(-p\)로 맞추면 대칭행렬이 된다. \(H\)는 최적점의 \(x\)와 \(p\)만으로 정해지고 가격·소득 변화는 모두 우변에 있으므로, \(H^{-1}\)을 구하면 임의의 충격에 대한 반응을 얻을 수 있다. 2계 조건이 성립하면 \(H\)는 가역이다.<sup>2</sup></p>
+
+<h2 id="sec-two">4. 재화 2개: 크래머 공식으로 드러나는 분해</h2>
+
+<p>\(n = 2\)이면 \(H\)는 3×3 행렬이며, 행렬식 \(D\)는 다음과 같다.</p>
+
+<div class="disp-eq">\[H = \begin{pmatrix} u_{11} & u_{12} & -p_1 \\ u_{12} & u_{22} & -p_2 \\ -p_1 & -p_2 & 0 \end{pmatrix}, \qquad D \equiv \det H = 2p_1 p_2 u_{12} - p_1^2 u_{22} - p_2^2 u_{11}\]</div>
+
+<p>재화가 2개일 때 2계 조건은 \(D > 0\)과 동치다. 1계 조건 \(p_i = u_i / \lambda\)를 대입하면 \(D = (2u_1u_2u_{12} - u_1^2 u_{22} - u_2^2 u_{11})/\lambda^2\)이며, 괄호 안이 양수라는 조건은 무차별곡선의 볼록성과 같다.</p>
+
+<h3 id="sec-two-own">⑴ 자기가격 효과</h3>
+
+<p>\(p_1\)만 \(dp_1\)만큼 변하면 우변은 \((\lambda\, dp_1,\ 0,\ x_1 dp_1)^\top\)이고, 크래머 공식에 따라 \(H\)의 첫 열을 우변으로 바꾼 행렬식을 \(D\)로 나누면 다음을 얻는다.</p>
+
+<div class="disp-eq">\[\frac{\partial x_1}{\partial p_1} = \frac{1}{D}\begin{vmatrix} \lambda & u_{12} & -p_1 \\ 0 & u_{22} & -p_2 \\ x_1 & -p_2 & 0 \end{vmatrix} = \frac{-\lambda p_2^2 - x_1\,(p_2 u_{12} - p_1 u_{22})}{D}\]</div>
+
+<p>소득만 변하는 경우 우변은 \((0,\ 0,\ -dm)^\top\)이며, 같은 방식으로</p>
+
+<div class="disp-eq">\[\frac{\partial x_1}{\partial m} = \frac{p_2 u_{12} - p_1 u_{22}}{D}\]</div>
+
+<p>를 얻는다. 이 분자가 앞 식 둘째 항의 괄호와 같으므로 자기가격 효과는 다음과 같이 나뉜다.</p>
+
+<div class="disp-eq">\[\frac{\partial x_1}{\partial p_1} = \underbrace{-\frac{\lambda p_2^2}{D}}_{\text{대체효과}} \; - \; x_1 \frac{\partial x_1}{\partial m}\]</div>
+
+<p>첫 항은 \(x_1\)을 포함하지 않으며, \(\lambda > 0\), \(D > 0\)이므로 효용함수의 형태와 무관하게 음수다. 둘째 항의 부호는 \(\partial x_1/\partial m\)에 따라 달라져 정상재에서는 대체효과와 같은 방향으로, 열등재에서는 반대 방향으로 작용하며, 열등재이면서 \(x_1\)이 커 소득효과가 대체효과를 넘어서면 기펜재가 된다.</p>
+
+<h3 id="sec-two-cross">⑵ 교차가격 효과</h3>
+
+<p>\(p_2\)만 변하는 경우도 같은 방식으로 계산하면 다음과 같다.</p>
+
+<div class="disp-eq">\[\frac{\partial x_1}{\partial p_2} = \frac{\lambda p_1 p_2}{D} - x_2 \frac{\partial x_1}{\partial m}\]</div>
+
+<p>대체효과 \(\lambda p_1 p_2 / D\)는 항상 양수로, 재화가 둘뿐이면 두 재화는 언제나 힉스 대체재다.<sup>3</sup> 효용을 고정한 상태에서 재화 2가 비싸지면 줄어든 재화 2를 재화 1로 보충해야 같은 무차별곡선에 머물 수 있기 때문이다.</p>
+
+<h2 id="sec-general">5. n재 일반화: 역행렬 블록과 소득 보상</h2>
+
+<p>재화가 3개 이상이면 크래머 공식 계산이 급격히 길어지므로, \(H^{-1}\)을 블록으로 나눠 구조만 이용한다. \(H\)가 대칭이므로 역행렬도 대칭이며, 다음과 같이 쓸 수 있다.</p>
+
+<div class="disp-eq">\[H^{-1} = \begin{pmatrix} S & s \\ s^\top & t \end{pmatrix}, \qquad S \in \mathbb{R}^{n\times n},\; s \in \mathbb{R}^{n},\; t \in \mathbb{R}\]</div>
+
+<p>3장의 연립방정식 양변에 \(H^{-1}\)을 곱하면 \(dx\)에 해당하는 블록은</p>
+
+<div class="disp-eq">\[dx = \lambda S\, dp + s\,(x^\top dp - dm)\]</div>
+
+<p>이므로 소득 반응은 \(\partial x / \partial m = -s\)이고, 가격 반응은 성분으로 \(\partial x_i / \partial p_j = \lambda S_{ij} - x_j\, \partial x_i / \partial m\)인 다음 식이다.</p>
+
+<div class="disp-eq">\[\frac{\partial x}{\partial p^\top} = \lambda S + s\, x^\top = \lambda S - \frac{\partial x}{\partial m}\, x^\top\]</div>
+
+<p>효용을 고정하려면 \(du = \sum_i u_i\, dx_i = 0\)이어야 하며, 1계 조건 \(u_i = \lambda p_i\)를 대입하면 이는 \(p^\top dx = 0\)과 같다. 이를 예산제약의 전미분 \(p^\top dx + x^\top dp = dm\)에 넣으면 효용 유지에 필요한 소득 보상은 \(dm = x^\top dp\)이고, 이 보상을 \(dx\)의 식에 대입하면 괄호 항이 사라진다.</p>
+
+<div class="disp-eq">\[dx\big|_{du = 0} = \lambda S\, dp + s\,(x^\top dp - x^\top dp) = \lambda S\, dp\]</div>
+
+<p>따라서 \(\lambda S = \partial h / \partial p^\top\)이며, 앞의 가격 반응 식이 곧 슬러츠키 방정식이다. 이하 \(K \equiv \lambda S\)를 대체행렬(슬러츠키 행렬)이라 한다. 재화가 2개일 때 \(S_{11}\)을 여인수로 구하면 \(-p_2^2 / D\)이므로, 4장에서 대체효과로 표시한 항은 \(\partial h_1/\partial p_1\)과 일치한다.</p>
+
+<h2 id="sec-props">6. 대체행렬의 성질: 대칭성, 동차성, 음반정치성</h2>
+
+<p>\(K\)의 성질은 \(H H^{-1} = I\)를 블록별로 쓴 다음 네 식에서 도출된다.</p>
+
+<div class="disp-eq">\[US - p\, s^\top = I_n, \qquad Us - p\, t = 0, \qquad -p^\top S = 0^\top, \qquad -p^\top s = 1\]</div>
+
+<h3 id="sec-props-sym">⑴ 대칭성</h3>
+
+<p>\(H\)가 대칭이므로 \(S\)도 대칭이며, \(K_{ij} = K_{ji}\), 곧 \(\partial h_i / \partial p_j = \partial h_j / \partial p_i\)가 성립한다. \(H\)의 대칭성은 \(u_{ij} = u_{ji}\)(영 정리)에서 비롯되므로, 보상된 교차효과의 대칭성도 결국 효용함수 2계 편미분의 순서 교환 가능성에서 나온다. 반면 마셜 수요의 교차효과는 소득효과 항 \(x_j\, \partial x_i / \partial m\)이 \(i\), \(j\)에 대해 대칭이 아니어서 일반적으로 대칭이 아니다.</p>
+
+<h3 id="sec-props-hom">⑵ 0차 동차성과 계수</h3>
+
+<p>셋째 식에서 \(p^\top S = 0^\top\)이고, 대칭성에 의해 \(Sp = 0\)이다. 모든 가격을 같은 비율로 올리면서 효용이 유지되도록 소득을 보상하면 소비 묶음이 변하지 않는다는 의미로, 힉스 수요의 가격에 대한 0차 동차성에 오일러 정리를 적용한 결과와 같다. 역으로 \(Sv = 0\)이면 첫째 식에서 \(v = -(s^\top v)\,p\)이므로 \(S\)의 영공간은 \(p\)가 만드는 직선이며, \(K\)의 계수는 \(n-1\)이다.</p>
+
+<h3 id="sec-props-engel">⑶ 엥겔 합산</h3>
+
+<p>넷째 식 \(-p^\top s = 1\)은 \(\sum_i p_i\, \partial x_i / \partial m = 1\)로, 추가 소득이 남김없이 지출된다는 예산제약의 함의다. 슬러츠키 방정식과 직접 관련은 없으나 같은 역행렬에서 함께 도출된다.</p>
+
+<h3 id="sec-props-nsd">⑷ 음반정치성</h3>
+
+<p>첫째 식 \(US = I + p\, s^\top\)의 양변 앞에 \(S\)를 곱하면 \(Sp = 0\)에 의해 \(SUS = S\)다. 임의의 벡터 \(v\)에 대해 \(w = Sv\)로 두면 \(p^\top w = p^\top S v = 0\)이므로 \(w\)는 예산선에 접하는 방향이며, 따라서</p>
+
+<div class="disp-eq">\[v^\top K v = \lambda\, v^\top S U S\, v = \lambda\, w^\top U w \le 0\]</div>
+
+<p>이다. 2계 조건에 의해 등호는 \(w = 0\)일 때만 성립하므로 \(K\)는 음반정치행렬이다. \(v\)를 \(i\)번째 단위벡터 \(e_i\)로 두면 가격이 모두 양수일 때 \(e_i\)는 \(p\)에 비례하지 않아 \(w = Se_i \ne 0\)이고, 따라서 \(K_{ii} < 0\)이다. 4장에서 구한 자기가격 대체효과의 음의 부호는 재화 수와 무관하게 성립한다.</p>
+
+<p>이 결과에 쓰인 조건은 \(U\)가 예산선 방향으로 음정치라는 것뿐이며, \(u\)의 오목성은 필요하지 않다. 오목성은 효용의 기수적 성질이라 단조변환에 의해 깨질 수 있지만 준오목성은 무차별곡선의 형태에 대한 조건이라 단조변환에도 유지되므로, 대체효과의 부호는 선호의 순서만으로 결정된다.</p>
+
+<h2 id="sec-example">7. 수치 예시: \(u = \sqrt{x_1} + \sqrt{x_2}\)</h2>
+
+<p>\(u(x_1, x_2) = \sqrt{x_1} + \sqrt{x_2}\), \(p = (1, 2)\), \(m = 12\)에서 마셜 수요는 다음과 같으며, 주어진 값에서 \(x = (8, 2)\)다.</p>
+
+<div class="disp-eq">\[x_1 = \frac{m\, p_2}{p_1(p_1 + p_2)}, \qquad x_2 = \frac{m\, p_1}{p_2(p_1 + p_2)}\]</div>
+
+<p>최적점에서 \(u_1 = 1/(2\sqrt{8}) = \sqrt{2}/8\)이므로 \(\lambda = u_1/p_1 = \sqrt 2/8\)이고, \(u_2 = \sqrt 2/4 = \lambda p_2\)로 1계 조건을 만족한다. 헤시안은 \(U = \operatorname{diag}(-\sqrt 2/128,\ -\sqrt 2/16)\), \(u_{12} = 0\)이며 행렬식은 다음과 같다.</p>
+
+<div class="disp-eq">\[D = -p_1^2 u_{22} - p_2^2 u_{11} = \frac{\sqrt 2}{16} + \frac{4\sqrt 2}{128} = \frac{3\sqrt 2}{32}\]</div>
+
+<p>이를 4장의 식에 대입하면 대체행렬은</p>
+
+<div class="disp-eq">\[K = \frac{\lambda}{D}\begin{pmatrix} -p_2^2 & p_1 p_2 \\ p_1 p_2 & -p_1^2 \end{pmatrix} = \frac{4}{3}\begin{pmatrix} -4 & 2 \\ 2 & -1 \end{pmatrix} = \begin{pmatrix} -16/3 & 8/3 \\ 8/3 & -4/3 \end{pmatrix}\]</div>
+
+<p>이고, 소득 반응은 \(\partial x / \partial m = (2/3,\ 1/6)\)이다. \(K\)는 대칭이고 대각원소가 음수이며, \(Kp = (-16/3 + 16/3,\ 8/3 - 8/3) = 0\)과 엥겔 합산 \(1 \cdot 2/3 + 2 \cdot 1/6 = 1\)도 성립한다.</p>
+
+<p>슬러츠키 방정식으로 조립한 \(\partial x_1/\partial p_1 = -16/3 - 8 \cdot 2/3 = -32/3\)은 마셜 수요를 \(p_1\)으로 직접 미분한 \(-m p_2 (2p_1 + p_2)/[p_1(p_1+p_2)]^2 = -96/9 = -32/3\)과 일치하며, 나머지 원소는 표 1에 정리했다.</p>
+
+<p>마셜 교차효과 \(\partial x_1/\partial p_2\)와 \(\partial x_2/\partial p_1\)이 모두 4/3으로 같은 것은 이 효용함수가 동조적이기 때문이다. 동조적 선호에서는 \(\partial x_i/\partial m = x_i/m\)이어서 소득효과 항 \(x_j\, \partial x_i/\partial m = x_i x_j / m\)도 대칭이 되지만, 비동조적 선호에서는 일반적으로 대체효과만 대칭이다.</p>
+
+<h2 id="sec-conc">8. 결론: 명시적 공식의 대가</h2>
+
+<p>유테 헤시안을 이용한 유도의 이점은 대체효과가 효용함수의 1·2계 도함수로 직접 표현된다는 데 있다. 효용함수가 주어지면 지출함수를 구하지 않고도 \(K\)를 계산할 수 있으며, \(K\)의 각 성질이 효용함수와 예산제약의 어느 조건에서 비롯되는지도 구분된다.</p>
+
+<p>반면 재화가 2개인 경우에도 행렬식을 여러 번 계산해야 하고, \(\lambda S\)가 보상된 반응이라는 점은 소득 보상을 별도로 대입해야 확인된다. 또한 효용함수에 단조변환을 가하면 \(\lambda\)와 \(S\)는 각각 값이 바뀌지만 그 곱인 \(K = \lambda S\)는 변하지 않으며, 힉스 수요가 무차별곡선만으로 정해지는 만큼 당연한 결과임에도 이 불변성은 유도 과정에서 드러나지 않는다.</p>
+
+<p>지출함수를 이용하면 두 문제가 함께 해소된다. 지출함수의 가격에 대한 도함수는 무차별곡선만으로 정해져 단조변환의 영향을 받지 않고, 셰퍼드 보조정리를 한 번 더 미분하면 \(K\)가 지출함수의 헤시안으로 바로 도출된다. 같은 \(\sqrt{x_1} + \sqrt{x_2}\) 예시에 이 방식을 적용한 결과는 시리즈 2편에서 다룬다.</p>
+
+<div class="footnotes">
+  <p><sup>1</sup> Slutsky, E. (1915). Sulla teoria del bilancio del consumatore. <em>Giornale degli Economisti e Rivista di Statistica</em>, 51, 1–26. / Hicks, J. R., & Allen, R. G. D. (1934). A Reconsideration of the Theory of Value. <em>Economica</em>, 1(1), 52–76; 1(2), 196–219.</p>
+  <p><sup>2</sup> \(H\,(v^\top, \mu)^\top = 0\)이라 하면 \(Uv = \mu p\), \(p^\top v = 0\)이다. 첫 식에 \(v^\top\)를 곱하면 \(v^\top U v = \mu\, p^\top v = 0\)인데, 2계 조건에 의해 \(v = 0\)이어야 한다. 그러면 \(\mu p = 0\)이고 \(p \ne 0\)이므로 \(\mu = 0\)이다. 영공간이 자명하므로 \(H\)는 가역이다.</p>
+  <p><sup>3</sup> Hicks, J. R. (1939). <em>Value and Capital</em>. Oxford: Clarendon Press. 수학 부록에서 같은 방식의 비교정태 분석을 \(n\)재로 확장한다. 행렬 표기에 의한 정리는 Mas-Colell, A., Whinston, M. D., & Green, J. R. (1995). <em>Microeconomic Theory</em>. Oxford University Press, 3장 참고.</p>
+</div>
+
+    </article>
+
+    <aside class="side-rail">
+      <div class="viz-wrap">
+        <div class="viz-title">표 1. 수치 예시의 슬러츠키 분해</div>
+        <div class="side-table-wrap">
+          <table class="side-table">
+            <colgroup><col style="width:22%"><col style="width:26%"><col style="width:26%"><col style="width:26%"></colgroup>
+            <thead><tr><th>\((i,j)\)</th><th>마셜<br>\(\partial x_i/\partial p_j\)</th><th>대체효과<br>\(K_{ij}\)</th><th>소득효과<br>\(-x_j\,\partial x_i/\partial m\)</th></tr></thead>
+            <tbody>
+              <tr><td>\((1,1)\)</td><td>−32/3</td><td>−16/3</td><td>−16/3</td></tr>
+              <tr><td>\((1,2)\)</td><td>4/3</td><td>8/3</td><td>−4/3</td></tr>
+              <tr><td>\((2,1)\)</td><td>4/3</td><td>8/3</td><td>−4/3</td></tr>
+              <tr><td>\((2,2)\)</td><td>−5/3</td><td>−4/3</td><td>−1/3</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-source">\(u = \sqrt{x_1} + \sqrt{x_2}\), \(p = (1, 2)\), \(m = 12\), \(x = (8, 2)\)</p>
+      </div>
+    </aside>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── 드롭다운 ──
+const tagBtn=document.getElementById('tag-btn'),treeDrop=document.getElementById('tree-drop'),overlay=document.getElementById('overlay');
+tagBtn.addEventListener('click',e=>{e.stopPropagation();const o=treeDrop.classList.toggle('open');tagBtn.classList.toggle('open',o);overlay.classList.toggle('show',o);});
+overlay.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
+document.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
+
+// ── TOC ──
+const tocItems=document.querySelectorAll('.toc-item'),sections=document.querySelectorAll('h2[id],h3[id]');
+window.addEventListener('scroll',()=>{let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id;});tocItems.forEach(t=>{const h=t.getAttribute('href')||'';t.classList.toggle('on',h==='#'+cur);});});
+
+// ── KaTeX ──
+renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]});
+</script>
+<script src="../../footnotes.js"></script>
+<script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

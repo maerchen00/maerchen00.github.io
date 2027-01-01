@@ -29,6 +29,7 @@
       <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
         <div class="td-item d1">Economics</div>
         <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
+        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
         <div class="td-divider"></div>
         <div class="td-item d1">Finance</div>
         <a class="td-item d2" href="../finance/capm-report.html">CAPM SML의 OOS 설명력 검정</a>
@@ -84,7 +85,7 @@
 
 <h2 id="sec-intro">1. 서론</h2>
 
-<p>옵션 가격결정 공식은 기초자산의 가격이 특정한 확률 과정을 따른다고 전제한다. 가장 널리 쓰이는 전제로는 기하 브라운 운동(GBM)이 있으며, 블랙-숄즈 공식을 비롯해 위험중립측도 하에서의 파생상품 가격결정 대부분이 이 가정 위에 성립한다. GBM은 다음 세 가지를 주장한다. 로그수익률이 정규분포를 따르고, 변동성이 시간에 걸쳐 상수이며, 서로 다른 시점의 수익률이 독립이라는 것이다. 첫 번째는 극단적인 가격 변동이 일어날 확률을 계산 가능하게 하고, 두 번째는 만기까지 변동성 하나로 옵션 가격을 매길 수 있게 하며, 세 번째는 과거 수익률로 미래 방향을 예측할 수 없게 만든다. 관건은 이 세 주장이 실제 데이터에서도 성립하는가다. 이에 본 글은 GBM이 정확히 어떤 주장을 하는 모델인지 정리하고, 실제 주가 데이터로 그 주장이 성립하는지 검증하고자 한다.</p>
+<p>옵션 가격결정 공식은 기초자산의 가격이 특정한 확률 과정을 따른다고 전제한다. 가장 널리 쓰이는 전제로는 기하 브라운 운동(GBM)이 있으며, 블랙-숄즈 공식을 비롯해 위험중립측도 하에서의 파생상품 가격결정 대부분이 이 가정 위에 성립한다. GBM은 다음 세 가지를 주장한다. 로그수익률이 정규분포를 따르고, 변동성이 시간에 걸쳐 상수이며, 서로 다른 시점의 수익률이 독립이라는 것이다. 첫 번째는 극단적인 가격 변동이 일어날 확률을 계산 가능하게 하고, 두 번째는 만기까지 변동성 하나로 옵션 가격을 매길 수 있게 하며, 세 번째는 과거 수익률로 미래 방향을 예측할 수 없게 만든다. 본 글은 GBM을 유도해 세 주장이 어디서 나오는지 정리하고, KO·NVDA·S&amp;P500의 5년치 일간 수익률로 각각을 검증한다.</p>
 
 <h2 id="sec-gbm">2. 브라운 운동에서 기하 브라운 운동으로</h2>
 
@@ -99,7 +100,7 @@
   </div>
 </div>
 
-<p>이 논리를 직접 눈으로 확인해보자. \(S_0 = 100\)에서 시작해 하루 단위 스텝에서 1년(252거래일) 단위 스텝까지 스텝 폭을 점점 넓혀가며 경로 하나를 이어 그린다. 매 스텝 실제로 일어난 변화는 실선 한 줄로, 그 스텝에서 이론상 가능했던 로그정규분포 전체는 옅은 점선 곡선으로 함께 표시한다.</p>
+<p>아래 그림은 이 과정을 가격 경로로 옮긴 것이다. \(S_0 = 100\)에서 시작해 하루 단위 스텝에서 1년(252거래일) 단위 스텝까지 스텝 폭을 점점 넓혀가며 경로 하나를 이어 그린다. 매 스텝 실제로 일어난 변화는 실선 한 줄로, 그 스텝에서 이론상 가능했던 로그정규분포 전체는 옅은 점선 곡선으로 함께 표시한다.</p>
 
 <div class="viz-wrap">
   <div class="viz-title">확률의 갈래 — 스케일별 가격 경로</div>
@@ -128,21 +129,21 @@
 
 <p>여기서 \(\mu\)는 기대수익률(드리프트), \(\sigma\)는 변동성이다. \(dS_t\)가 \(S_t\)에 비례한다는 것, 즉 주가가 절대적인 금액이 아니라 비율(퍼센트)로 오르내린다는 것이 이 모형의 핵심이다.</p>
 
-<p>이 확률과정을 로그변환하면 어떻게 되는지 보자. \(f(S_t) = \ln S_t\)라 하면 \(f'(S) = 1/S\), \(f''(S) = -1/S^2\)이다. 일반적인 미적분이라면 \(d(\ln S_t) = \frac{1}{S_t}dS_t\)로 끝나겠지만, 확률과정에서는 \(dW_t\)가 \(\sqrt{dt}\) 오더이기 때문에 \((dW_t)^2 = dt\)가 되어 2차항이 사라지지 않는다. 테일러 전개를 2차항까지 쓰면</p>
+<p>이 확률과정을 로그변환한다. \(f(S_t) = \ln S_t\)라 하면 \(f'(S) = 1/S\), \(f''(S) = -1/S^2\)이다. 일반적인 미적분이라면 \(d(\ln S_t) = \frac{1}{S_t}dS_t\)로 끝나겠지만, 확률과정에서는 \(dW_t\)가 \(\sqrt{dt}\) 오더이기 때문에 \((dW_t)^2 = dt\)가 되어 2차항이 사라지지 않는다. 테일러 전개를 2차항까지 쓰면</p>
 
 <div class="disp-eq">\[d(\ln S_t) = \frac{1}{S_t}dS_t - \frac{1}{2S_t^2}(dS_t)^2\]</div>
 
-<p>여기에 \(dS_t = \mu S_t \, dt + \sigma S_t \, dW_t\)를 대입하고 \((dS_t)^2 = \sigma^2 S_t^2 \, dt\)(교차항과 \(dt^2\)항은 더 낮은 차수라 소거)를 쓰면</p>
+<p>여기에 \(dS_t = \mu S_t \, dt + \sigma S_t \, dW_t\)를 대입하고 \((dS_t)^2 = \sigma^2 S_t^2 \, dt\)(교차항과 \(dt^2\)항은 더 높은 차수라 소거)를 쓰면</p>
 
 <div class="disp-eq">\[d(\ln S_t) = \left(\mu - \frac{\sigma^2}{2}\right)dt + \sigma \, dW_t\]</div>
 
-<p>이걸 적분하면</p>
+<p>양변을 적분하면</p>
 
 <div class="disp-eq">\[\ln S_t = \ln S_0 + \left(\mu - \frac{\sigma^2}{2}\right)t + \sigma W_t\]</div>
 
 <p>즉 \(\ln(S_t/S_0)\)는 정규분포를 따르고, \(S_t\) 자체는 로그정규분포를 따른다. 일반 미적분과 다른 결과가 나온 이유는 \(-\sigma^2/2\) 보정항 때문이다. 이 보정항은 이토 보정(Itô correction)이라 불리며, 브라운 운동의 경로가 미분 불가능할 정도로 거칠기 때문에 생기는 항이다.</p>
 
-<p>\(\mu\)와 \(\sigma\)가 경로 모양을 어떻게 바꾸는지 직접 조절해보자. \(S_0=100\), 1년을 252거래일로 나눠 매일 위 식대로 가격을 갱신한 경로를 15개 시뮬레이션한다.</p>
+<p>\(\mu\)와 \(\sigma\)가 경로에 주는 영향은 아래 시뮬레이터로 확인할 수 있다. \(S_0=100\), 1년을 252거래일로 나눠 매일 위 식대로 가격을 갱신한 경로를 15개 시뮬레이션한다.</p>
 
 <div class="viz-wrap">
   <div class="viz-title">GBM 경로 시뮬레이터</div>
@@ -194,7 +195,7 @@
     </thead>
     <tbody style="color:var(--ink);">
       <tr style="border-bottom:0.5px solid var(--rule);"><td style="padding:0.4rem 0.3rem;">KO</td><td style="text-align:right;padding:0.4rem 0.3rem;">16.7%</td><td style="text-align:right;padding:0.4rem 0.3rem;">-0.17</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.77</td><td style="text-align:right;padding:0.4rem 0.3rem;">3.77</td></tr>
-      <tr style="border-bottom:0.5px solid var(--rule);"><td style="padding:0.4rem 0.3rem;">NVDA</td><td style="text-align:right;padding:0.4rem 0.3rem;">51.4%</td><td style="text-align:right;padding:0.4rem 0.3rem;">0.24</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.61</td><td style="text-align:right;padding:0.4rem 0.3rem;">3.61</td></tr>
+      <tr style="border-bottom:0.5px solid var(--rule);"><td style="padding:0.4rem 0.3rem;">NVDA</td><td style="text-align:right;padding:0.4rem 0.3rem;">51.4%</td><td style="text-align:right;padding:0.4rem 0.3rem;">0.24</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.73</td><td style="text-align:right;padding:0.4rem 0.3rem;">3.73</td></tr>
       <tr><td style="padding:0.4rem 0.3rem;">S&amp;P500</td><td style="text-align:right;padding:0.4rem 0.3rem;">17.0%</td><td style="text-align:right;padding:0.4rem 0.3rem;">0.02</td><td style="text-align:right;padding:0.4rem 0.3rem;">9.33</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.33</td></tr>
     </tbody>
   </table>
@@ -221,10 +222,10 @@
     <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="qq-nvda"></canvas></div>
     <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="qq-gspc"></canvas></div>
   </div>
-  <p class="axis-cap">점이 대각선에서 양 끝으로 갈수록 벗어날수록 fat tail이 심하다는 뜻이다.</p>
+  <p class="axis-cap">점이 대각선에서 양 끝으로 갈수록 크게 벗어날수록 fat tail이 심하다는 뜻이다.</p>
 </div>
 
-<p>정규분포의 첨도는 3인데, 세 자산 모두 6~9대로 뚜렷하게 높다 — 자크-베라 검정도 세 경우 모두 p값이 사실상 0으로 정규성을 강하게 기각한다.<sup>3</sup> 예상과는 다른 지점으로, 변동성이 가장 큰 NVDA(연 51%)의 첨도(6.61)가 오히려 변동성이 가장 낮은 KO(6.77)보다 살짝 낮고, 분산투자된 지수인 S&amp;P500의 첨도(9.33)가 셋 중 가장 높았다. 개별종목 하나가 흔들리는 정도보다, 지수 전체가 한꺼번에 흔들리는 사건(2022년 금리 인상기 급락 등)이 정규분포 기준으로 더 극단적인 값을 만들어낸 것으로 해석된다. 분산투자가 개별 종목의 특이 리스크는 상쇄시켜도, 시장 전체를 관통하는 체계적 충격 앞에서는 fat tail을 줄여주지 못하는 듯 하다.</p>
+<p>정규분포의 첨도는 3인데 세 자산은 모두 6~9대로 뚜렷하게 높고, 자크-베라 검정도 세 경우 모두 p값이 사실상 0으로 정규성을 강하게 기각한다.<sup>3</sup> <strong>변동성이 크다고 꼬리가 더 두꺼운 것은 아니었다.</strong> 변동성이 가장 큰 NVDA(연 51%)의 첨도(6.73)는 가장 낮은 KO(6.77)와 거의 같고, 분산투자된 지수인 S&amp;P500의 첨도(9.33)가 셋 중 가장 높았다. 지수 전체가 한꺼번에 흔들린 2025년 4월 관세 충격(4월 9일 하루 +8.4σ)이 정규분포 기준으로 훨씬 극단적인 값을 만들어낸 것으로 해석된다. 분산투자는 개별 종목의 특이 리스크를 상쇄하지만, 시장 전체를 관통하는 체계적 충격에서는 fat tail을 줄여주지 못하는 것으로 보인다.</p>
 
 <h3 id="sec-volconst">4.2 변동성의 시간 불변성</h3>
 
@@ -240,7 +241,7 @@
   </div>
 </div>
 
-<p>GBM은 \(\sigma\)가 상수라고 가정하지만, 실제로는 세 자산 모두 구간에 따라 변동성이 몇 배씩 뛴다. KO는 5.6%~35.9%(평균 15.8%), NVDA는 22.4%~90.8%(평균 48.8%), S&amp;P500은 5.4%~50.6%(평균 15.5%) 사이를 오간다. 변동성이 높았던 구간 뒤에 다시 높은 변동성이 이어지는 군집 패턴(vol clustering)이 세 자산 모두에서 나타난다.</p>
+<p>GBM은 \(\sigma\)가 상수라고 가정하지만, 실제로는 세 자산 모두 구간에 따라 변동성이 몇 배씩 뛴다. KO는 5.8%~35.9%(평균 15.8%), NVDA는 22.4%~90.8%(평균 48.8%), S&amp;P500은 5.4%~50.6%(평균 15.5%) 사이를 오간다. 변동성이 높았던 구간 뒤에 다시 높은 변동성이 이어지는 군집 패턴(vol clustering)이 세 자산 모두에서 나타난다.</p>
 
 <h3 id="sec-autocorr">4.3 자기상관</h3>
 
@@ -259,17 +260,19 @@
   </div>
 </div>
 
-<p>수익률 자체의 자기상관은 세 자산 모두 유의성 기준선 안팎에 머물러 뚜렷한 패턴을 보이지 않았다. 반면 제곱수익률의 ACF는 확연히 달랐는데, 개별 종목보다 지수 단위에서 변동성 군집 현상이 훨씬 강하게, 훨씬 오래 지속되었다. KO와 NVDA에서 일부 시차에서만 기준선을 넘는 정도였지만, S&amp;P500은 lag 1(0.175), lag 3(0.280), lag 4(0.220)에서 기준선의 서너 배에 달하는 값을 보였다.</p>
+<p>수익률 자체의 자기상관은 세 자산 모두 유의성 기준선 안팎에 머물러 뚜렷한 패턴을 보이지 않았다. 반면 제곱수익률의 ACF는 확연히 달랐는데, 개별 종목보다 지수 단위에서 변동성 군집 현상이 훨씬 강하게, 훨씬 오래 지속되었다. KO와 NVDA는 일부 시차에서만 기준선을 넘는 정도였지만, S&amp;P500은 lag 1(0.175), lag 3(0.280), lag 4(0.220)에서 기준선의 3~5배에 달하는 값을 보였다.</p>
 
 <h2 id="sec-why">5. 왜 깨지는가</h2>
 
-<p>세 검증 결과는 일관되게 GBM의 가정과 어긋나고, 그 어긋나는 방식도 자산에 따라 다르다. Fat tail은 극단적인 가격 변화(실적 발표, 거시 충격 등)가 정규분포가 예측하는 것보다 훨씬 자주 발생함을 의미한다. Vol clustering은 변동성 자체가 확률 과정을 따르며 시간에 걸쳐 상수가 아님을 보여준다.<sup>4</sup> 흥미로운 점은 이 두 이탈이 반드시 개별 자산의 변동성 수준에 비례하지 않는다는 것이다 — S&amp;P500의 사례처럼, 여러 자산이 동시에 흔들리는 체계적 충격은 개별 종목의 특이 리스크보다 더 심한 형태로 정규성과 변동성 상수성을 깨뜨린다.</p>
+<p>정규성과 변동성의 상수성은 세 자산 모두에서 깨졌다. 수익률 자체의 자기상관은 거의 없었지만 제곱수익률이 상관을 보여, 독립이라는 가정도 그대로는 성립하지 않는다. Fat tail은 극단적인 가격 변화(실적 발표, 거시 충격 등)가 정규분포가 예측하는 것보다 훨씬 자주 발생함을 의미한다. Vol clustering은 변동성 자체가 확률 과정을 따르며 시간에 걸쳐 상수가 아님을 보여준다.<sup>4</sup> 이 두 이탈은 개별 자산의 변동성 수준에 비례하지 않는다. S&amp;P500의 사례처럼 여러 자산이 동시에 흔들리는 체계적 충격은 개별 종목의 특이 리스크보다 더 심한 형태로 정규성과 변동성 상수성을 깨뜨린다.</p>
 
 <h2 id="sec-conc">6. 결론</h2>
 
-<p>GBM은 로그수익률의 정규성, 변동성의 상수성, 무자기상관을 가정한다. KO, NVDA, S&amp;P500 모두 이 세 가정에서 뚜렷하게 벗어났다. 자크-베라 검정은 세 자산 모두에서 정규성을 강하게 기각했고(JB 742.9~2100.6), 20일 롤링 변동성은 최소 4배에서 최대 9배까지 벌어져 상수라는 가정과는 거리가 멀었다. 흥미로운 점은 이 이탈이 개별 변동성 수준에 비례하지 않는다는 것이다 — 변동성이 가장 낮은 KO의 첨도가 가장 큰 NVDA보다 높았고, 분산투자된 S&amp;P500이 세 검정 모두에서 개별 종목보다 크게 벗어났다. 개별 종목의 특이 리스크는 분산으로 상쇄되어도, 시장 전체를 흔드는 체계적 충격 앞에서는 그렇지 못 했다.</p>
+<p>GBM의 세 가정 가운데 정규성과 변동성의 상수성은 KO, NVDA, S&amp;P500 모두에서 뚜렷하게 깨졌다. 자크-베라 검정은 세 자산 모두에서 정규성을 강하게 기각했고(JB 742.9~2100.6), 20일 롤링 변동성의 최대값은 최소값의 4배에서 9배에 달했다. 무자기상관은 수익률 자체로는 대체로 유지됐지만, 제곱수익률의 자기상관이 남아 수익률이 서로 독립이라고 볼 수는 없었다.</p>
 
-<p>그럼에도 GBM 기반 모형이 여전히 널리 쓰이는 이유는 분석적 단순성과 계산 편의성에 있다. 파라미터가 \(\mu\), \(\sigma\) 두 개뿐이라 추정이 간단하고, SDE가 닫힌 형태로 풀려 블랙-숄즈 같은 해석적 공식을 곧바로 얻을 수 있다 — 현실을 정확히 기술하지 못해도 충분히 유용한 근사이기 때문이다.<sup>5</sup></p>
+<p>이탈의 크기는 개별 변동성 수준을 따르지 않았다. 변동성이 가장 낮은 KO와 가장 큰 NVDA의 첨도는 거의 같았고, 분산투자된 S&amp;P500이 첨도, 변동성 배율, 제곱수익률 자기상관 모두에서 개별 종목보다 크게 벗어났다. <strong>분산은 개별 종목의 특이 리스크를 줄여 주지만 시장 전체를 흔드는 체계적 충격까지 줄여 주지는 않는다.</strong></p>
+
+<p>그럼에도 GBM 기반 모형이 여전히 널리 쓰이는 이유는 분석적 단순성과 계산 편의성에 있다. 파라미터가 \(\mu\), \(\sigma\) 두 개뿐이라 추정이 간단하고, SDE가 닫힌 형태로 풀려 블랙-숄즈 같은 해석적 공식을 곧바로 얻을 수 있다. 현실을 정확히 기술하지는 못해도 유용한 근사인 셈이다.<sup>5</sup></p>
 
 <div class="footnotes">
   <p><sup>1</sup> Black, F., & Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. <em>Journal of Political Economy</em>, 81(3), 637–654.</p>
@@ -278,6 +281,7 @@
   <p><sup>4</sup> Cont, R. (2001). Empirical properties of asset returns: stylized facts and statistical issues. <em>Quantitative Finance</em>, 1(2), 223–236.</p>
   <p><sup>5</sup> Merton, R. C. (1973). Theory of Rational Option Pricing. <em>The Bell Journal of Economics and Management Science</em>, 4(1), 141–183.</p>
   <p>2026.11 수정 — 2장 "확률의 갈래" 시뮬레이션의 1년 스텝을 240거래일에서 252거래일로 통일(본문·코드 모두). 결론 변동 없음.</p>
+  <p>2027.1 수정 — NVDA 첨도(6.61→6.73, 사이드바 JB 통계량과 일치)와 KO 최저 변동성(5.6%→5.8%) 정정, S&amp;P500 극단값의 원인을 2022년 금리 인상기에서 2025년 4월 관세 충격으로 정정, 무자기상관이 "깨졌다"는 결론을 수익률과 제곱수익률로 구분, 이토 전개의 소거 항 설명과 시뮬레이션의 이토 보정 위치 정정.</p>
 </div>
 
     </article>
@@ -559,7 +563,7 @@ new Chart(document.getElementById('rolling-vol'), {
       const amu = (mu / TRADING_DAYS) * dt;
       const asigma = (sigma / Math.sqrt(TRADING_DAYS)) * Math.sqrt(dt);
       const z = randn();
-      const stepMult = Math.exp(amu + asigma * z) - (asigma * asigma) / 2;
+      const stepMult = Math.exp(amu - (asigma * asigma) / 2 + asigma * z);
 
       const px = Array.from({ length: 31 }, (_, i) => amu - 2 * asigma + (i * 4 * asigma) / 30);
       const density = px.map(v => normalPdf(v, amu, asigma));
@@ -567,7 +571,7 @@ new Chart(document.getElementById('rolling-vol'), {
 
       const start = pathpts[pathpts.length - 1];
       idx += stepW;
-      const priceAtPx = px.map(v => start.y * (Math.exp(v) - (asigma * asigma) / 2));
+      const priceAtPx = px.map(v => start.y * Math.exp(v - (asigma * asigma) / 2));
       hops.push({ arrivalIx: idx, priceAtPx, density: density.map(v => v / peakDensity) });
       pathpts.push({ ix: idx, y: start.y * stepMult });
     }
