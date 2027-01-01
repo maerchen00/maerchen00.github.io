@@ -562,5 +562,11 @@
     "value_krw": 41187255,
     "return_pct": 16.19,
     "return_price_pct": 21.4
+  },
+  {
+    "date": "2027-01-01",
+    "value_krw": 40492577,
+    "return_pct": 14.18,
+    "return_price_pct": 19.58
   }
 ]
