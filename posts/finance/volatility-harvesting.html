@@ -1,83 +1,34 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>리밸런싱은 변동성을 수익으로 바꾸는가</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../../common.css"/>
-<link rel="stylesheet" href="../../article.css"/>
+<meta name="description" content="각각은 손실을 내는 두 자산도 상관관계가 낮으면 리밸런싱으로 수익을 낼 수 있다. 그 조건을 분산 드래그와 최적 비중 공식으로 도출하고 닛케이·일본 국채로 확인한다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../chart-theme.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="../../posts.js"></script>
+<script src="../../site.js"></script>
 </head>
-<body>
+<body data-post="volatility-harvesting">
+<div class="ly">
+<aside class="sd" id="sd"></aside>
+<script>Site.sidebar()</script>
+<main class="mi ap">
+<div>
+<header class="ph">
+<h1>리밸런싱은 변동성을 수익으로 바꾸는가</h1>
+<p class="post-sub">변동성 수확의 조건과 1994–2011년 닛케이·일본 국채 사례</p>
+</header>
+<script>Site.head()</script>
 
-<div class="overlay" id="overlay"></div>
-
-<nav class="nav">
-  <div class="nav-logo">무제</div>
-  <div class="nav-right">
-    <a class="nav-back" href="../../index.html">← 목록으로</a>
-    <span class="nav-tag" id="tag-btn">Finance ▾
-      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
-        <div class="td-item d1">Economics</div>
-        <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
-        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Finance</div>
-        <a class="td-item d2" href="capm-report.html">CAPM SML의 OOS 설명력 검정</a>
-        <a class="td-item d2 active" href="volatility-harvesting.html">변동성 수확</a>
-        <a class="td-item d2" href="leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
-        <a class="td-item d2" href="grid-search.html">리밸런싱 파라미터 그리드서치</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Math</div>
-        <a class="td-item d2" href="../math/gbm-verification.html">기하 브라운 운동 실증검증</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Club</div>
-        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
-        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
-        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
-        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
-        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Portfolio</div>
-        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
-      </div>
-    </span>
-    <span class="nav-date">2025. 7</span>
-  </div>
-</nav>
-
-<div class="page-wrap">
-
-  <div class="toc-panel">
-    <div class="toc-head">목차</div>
-    <a class="toc-item on"  href="#sec-intro">1. 서론</a>
-    <a class="toc-item"     href="#sec-drag">2. 분산 드래그와 변동성 수익</a>
-    <a class="toc-item"     href="#sec-joy">3. Joy of Volatility</a>
-    <a class="toc-item"     href="#sec-optimal">4. 최적 비중과 리밸런싱</a>
-    <a class="toc-item sub" href="#sec-corr">4.1 상관계수</a>
-    <a class="toc-item sub" href="#sec-optimal-weight">4.2 최적 비중</a>
-    <a class="toc-item sub" href="#sec-freq">4.3 리밸런싱 주기와 거래비용</a>
-    <a class="toc-item"     href="#sec-nikkei">5. 닛케이 실증</a>
-    <a class="toc-item"     href="#sec-trap">6. 실전의 함정</a>
-    <a class="toc-item"     href="#sec-conc">7. 결론</a>
-  </div>
-
-  <div class="post-wrap">
-    <div class="post-header">
-      <div class="post-cat">Finance</div>
-      <h1>리밸런싱은 변동성을 수익으로 바꾸는가</h1>
-      <p class="post-sub">변동성 수확의 조건과 1994–2011년 닛케이·일본 국채 사례</p>
-      <div class="post-meta">2025. 7</div>
-    </div>
-
-    <div class="post-body">
-    <article>
-
+<article class="tx">
 <h2 id="sec-intro">1. 서론</h2>
 
 <p>장기적으로 손실을 내는 두 자산도 절반씩 나눠 들고 정기적으로 비중을 다시 맞추면 포트폴리오는 수익을 낼 수 있다. 둘 다 잃는 자산이니 섞어도 잃는다는 직관과 다르지만, 두 자산이 서로 반대로 움직이고 변동성이 충분히 크면 수학적으로 성립한다.</p>
@@ -86,26 +37,24 @@
 
 <p>이 현상을 <strong>변동성 수확(Volatility Harvesting)</strong>이라 한다. 단일 자산에서 변동성은 복리 수익을 갉아먹지만, 서로 다르게 움직이는 자산들을 리밸런싱하면 그 일부가 수익으로 전환된다. 본 글은 이 메커니즘을 수식으로 분해하고, 완전 반상관이라는 극단적 시나리오와 1994–2011년 일본 시장 사례로 확인한다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-drag">2. 분산 드래그와 변동성 수익</h2>
 
 <p>+50%, −33.3%가 연속되면 최종 수익률은 0%다. 산술평균은 +8.35%이지만 기하평균은 0%다. 이 차이를 <strong>분산 드래그(Variance Drag)</strong>라 한다. 기하평균수익률 \(g\)는 산술평균수익률 \(\mu\)에서 분산의 절반을 차감한 값에 근사한다.</p>
 
-<div class="disp-eq">\[ g \approx \mu - \frac{\sigma^2}{2} \]</div>
+<div class="disp-eq" id="eq-1"><div class="eq">\[ g \approx \mu - \frac{\sigma^2}{2} \]</div><span class="eqn">(1)</span></div>
 
 <p>변동성 \(\sigma\)가 클수록 드래그가 커져, 산술평균이 같더라도 더 많이 출렁이는 자산일수록 복리 성과는 낮아진다. 자산을 여러 개 섞어 리밸런싱하면 이 관계가 달라진다.</p>
 
 <p>자산 \(i\)의 비중을 \(w_i\), 기하평균수익률을 \(g_i\), 분산을 \(\sigma_i^2\)라 하자. 리밸런싱 포트폴리오의 기하평균 \(g_{p^*}\)와 각 자산 기하평균의 가중평균 \(\sum_i w_i g_i\)의 차이를 <strong>변동성 수익(Volatility Return)</strong>이라 한다.</p>
 
-<div class="disp-eq">\[ g_{p^*} - \sum_i w_i g_i \;\approx\; \frac{1}{2}\!\left(\sum_i w_i \sigma_i^2 - \sigma_{p^*}^2\right) \]</div>
+<div class="disp-eq" id="eq-2"><div class="eq">\[ g_{p^*} - \sum_i w_i g_i \;\approx\; \frac{1}{2}\!\left(\sum_i w_i \sigma_i^2 - \sigma_{p^*}^2\right) \]</div><span class="eqn">(2)</span></div>
 
 <p>우변의 \(\sum_i w_i \sigma_i^2\)는 개별 분산의 가중평균, \(\sigma_{p^*}^2\)는 포트폴리오 자체의 분산이다. 자산 간 상관계수가 낮을수록 포트폴리오 분산이 개별 분산 가중평균보다 작아지므로 우변이 커진다. <strong>상관계수가 낮을수록, 개별 변동성이 클수록 변동성 수익은 증가한다.</strong></p>
 
 <div class="table-wrap">
   <p class="table-num">표 1</p>
   <p class="table-caption">변동성 수익의 조건별 크기</p>
-  <table>
+  <div class="tb"><table class="txt">
     <thead><tr><th>조건</th><th>변동성 수익</th><th>이유</th></tr></thead>
     <tbody>
       <tr><td>모든 자산 상관계수 = 1, 변동성도 동일</td><td>= 0</td><td>포트 분산 = 개별 분산 가중평균, 감소 없음</td></tr>
@@ -113,18 +62,14 @@
       <tr class="hl"><td>상관계수 낮고 변동성 존재</td><td>&gt; 0</td><td>\(\sigma_{p^*}^2 < \sum w_i\sigma_i^2\)</td></tr>
       <tr><td>완전 반상관 (\(\rho = -1\))</td><td>최대</td><td>포트 분산 최소화</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <p>변동성 수익은 리밸런싱 포트가 개별 기하평균 <em>가중평균</em>을 초과하는 양이다. 투자자가 실제로 비교하는 매수보유(Buy-and-Hold) 포트폴리오와는 다른데, 매수보유는 성과 좋은 자산 비중이 자동으로 커지는 집중 효과를 누린다. 이를 <strong>확산 디스카운트(Dispersion Discount)</strong>라 하며, 리밸런싱의 실제 초과수익은 다음과 같이 분해된다.</p>
 
-<div class="disp-eq" style="font-size:0.88rem;">
-\[ \underbrace{g_{p^*} - g_{\mathrm{BH}}}_{\text{리밸런싱 수익}} \;=\; \underbrace{\tfrac{1}{2}\!\left(\textstyle\sum_i w_i\sigma_i^2 - \sigma_{p^*}^2\right)}_{\text{변동성 수익}} \;-\; \underbrace{\left(g_{\mathrm{BH}} - \textstyle\sum_i w_i g_i\right)}_{\text{확산 디스카운트}} \]
-</div>
+<div class="disp-eq" id="eq-3"><div class="eq">\[ \underbrace{g_{p^*} - g_{\mathrm{BH}}}_{\text{리밸런싱 수익}} \;=\; \underbrace{\tfrac{1}{2}\!\left(\textstyle\sum_i w_i\sigma_i^2 - \sigma_{p^*}^2\right)}_{\text{변동성 수익}} \;-\; \underbrace{\left(g_{\mathrm{BH}} - \textstyle\sum_i w_i g_i\right)}_{\text{확산 디스카운트}} \]</div><span class="eqn">(3)</span></div>
 
 <p>리밸런싱이 매수보유를 이기려면 변동성 수익 &gt; 확산 디스카운트여야 한다. 한 자산이 다른 자산을 압도하는 구간에서는 확산 디스카운트가 커져 리밸런싱이 오히려 역효과다. 반대로 자산들의 장기 성과가 비슷하고 상관계수가 낮으면 변동성 수익이 확산 디스카운트를 상쇄한다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-joy">3. Joy of Volatility — 잃는 두 자산, 이기는 포트폴리오</h2>
 
@@ -132,17 +77,17 @@
 
 <div class="compare-grid">
   <div class="compare-card">
-    <div class="cc-label" style="color:#92400e;">자산 1</div>
+    <div class="cc-label" style="color:#2a4592;">자산 1</div>
     <div class="cc-eq" style="font-size:0.9rem;">앞면: <strong>+40%</strong><br>뒷면: <strong>−30%</strong></div>
     <div class="cc-sub" style="margin-top:.5rem;">기하평균 \(\approx -1.0\%\)/기간<br>장기 보유 시 0에 수렴</div>
   </div>
   <div class="compare-card">
-    <div class="cc-label" style="color:#2c5f8a;">자산 2</div>
+    <div class="cc-label" style="color:#d66a24;">자산 2</div>
     <div class="cc-eq" style="font-size:0.9rem;">앞면: <strong>−20%</strong><br>뒷면: <strong>+15%</strong></div>
     <div class="cc-sub" style="margin-top:.5rem;">기하평균 \(\approx -4.1\%\)/기간<br>장기 보유 시 더 빠르게 0에 수렴</div>
   </div>
   <div class="compare-card">
-    <div class="cc-label" style="color:#5b8c5a;">50:50 리밸런싱 포트</div>
+    <div class="cc-label" style="color:#168a7c;">50:50 리밸런싱 포트</div>
     <div class="cc-eq" style="font-size:0.9rem;">자산 1이 +40%일 때<br>자산 2는 반드시 −20%<br>(완전 반상관)</div>
     <div class="cc-sub" style="margin-top:.5rem;">기하평균 \(\approx +0.87\%\)/기간<br>장기적으로 성장</div>
   </div>
@@ -150,22 +95,20 @@
 
 <p>완전 반상관 구조에서는 두 가지 경우만 존재한다. 앞면이 나오면 포트폴리오는 \(0.5\times0.40 + 0.5\times(-0.20) = +10\%\), 뒷면이 나오면 \(0.5\times(-0.30) + 0.5\times0.15 = -7.5\%\)다. 포트폴리오의 기댓 기하평균을 계산하면</p>
 
-<div class="disp-eq">\[ g_{p^*} = \tfrac{1}{2}\ln(1.10) + \tfrac{1}{2}\ln(0.925) \approx +0.87\%\text{/기간} \]</div>
+<div class="disp-eq" id="eq-4"><div class="eq">\[ g_{p^*} = \tfrac{1}{2}\ln(1.10) + \tfrac{1}{2}\ln(0.925) \approx +0.87\%\text{/기간} \]</div><span class="eqn">(4)</span></div>
 
 <p>개별 자산은 각각 기간당 −1%, −4%로 장기 하락하지만 포트폴리오는 평균 +0.87%씩 성장한다. 완전 반상관 구조가 포트폴리오 분산을 크게 낮추면서, 변동성 수익이 개별 자산의 기하평균 손실을 넘어선 것이다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 1 — Joy of Volatility 재현: 완전 반상관 두 자산의 장기 부 동학 (4,000 코인 플립)</p>
-  <canvas id="joy-chart" height="250"></canvas>
+  <p class="viz-title"><b>그림 1</b>Joy of Volatility 재현: 완전 반상관 두 자산의 장기 부 동학 (4,000 코인 플립)</p>
+  <canvas id="joy-chart" height="300"></canvas>
   <div class="legend-row" style="margin-top:.6rem;">
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(91,140,90,0.9)"></span>리밸런싱 포트 (기댓값 +0.87%/기간)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(146,64,14,0.85)"></span>자산 1 (기댓값 −1.0%/기간)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(44,95,138,0.85)"></span>자산 2 (기댓값 −4.1%/기간)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(22,138,124,0.9)"></span>리밸런싱 포트 (기댓값 +0.87%/기간)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(42,69,146,0.85)"></span>자산 1 (기댓값 −1.0%/기간)</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(214,106,36,0.85)"></span>자산 2 (기댓값 −4.1%/기간)</div>
   </div>
-  <p class="table-source" style="margin-top:.5rem;">Dempster, Evstigneev & Schenk-Hoppé (2007/2008) 동일 파라미터 재현. 세로축은 log(자산), 0이 시작점.</p>
+  <p class="note">Dempster, Evstigneev & Schenk-Hoppé (2007/2008) 동일 파라미터 재현. 세로축은 log(자산), 0이 시작점.</p>
 </div>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-optimal">4. 최적 비중과 리밸런싱</h2>
 
@@ -173,16 +116,16 @@
 
 <h3 id="sec-corr">4.1 상관계수</h3>
 
-<p>2장의 근사식을 2자산에 대해 구체적으로 풀어 쓰면, 리밸런싱 포트폴리오의 기하평균 성장률은 비중 \(w\)와 상관계수 \(\rho\)에 대한 함수가 된다.</p>
+<p>식 (2)의 근사를 2자산에 대해 구체적으로 풀어 쓰면, 리밸런싱 포트폴리오의 기하평균 성장률은 비중 \(w\)와 상관계수 \(\rho\)에 대한 함수가 된다.</p>
 
-<div class="disp-eq">\[ g(w) = w\mu_1 + (1-w)\mu_2 - \frac{1}{2}\left[w^2\sigma_1^2 + (1-w)^2\sigma_2^2 + 2w(1-w)\rho\sigma_1\sigma_2\right] \]</div>
+<div class="disp-eq" id="eq-5"><div class="eq">\[ g(w) = w\mu_1 + (1-w)\mu_2 - \frac{1}{2}\left[w^2\sigma_1^2 + (1-w)^2\sigma_2^2 + 2w(1-w)\rho\sigma_1\sigma_2\right] \]</div><span class="eqn">(5)</span></div>
 
 <p>3장 Joy of Volatility 사례(\(\mu_1=5.0\%,\sigma_1=35.0\%\) / \(\mu_2=-2.5\%,\sigma_2=17.5\%\))의 비중을 50:50으로 고정하고 \(\rho\)만 −1에서 +1까지 바꾸면 결과는 다음과 같다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 2 — 상관계수에 따른 50:50 포트폴리오의 기하평균 성장률</p>
-  <canvas id="corr-fixed-chart" height="200"></canvas>
-  <p class="table-source" style="margin-top:.5rem;">비중은 50:50 고정, \(\mu_1,\sigma_1,\mu_2,\sigma_2\)는 Joy of Volatility 사례값 그대로</p>
+  <p class="viz-title"><b>그림 2</b>상관계수에 따른 50:50 포트폴리오의 기하평균 성장률</p>
+  <canvas id="corr-fixed-chart" height="240"></canvas>
+  <p class="note">비중은 50:50 고정, \(\mu_1,\sigma_1,\mu_2,\sigma_2\)는 Joy of Volatility 사례값 그대로</p>
 </div>
 
 <p>완전 반상관(\(\rho=-1\))에서는 50:50 포트폴리오가 기간당 +0.867%로 성장하지만, 상관계수가 0으로만 올라가도 −0.664%로 뒤집히고 완전 양의 상관(\(\rho=+1\))에서는 −2.195%까지 떨어진다. <strong>개별 자산은 그대로인데 둘이 얼마나 다르게 움직이는지만으로 성장과 손실이 갈린다.</strong></p>
@@ -191,7 +134,7 @@
 
 <p>비중을 50:50에서 풀어 주면, \(g(w)\)는 \(w\)에 대한 이차함수이므로 미분해서 0으로 두는 것으로 각 상관계수에서의 최적 비중이 나온다.</p>
 
-<div class="disp-eq">\[ w^{*} = \frac{(\mu_1-\mu_2) + \sigma_2^2 - \rho\sigma_1\sigma_2}{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2} \]</div>
+<div class="disp-eq" id="eq-6"><div class="eq">\[ w^{*} = \frac{(\mu_1-\mu_2) + \sigma_2^2 - \rho\sigma_1\sigma_2}{\sigma_1^2 + \sigma_2^2 - 2\rho\sigma_1\sigma_2} \]</div><span class="eqn">(6)</span></div>
 
 <p>분모는 최소분산포트폴리오 비중을 만드는 구조와 같고, 분자의 \(\mu_1-\mu_2\) 항이 기대수익률이 높은 자산 쪽으로 저울을 기울인다. 이는 연속 리밸런싱 하 성장 최적 포트폴리오 문제의 2자산 특수해이며, 켈리 기준(Kelly criterion)을 연속시간·다자산으로 확장한 확률적 포트폴리오 이론(Stochastic Portfolio Theory)의 핵심 결과와 같은 구조다.</p>
 
@@ -205,13 +148,9 @@
 </div>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 3 — 비중 \(w\)(자산 1)에 따른 기하평균 성장률</p>
-  <canvas id="gw-chart" height="230"></canvas>
-  <div class="legend-row" style="margin-top:.6rem;">
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(91,140,90,0.9)"></span>정확해 (이산 로그수익률)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(146,64,14,0.85)"></span>가우시안 근사</div>
-  </div>
-  <p class="table-source" style="margin-top:.5rem;">\(w=50\%\)(기존 가정) 대비 \(w^*\approx61\%\)에서 정점.</p>
+  <p class="viz-title"><b>그림 3</b>비중 \(w\)(자산 1)에 따른 기하평균 성장률</p>
+  <canvas id="gw-chart" height="280"></canvas>
+  <p class="note">\(w=50\%\)(기존 가정) 대비 \(w^*\approx61\%\)에서 정점.</p>
 </div>
 
 <p>50:50은 개별 자산의 손실을 역전시키기에 충분하지만 최적은 아니며, 이 사례에서는 기대수익과 변동성이 더 큰 자산 1에 조금 더 실어야 한다. 최적 비중에서 벗어난 손실은 이탈폭의 제곱으로 커진다. 근사식 기준으로 10%p 벗어나면 기간당 약 0.14%p, 20%p 벗어나면 약 0.55%p를 잃으므로, <strong>비중을 정확히 맞추는 것보다 크게 벗어나지 않는 것이 중요하다.</strong></p>
@@ -219,14 +158,14 @@
 <p>상관계수는 최적 비중 자체도 움직인다. 같은 \(\mu_1,\sigma_1,\mu_2,\sigma_2\)를 고정하고 \(\rho\)만 바꿔 공식을 적용하면 다음과 같다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 4 — 상관계수에 따른 최적 비중과 50:50 대비 개선폭</p>
-  <canvas id="corr-w-chart" height="240"></canvas>
+  <p class="viz-title"><b>그림 4</b>상관계수에 따른 최적 비중과 50:50 대비 개선폭</p>
+  <canvas id="corr-w-chart" height="290"></canvas>
 </div>
 
-<div class="table-wrap table-center-first">
+<div class="table-wrap nar table-center-first">
   <p class="table-num">표 2</p>
   <p class="table-caption">상관계수별 최적 비중 및 개선폭 (\(\mu_1,\sigma_1,\mu_2,\sigma_2\) 고정)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>\(\rho\)</th><th>\(w^*\)(자산 1)</th><th>\(g(w^*)-g(50{:}50)\)</th></tr></thead>
     <tbody>
       <tr><td>−1.00</td><td>60.5%</td><td>+0.153%p</td></tr>
@@ -235,8 +174,8 @@
       <tr><td>+0.50</td><td>81.6%</td><td>+0.460%p</td></tr>
       <tr class="hl"><td><strong>+1.00</strong></td><td><strong>144.9%</strong></td><td><strong>+1.379%p</strong></td></tr>
     </tbody>
-  </table>
-  <p class="table-source">근사식 기준(\(\rho=-1\)의 정확해 개선폭은 +0.163%p) / \(w^*>100\%\)는 무제약(레버리지 허용) 해임을 의미</p>
+  </table></div>
+  <p class="note">근사식 기준(\(\rho=-1\)의 정확해 개선폭은 +0.163%p)<br>\(w^*>100\%\)는 무제약(레버리지 허용) 해임을 의미</p>
 </div>
 
 <p>\(\rho\)가 낮을 때 성장률의 개선은 주로 분산 감소, 즉 변동성 수확에서 나온다. \(\rho\)가 1에 가까워지면 분산 효과는 줄고 최적 비중은 기대수익이 높은 자산 쪽으로 쏠린다. \(w^*\)가 \(\rho=+1\)에서 144.9%까지 올라가는 것도 이 때문이다.</p>
@@ -248,46 +187,40 @@
 <p>이를 확인하기 위해 기대수익률이 비슷하고(확산 디스카운트를 최소화) 변동성은 크며 상관관계가 음인 가상의 두 자산(\(\mu_1=4.0\%,\sigma_1=28\%\) / \(\mu_2=3.5\%,\sigma_2=24\%\), \(\rho=-0.5\))을 30년간 몬테카를로로 시뮬레이션했다(동일 난수 경로 4,000회, 50:50 목표 비중 고정).</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 5 — 리밸런싱 주기별 연환산 성장률: 거래비용 수준에 따른 최적점 이동</p>
-  <canvas id="freq-chart" height="260"></canvas>
-  <p class="table-source" style="margin-top:.5rem;">30년, 4,000회 몬테카를로(공통 난수 경로) / 목표 비중 50:50 고정 / 비용은 리밸런싱 시 이동 금액 대비 비율</p>
+  <p class="viz-title"><b>그림 5</b>리밸런싱 주기별 연환산 성장률: 거래비용 수준에 따른 최적점 이동</p>
+  <canvas id="freq-chart" height="310"></canvas>
+  <p class="note">30년, 4,000회 몬테카를로(공통 난수 경로)<br>목표 비중 50:50 고정<br>비용은 리밸런싱 시 이동 금액 대비 비율</p>
 </div>
 
 <div class="table-wrap">
   <p class="table-num">표 3</p>
   <p class="table-caption">리밸런싱 주기 × 거래비용별 연환산 기하평균 성장률</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>주기</th><th>무비용</th><th>5bp</th><th>15bp</th><th>30bp</th></tr></thead>
     <tbody>
       <tr><td>연 1회</td><td>2.822%</td><td>2.817%</td><td>2.809%</td><td>2.795%</td></tr>
-      <tr><td>반기</td><td>2.848%</td><td>2.842%</td><td>2.829%</td><td class="pos"><strong>2.811%</strong></td></tr>
-      <tr><td>분기</td><td>2.862%</td><td>2.854%</td><td class="pos"><strong>2.836%</strong></td><td>2.809%</td></tr>
-      <tr><td>월간</td><td>2.873%</td><td class="pos"><strong>2.858%</strong></td><td>2.827%</td><td>2.780%</td></tr>
+      <tr><td>반기</td><td>2.848%</td><td>2.842%</td><td>2.829%</td><td><strong>2.811%</strong></td></tr>
+      <tr><td>분기</td><td>2.862%</td><td>2.854%</td><td><strong>2.836%</strong></td><td>2.809%</td></tr>
+      <tr><td>월간</td><td>2.873%</td><td><strong>2.858%</strong></td><td>2.827%</td><td>2.780%</td></tr>
       <tr><td>주간</td><td>2.876%</td><td>2.840%</td><td>2.769%</td><td>2.662%</td></tr>
       <tr class="hl"><td><strong>일간</strong></td><td><strong>2.877%</strong></td><td>2.806%</td><td>2.663%</td><td>2.449%</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">굵게 표시된 값 = 해당 비용 수준에서의 최적 주기</p>
+  </table></div>
+  <p class="note">굵게 표시된 값 = 해당 비용 수준에서의 최적 주기</p>
 </div>
 
 <p>무비용일 때는 연속 리밸런싱 극한에 가장 가까운 일간이 가장 높다(2.877%). 다만 월간(2.873%)과의 차이가 0.004%p에 불과해, 월간만 되어도 극한에 상당히 근접한다. 비용이 붙으면 최적 주기는 바로 저빈도로 이동해 5bp에서는 월간, 15bp에서는 분기, 30bp에서는 반기가 최적이 된다.</p>
 
 <p>변동성 수확의 이론적 상한(연속 리밸런싱)과 실제로 포착 가능한 몫의 차이는 월간 이후로는 크지 않은 반면, 거래비용은 대략 빈도의 제곱근에 비례해 계속 늘어난다. 표 3의 30bp 기준 비용은 월간 0.093%p에서 일간 0.428%p로 약 4.6배(\(\approx\sqrt{21}\))가 된다. 실제 자산배분 전략 다수가 분기~월간 리밸런싱을 쓰는 것은 관성이 아니라, 이 트레이드오프의 최적점 부근에 있기 때문일 가능성이 높다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-nikkei">5. 닛케이 실증 — 잃어가는 시장에서의 리밸런싱</h2>
 
 <p>수익률이 음의 상관관계에 있는 대표적인 자산 쌍은 주식과 채권이다. 주식 시장이 하락하면 투자자들이 안전자산인 채권으로 이동해 채권 가격이 오르는 경향이 있기 때문이다. 1990년대 일본은 이 관계의 극단적 사례다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 6 — 닛케이225 vs 일본 국채 10년물 수익률: 음의 상관관계 확인 (1990–2012)</p>
-  <canvas id="nk-corr-chart" height="200"></canvas>
-  <div class="legend-row" style="margin-top:.6rem;">
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(44,95,138,0.85)"></span>닛케이225 (좌축, 포인트)</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(91,140,90,0.85)"></span>국채 10년물 수익률 (우축, %)</div>
-  </div>
-  <p class="table-source" style="margin-top:.4rem;">수익률 하락 = 채권 가격 상승. 닛케이 하락 구간에서 수익률이 함께 하락하는 음의 상관 패턴이 반복된다.</p>
+  <p class="viz-title"><b>그림 6</b>닛케이225 vs 일본 국채 10년물 수익률: 음의 상관관계 확인 (1990–2012)</p>
+  <canvas id="nk-corr-chart" height="240"></canvas>
+  <p class="note">수익률 하락 = 채권 가격 상승. 닛케이 하락 구간에서 수익률이 함께 하락하는 음의 상관 패턴이 반복된다.</p>
 </div>
 
 <p>닛케이225는 1994년 2월부터 2011년 12월까지 누적 −58.2%(CAGR −4.75%, MDD −66.4%)를 기록했다. 같은 기간 국채 10년물 수익률은 지속적으로 하락해 채권 가격은 완만하게 상승했다(CAGR +2.93%). 두 자산의 월간 수익률 상관계수는 −0.246이다. </p>
@@ -301,26 +234,26 @@
 
 <p>포트폴리오는 매 분기 개별 변동성의 역수에 비례해 비중을 재조정하는 dynamic volatility weighting 방식을 따른다. 닛케이 월간 변동성(5.72%)이 채권(1.57%)보다 약 3.6배 커서 채권 비중이 자동으로 70~80%까지 올라간다.</p>
 
-<div class="disp-eq">\[ w_i = \frac{1/\hat{\sigma}_i}{\displaystyle\sum_j 1/\hat{\sigma}_j} \]</div>
+<div class="disp-eq" id="eq-7"><div class="eq">\[ w_i = \frac{1/\hat{\sigma}_i}{\displaystyle\sum_j 1/\hat{\sigma}_j} \]</div><span class="eqn">(7)</span></div>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 7 — 닛케이225 + 일본 국채: Dynamic Volatility Weighting 분기 리밸런싱 (1994–2011)</p>
+  <p class="viz-title"><b>그림 7</b>닛케이225 + 일본 국채: Dynamic Volatility Weighting 분기 리밸런싱 (1994–2011)</p>
   <div id="nk-d3-chart" style="width:100%;"></div>
-  <p class="table-source" style="margin-top:.5rem;">Source: Butler, Philbrick &amp; Gordillo (2012), GestaltU.<sup>2</sup> Data from Bloomberg. 차트는 원본 수치 기반 근사 재현.</p>
+  <p class="note">자료: Butler, Philbrick &amp; Gordillo (2012), GestaltU.<sup>2</sup> Data from Bloomberg. 차트는 원본 수치 기반 근사 재현.</p>
 </div>
 
 <div class="table-wrap table-center-first" style="margin-top:1.2rem;">
   <p class="table-num">표 4</p>
   <p class="table-caption">닛케이225 + 일본 국채 포트폴리오 주요 성과 지표 (1994–2011, Bloomberg 기준)</p>
-  <table style="text-align:center;">
+  <div class="tb"><table class="pair" style="text-align:center;">
     <thead><tr><th>지표</th><th>수치</th><th>지표</th><th>수치</th></tr></thead>
     <tbody>
-      <tr><td>누적 수익률</td><td class="pos"><strong>+138%</strong></td><td>연평균 수익률</td><td class="pos"><strong>+4.71%</strong></td></tr>
-      <tr><td>샤프 비율</td><td>0.78</td><td>최대낙폭</td><td class="neg">−13.97%</td></tr>
-      <tr><td>최고 연도</td><td class="pos">+19.75%</td><td>최저 연도</td><td class="neg">−3.75%</td></tr>
+      <tr><td>누적 수익률</td><td><strong>+138%</strong></td><td>연평균 수익률</td><td><strong>+4.71%</strong></td></tr>
+      <tr><td>샤프 비율</td><td>0.78</td><td>최대낙폭</td><td>−13.97%</td></tr>
+      <tr><td>최고 연도</td><td>+19.75%</td><td>최저 연도</td><td>−3.75%</td></tr>
       <tr><td>월간 승률</td><td>60%</td><td>연간 승률</td><td>68%</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <p>닛케이 급락 시 채권 비중이 포트폴리오를 방어하고, 반등 시 리밸런싱이 닛케이를 다시 매수한다. Butler·Philbrick·Gordillo(2012)에 따르면 Bloomberg 실데이터 기준 CAGR +4.71%, 총수익 +138%, MDD −13.97%를 달성했다. 닛케이가 −58.2%를 기록한 기간에 포트폴리오는 두 배 이상 성장한 것이다. 단순 동일가중 분기 리밸런싱만 써도 +41%(MDD −33%)까지는 개선되지만, 변동성 비례 가중을 쓰면 한 번 더 벌어진다.<sup>2</sup></p>
@@ -328,8 +261,6 @@
 <p>이 결과는 특정 자산의 방향을 맞히지 않고도 변동성 수확이 가능함을 보여준다. 필요한 조건은 자산의 변동성, 서로 간의 낮은 상관관계, 그리고 정기적인 리밸런싱이다. 다만 2장에서 본 대로 자산 간 장기 성과의 격차가 크면 확산 디스카운트가 그 몫을 상쇄한다.</p>
 
 <p>이 두 자산 포트폴리오가 최적 해법이라는 뜻은 아니다. 주식과 채권만의 조합은 다른 시장과 자산군이 제공하는 분산 기회를 활용하지 못하며, 원리 자체는 상관관계가 낮은 자산이 더해질수록 강해진다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-trap">6. 실전의 함정 — μ를 안다고 가정하는 위험</h2>
 
@@ -343,22 +274,20 @@
 
 <div class="compare-grid">
   <div class="compare-card">
-    <div class="cc-label" style="color:#92400e;">성장 최적 비중 (\(w^*\))</div>
+    <div class="cc-label" style="color:#2a4592;">성장 최적 비중 (\(w^*\))</div>
     <div class="cc-sub">\(\mu,\sigma,\rho\) 모두 사용<br>이론상 최대 성장률<br>μ 추정 오차에 매우 민감<br>공매도·레버리지 요구 가능</div>
   </div>
   <div class="compare-card">
-    <div class="cc-label" style="color:#2c5f8a;">역변동성 가중</div>
+    <div class="cc-label" style="color:#d66a24;">역변동성 가중</div>
     <div class="cc-sub">\(\sigma\)만 사용, \(\mu\) 불필요<br>이론 최적에는 미달<br>방향성 예측 리스크 없음<br>롱온리로 구현 가능</div>
   </div>
   <div class="compare-card">
-    <div class="cc-label" style="color:#5b8c5a;">균등가중(50:50)</div>
+    <div class="cc-label" style="color:#168a7c;">균등가중(50:50)</div>
     <div class="cc-sub">정보 요구 없음, 가장 단순<br>변동성 수확 효과는 있음<br>자산 간 변동성 격차가 크면<br>비효율 발생</div>
   </div>
 </div>
 
 <p>성장 최적 비중이 나머지 두 방식을 이기는 경우는 공식에 정확한 \(\mu\)를 대입했을 때뿐이다. 실전에서는 \(\mu\)를 추정치로 대신할 수밖에 없고, 그 오차가 존재하는 한 분자의 \(\mu_1-\mu_2\) 항은 수익을 키우기보다 손실을 키우는 쪽으로 작용하기 쉽다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-conc">7. 결론</h2>
 
@@ -369,96 +298,41 @@
 <p>변동성 수확의 강점은 무엇을 예측하느냐보다 무엇을 몰라도 되느냐에 있다. <strong>상관관계가 낮고 장기 성과의 격차가 크지 않다면, 방향을 맞히지 못해도 리밸런싱만으로 개별 자산의 손실을 포트폴리오 수준에서 만회할 수 있다.</strong></p>
 
 <div class="footnotes">
-  <p><sup>1</sup> Dempster, M. A. H., Evstigneev, I. V., & Schenk-Hoppé, K. R. (2008). Financial markets. The joy of volatility. <em>Quantitative Finance</em>, 8(1), 1–3.</p>
-  <p><sup>2</sup> Butler, A., Philbrick, M., & Gordillo, R. (2012). Volatility Harvesting and the Importance of Rebalancing. <em>GestaltU.</em> gestaltu.com/2012/02/volatility-harvesting-and-the-importance-of-rebalancing.html</p>
-  <p><sup>3</sup> Butler, A., Philbrick, M., & Gordillo, R. (2011). Rebalancing Resurrected. <em>GestaltU.</em> gestaltu.com/2011/11/rebalancing-resurrected.html</p>
-  <p><sup>4</sup> Butler, A., Philbrick, M., & Gordillo, R. (2011). Rebalancing Japan. <em>GestaltU.</em> gestaltu.com/2011/12/rebalancing-japan.html</p>
-  <p><sup>5</sup> Butler, A., Philbrick, M., & Gordillo, R. (2011). Rebalancing Canada. <em>GestaltU.</em> gestaltu.com/2011/12/rebalancing-canada.html</p>
-  <p><sup>6</sup> 닛케이225 및 일본 국채 10년물 수익률: Investing.com 역사적 데이터. 채권 가격 환산: Duration ≈ 8.5년. 역변동성 비례 분기 리밸런싱. 거래비용 미반영.</p>
-  <p><sup>7</sup> Kelly, J. L. (1956). A New Interpretation of Information Rate. <em>Bell System Technical Journal</em>, 35(4), 917–926.</p>
-  <p><sup>8</sup> Fernholz, E. R. (2002). <em>Stochastic Portfolio Theory.</em> Springer.</p>
-  <p><sup>9</sup> 4.3절 리밸런싱 주기 결과는 GBM 기반 몬테카를로 시뮬레이션(자체 생성)이며, 4장(4.1·4.2)·6장 수치는 3·5장에서 쓴 파라미터를 재사용한 해석적 근사임. 실제 시장 데이터의 정밀 재현이 아님.</p>
-  <p>2026.11 수정 — 6장 닛케이 \(w^*\) 계산에 기하평균 대신 산술평균 적용(−150%→−112%), 사이드바 수치 정정. 결론 변동 없음.</p>
-  <p>2027.1 수정 — 거래비용이 빈도에 "거의 선형"으로 늘어난다는 서술을 표 3에 맞게 "제곱근에 비례"로 정정, 표 1의 상관계수 1 조건에 변동성 동일 조건 추가(변동성이 다르면 \(\rho=1\)에서도 변동성 수익은 0보다 큼), 5장의 "변동성이 음의 상관관계"를 "수익률"로 정정, 문장 정리. 결론 변동 없음.</p>
+<section>
+<h3>각주</h3>
+<p><sup>1</sup> Dempster, M. A. H., Evstigneev, I. V., & Schenk-Hoppé, K. R. (2008). Financial markets. The joy of volatility. <em>Quantitative Finance</em>, 8(1), 1–3.</p>
+<p><sup>2</sup> Butler, A., Philbrick, M., & Gordillo, R. (2012). Volatility Harvesting and the Importance of Rebalancing. <em>GestaltU.</em> gestaltu.com/2012/02/volatility-harvesting-and-the-importance-of-rebalancing.html</p>
+</section>
+<section>
+<h3>참고 자료</h3>
+<p>Butler, A., Philbrick, M., & Gordillo, R. (2011). Rebalancing Resurrected. <em>GestaltU.</em> gestaltu.com/2011/11/rebalancing-resurrected.html</p>
+<p>Butler, A., Philbrick, M., & Gordillo, R. (2011). Rebalancing Japan. <em>GestaltU.</em> gestaltu.com/2011/12/rebalancing-japan.html</p>
+<p>Butler, A., Philbrick, M., & Gordillo, R. (2011). Rebalancing Canada. <em>GestaltU.</em> gestaltu.com/2011/12/rebalancing-canada.html</p>
+<p>닛케이225 및 일본 국채 10년물 수익률: Investing.com 역사적 데이터. 채권 가격 환산: Duration ≈ 8.5년. 역변동성 비례 분기 리밸런싱. 거래비용 미반영.</p>
+<p>Kelly, J. L. (1956). A New Interpretation of Information Rate. <em>Bell System Technical Journal</em>, 35(4), 917–926.</p>
+<p>Fernholz, E. R. (2002). <em>Stochastic Portfolio Theory.</em> Springer.</p>
+<p>4.3절 리밸런싱 주기 결과는 GBM 기반 몬테카를로 시뮬레이션(자체 생성)이며, 4장(4.1·4.2)·6장 수치는 3·5장에서 쓴 파라미터를 재사용한 해석적 근사임. 실제 시장 데이터의 정밀 재현이 아님.</p>
+</section>
+<section>
+<h3>수정 이력</h3>
+<p>2026.11 수정 — 6장 닛케이 \(w^*\) 계산에 기하평균 대신 산술평균 적용(−150%→−112%). 결론 변동 없음.</p>
+<p>2027.1 수정 — 거래비용이 빈도에 "거의 선형"으로 늘어난다는 서술을 표 3에 맞게 "제곱근에 비례"로 정정, 표 1의 상관계수 1 조건에 변동성 동일 조건 추가(변동성이 다르면 \(\rho=1\)에서도 변동성 수익은 0보다 큼), 5장의 "변동성이 음의 상관관계"를 "수익률"로 정정, 문장 정리. 결론 변동 없음.</p>
+</section>
 </div>
+</article>
 
-    </article>
-
-    <aside class="side-rail">
-      <div class="viz-wrap">
-        <div class="viz-title">상관계수와 변동성 수익</div>
-        <canvas id="corr-chart" height="160"></canvas>
-        <p class="table-source" style="margin-top:.3rem;">가상 (\(\sigma_1=\sigma_2=20\%\), 동일 가중)</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">분산 드래그 — 수치 비교</div>
-        <table class="side-table">
-          <colgroup><col style="width:24%"><col style="width:25%"><col style="width:25%"><col style="width:26%"></colgroup>
-          <thead><tr><th>자산</th><th>\(\mu\)</th><th>\(\sigma\)</th><th>\(g \approx \mu - \frac{\sigma^2}{2}\)</th></tr></thead>
-          <tbody>
-            <tr><td style="font-weight:600;">Joy A1</td><td>+5.0%</td><td>35.0%</td><td class="neg">−1.1%</td></tr>
-            <tr><td style="font-weight:600;">Joy A2</td><td>−2.5%</td><td>17.5%</td><td class="neg">−4.0%</td></tr>
-            <tr><td style="font-weight:600;">50:50포트</td><td>+1.25%</td><td>8.75%</td><td class="pos">+0.87%</td></tr>
-            <tr style="border-top:1px solid var(--rule);"><td style="color:#92400e;font-weight:600;">닛케이</td><td>−0.24%/월</td><td>5.72%/월</td><td class="neg">−4.75%/년</td></tr>
-            <tr><td style="color:#2c5f8a;font-weight:600;">국채</td><td>+0.25%/월</td><td>1.57%/월</td><td class="pos">+2.93%/년</td></tr>
-            <tr class="hl"><td style="font-weight:600;">동일가중 분기 리밸런싱</td><td>—</td><td>가변</td><td class="pos">+1.93%/년</td></tr>
-          </tbody>
-        </table>
-        <p class="table-source">반상관이라도 50:50에서는 \(\sigma_p\)가 0이 되지 않는다(0이 되는 비중은 자산 1 약 33%)</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">최적 비중 공식</div>
-        <div style="font-size:0.85rem;text-align:center;padding:0.6rem 0.3rem;color:var(--ink);line-height:1.9;">
-          \(w^{*} = \dfrac{(\mu_1-\mu_2)+\sigma_2^2-\rho\sigma_1\sigma_2}{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2}\)
-        </div>
-        <p class="table-source">분모 = 최소분산 구조 / 분자 = 수익률 차이 조정항</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">Joy of Volatility — 비중별 요약</div>
-        <table class="side-table">
-          <colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup>
-          <thead><tr><th>비중(자산1)</th><th>기하평균/기간</th><th>50:50 대비</th></tr></thead>
-          <tbody>
-            <tr><td>0%</td><td class="neg">−4.17%</td><td class="neg">−5.03%p</td></tr>
-            <tr><td>30%</td><td class="neg">−0.27%</td><td class="neg">−1.13%p</td></tr>
-            <tr class="hl"><td style="font-weight:600;">50%</td><td>+0.87%</td><td>—</td></tr>
-            <tr style="border-top:1px solid var(--rule);"><td style="color:#92400e;font-weight:600;">61%(w*)</td><td class="pos"><strong>+1.03%</strong></td><td class="pos">+0.16%p</td></tr>
-            <tr><td>80%</td><td class="pos">+0.56%</td><td class="neg">−0.31%p</td></tr>
-            <tr><td>100%</td><td class="neg">−1.01%</td><td class="neg">−1.88%p</td></tr>
-          </tbody>
-        </table>
-        <p class="table-source">정점 근처는 완만, 양 끝은 가파름</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">리밸런싱 주기 — 비용별 최적점</div>
-        <table class="side-table">
-          <colgroup><col style="width:30%"><col style="width:35%"><col style="width:35%"></colgroup>
-          <thead><tr><th>비용</th><th>최적 주기</th><th>성장률</th></tr></thead>
-          <tbody>
-            <tr><td>0bp</td><td>일간</td><td class="pos">2.877%</td></tr>
-            <tr><td>5bp</td><td>월간</td><td class="pos">2.858%</td></tr>
-            <tr><td>15bp</td><td>분기</td><td class="pos">2.836%</td></tr>
-            <tr class="hl"><td style="font-weight:600;">30bp</td><td style="font-weight:600;">반기</td><td class="pos"><strong>2.811%</strong></td></tr>
-          </tbody>
-        </table>
-        <p class="table-source">비용이 클수록 최적 주기는 저빈도로 이동</p>
-      </div>
-    </aside>
-
-    </div>
-  </div>
+<div id="foot"></div>
+</div>
+<nav class="toc" aria-label="목차"><b>목차</b><a href="#sec-intro">1. 서론</a><a href="#sec-drag">2. 분산 드래그와 변동성 수익</a><a href="#sec-joy">3. Joy of Volatility</a><a href="#sec-optimal">4. 최적 비중과 리밸런싱</a><div class="subs"><div><a href="#sec-corr">4.1 상관계수</a><a href="#sec-optimal-weight">4.2 최적 비중</a><a href="#sec-freq">4.3 리밸런싱 주기와 거래비용</a></div></div><a href="#sec-nikkei">5. 닛케이 실증</a><a href="#sec-trap">6. 실전의 함정</a><a href="#sec-conc">7. 결론</a></nav>
+</main>
 </div>
 
 <script>
-const FONT="'Noto Sans KR','EB Garamond',sans-serif";
-const GR='#e7e2d8',TC='#78716c';
+const FONT="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif";
+const GR='#e2e5ea',TC='#59616e';
 const base={responsive:true,plugins:{legend:{display:false},tooltip:{titleFont:{family:FONT},bodyFont:{family:FONT}}},scales:{x:{ticks:{color:TC,font:{family:FONT,size:10}},grid:{color:GR},border:{color:GR}},y:{ticks:{color:TC,font:{family:FONT,size:10}},grid:{color:GR},border:{color:GR}}}};
 
-// ── Fig.1: Joy of Volatility ──
+// ── 그림 1: Joy of Volatility ──
 const joyLabels=[0,40,80,120,160,200,240,280,320,360,400,440,480,520,560,600,640,680,720,760,800,840,880,920,960,1000,1040,1080,1120,1160,1200,1240,1280,1320,1360,1400,1440,1480,1520,1560,1600,1640,1680,1720,1760,1800,1840,1880,1920,1960,2000,2040,2080,2120,2160,2200,2240,2280,2320,2360,2400,2440,2480,2520,2560,2600,2640,2680,2720,2760,2800,2840,2880,2920,2960,3000,3040,3080,3120,3160,3200,3240,3280,3320,3360,3400,3440,3480,3520,3560,3600,3640,3680,3720,3760,3800,3840,3880,3920,3960,4000];
 const logA1=[0.0,-0.4,-2.19,-8.14,-5.08,-2.02,-3.12,-2.14,-2.54,-3.64,-4.73,-8.6,-9.7,-10.1,-11.9,-14.38,-15.48,-16.57,-21.14,-19.46,-17.79,-16.11,-14.43,-15.53,-12.47,-17.03,-15.36,-9.52,-9.93,-12.41,-11.43,-11.14,-10.85,-11.95,-12.35,-14.84,-14.55,-16.34,-12.58,-10.91,-14.78,-12.41,-10.73,-9.75,-10.15,-10.56,-10.96,-12.75,-13.85,-12.17,-9.11,-9.52,-7.84,-8.25,-7.96,-7.67,-5.3,-5.7,-3.33,-4.43,-9.69,-6.63,-7.03,-8.82,-10.61,-13.09,-16.96,-14.59,-18.46,-20.26,-19.27,-18.29,-20.08,-20.49,-19.5,-18.52,-17.54,-18.64,-21.12,-20.14,-20.54,-22.33,-26.2,-27.3,-29.78,-32.27,-31.98,-33.07,-30.7,-32.5,-30.82,-32.61,-35.09,-38.27,-35.9,-36.31,-40.18,-42.66,-43.06,-40.69,-45.26];
 const logA2=[0.0,-1.67,-2.61,-1.37,-4.86,-8.34,-9.64,-12.04,-13.7,-15.01,-16.31,-16.17,-17.47,-19.14,-20.08,-20.66,-21.96,-23.27,-22.76,-25.52,-28.27,-31.03,-33.78,-35.09,-38.57,-38.06,-40.82,-45.75,-47.42,-48.0,-50.39,-52.42,-54.45,-55.76,-57.43,-58.0,-60.03,-60.98,-64.82,-67.58,-67.43,-70.55,-73.31,-75.7,-77.37,-79.04,-80.7,-81.64,-82.95,-85.71,-89.19,-90.86,-93.61,-95.28,-97.31,-99.34,-102.46,-104.13,-107.25,-108.55,-107.68,-111.16,-112.83,-113.77,-114.71,-115.29,-115.14,-118.26,-118.12,-119.06,-121.45,-123.85,-124.79,-126.45,-128.85,-131.24,-133.64,-134.94,-135.52,-137.91,-139.58,-140.52,-140.37,-141.68,-142.26,-142.84,-144.87,-146.17,-149.29,-150.23,-152.99,-153.93,-154.51,-154.73,-157.85,-159.51,-159.37,-159.95,-161.61,-164.73,-164.22];
@@ -466,18 +340,18 @@ const logP=[0.0,0.35,0.35,-0.69,0.52,1.73,1.91,2.6,2.95,3.12,3.3,2.78,2.95,3.3,3
 
 new Chart(document.getElementById('joy-chart'),{type:'line',
   data:{labels:joyLabels.filter((_,i)=>i%2===0),datasets:[
-    {label:'리밸런싱 포트',data:logP.filter((_,i)=>i%2===0),borderColor:'rgba(91,140,90,0.9)',borderWidth:2.5,pointRadius:0,fill:false,tension:0.3},
-    {label:'자산 1 (+40%/−30%)',data:logA1.filter((_,i)=>i%2===0),borderColor:'rgba(146,64,14,0.85)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.3},
-    {label:'자산 2 (−20%/+15%)',data:logA2.filter((_,i)=>i%2===0),borderColor:'rgba(44,95,138,0.85)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.3}
+    {label:'리밸런싱 포트',data:logP.filter((_,i)=>i%2===0),borderColor:'rgba(22,138,124,0.9)',borderWidth:2.5,pointRadius:0,fill:false,tension:0.3},
+    {label:'자산 1 (+40%/−30%)',data:logA1.filter((_,i)=>i%2===0),borderColor:'rgba(42,69,146,0.85)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.3},
+    {label:'자산 2 (−20%/+15%)',data:logA2.filter((_,i)=>i%2===0),borderColor:'rgba(214,106,36,0.85)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.3}
   ]},
   options:{...base,plugins:{...base.plugins,
-    legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18}}},
+    legend:{display:false,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18}}},
     scales:{
       x:{...base.scales.x,title:{display:true,text:'코인 플립 횟수',color:TC,font:{family:FONT,size:11}},ticks:{...base.scales.x.ticks,maxTicksLimit:9}},
       y:{...base.scales.y,title:{display:true,text:'log(자산) — 0=시작',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── Fig.6: 닛케이 + 국채 수익률 (이중 축) ──
+// ── 그림 6: 닛케이 + 국채 수익률 (이중 축) ──
 const labels2=['1990-01','1990-02','1990-03','1990-04','1990-05','1990-06','1990-07','1990-08','1990-09','1990-10','1990-11','1990-12','1991-01','1991-02','1991-03','1991-04','1991-05','1991-06','1991-07','1991-08','1991-09','1991-10','1991-11','1991-12','1992-01','1992-02','1992-03','1992-04','1992-05','1992-06','1992-07','1992-08','1992-09','1992-10','1992-11','1992-12','1993-01','1993-02','1993-03','1993-04','1993-05','1993-06','1993-07','1993-08','1993-09','1993-10','1993-11','1993-12','1994-01','1994-02','1994-03','1994-04','1994-05','1994-06','1994-07','1994-08','1994-09','1994-10','1994-11','1994-12','1995-01','1995-02','1995-03','1995-04','1995-05','1995-06','1995-07','1995-08','1995-09','1995-10','1995-11','1995-12','1996-01','1996-02','1996-03','1996-04','1996-05','1996-06','1996-07','1996-08','1996-09','1996-10','1996-11','1996-12','1997-01','1997-02','1997-03','1997-04','1997-05','1997-06','1997-07','1997-08','1997-09','1997-10','1997-11','1997-12','1998-01','1998-02','1998-03','1998-04','1998-05','1998-06','1998-07','1998-08','1998-09','1998-10','1998-11','1998-12','1999-01','1999-02','1999-03','1999-04','1999-05','1999-06','1999-07','1999-08','1999-09','1999-10','1999-11','1999-12','2000-01','2000-02','2000-03','2000-04','2000-05','2000-06','2000-07','2000-08','2000-09','2000-10','2000-11','2000-12','2001-01','2001-02','2001-03','2001-04','2001-05','2001-06','2001-07','2001-08','2001-09','2001-10','2001-11','2001-12','2002-01','2002-02','2002-03','2002-04','2002-05','2002-06','2002-07','2002-08','2002-09','2002-10','2002-11','2002-12','2003-01','2003-02','2003-03','2003-04','2003-05','2003-06','2003-07','2003-08','2003-09','2003-10','2003-11','2003-12','2004-01','2004-02','2004-03','2004-04','2004-05','2004-06','2004-07','2004-08','2004-09','2004-10','2004-11','2004-12','2005-01','2005-02','2005-03','2005-04','2005-05','2005-06','2005-07','2005-08','2005-09','2005-10','2005-11','2005-12','2006-01','2006-02','2006-03','2006-04','2006-05','2006-06','2006-07','2006-08','2006-09','2006-10','2006-11','2006-12','2007-01','2007-02','2007-03','2007-04','2007-05','2007-06','2007-07','2007-08','2007-09','2007-10','2007-11','2007-12','2008-01','2008-02','2008-03','2008-04','2008-05','2008-06','2008-07','2008-08','2008-09','2008-10','2008-11','2008-12','2009-01','2009-02','2009-03','2009-04','2009-05','2009-06','2009-07','2009-08','2009-09','2009-10','2009-11','2009-12','2010-01','2010-02','2010-03','2010-04','2010-05','2010-06','2010-07','2010-08','2010-09','2010-10','2010-11','2010-12','2011-01','2011-02','2011-03','2011-04','2011-05','2011-06','2011-07','2011-08','2011-09','2011-10','2011-11','2011-12','2012-01','2012-02','2012-03','2012-04','2012-05','2012-06','2012-07','2012-08','2012-09','2012-10','2012-11','2012-12'];
 const nk2V=[37189,34592,29980,29585,33131,31940,31036,25978,20984,25194,22455,23849,23293,26409,26292,26111,25790,23291,24121,22336,23916,25222,22687,22984,22023,21339,19346,17391,18348,15952,15910,18061,17399,16767,17684,16925,17024,16953,18591,20919,20552,19590,20380,21027,20106,19703,16407,17417,20229,19997,19112,19725,20974,20644,20449,20629,19564,19990,19076,19723,18650,17053,16140,16807,15437,14517,16678,18117,17913,17655,18744,19868,20813,20125,21407,22041,21956,22531,20693,20167,21556,20467,21020,19361,18330,18557,18003,19151,20069,20605,20331,18229,17888,16459,16636,15259,16628,16832,16527,15641,15671,15830,16379,14108,13406,13565,14884,13842,14499,14368,15837,16702,16112,17530,17862,17437,17605,17942,18558,18934,19540,19960,20337,17974,16332,17411,15727,16861,15747,14540,14649,13786,13844,12884,13000,13934,13262,12969,11861,10714,9775,10366,10697,10543,9998,10588,11025,11493,11764,10622,9878,9619,9383,8640,9216,8579,8340,8363,7973,7831,8425,9083,9563,10344,10219,10560,10101,10677,10784,11042,11715,11762,11236,11859,11326,11082,10824,10771,10899,11489,11388,11741,11669,11009,11277,11584,11900,12414,13574,13606,14872,16111,16650,16205,17060,16906,15467,15505,15457,16141,16128,16399,16274,17226,17383,17604,17288,17400,17876,18138,17249,16569,16786,16738,15681,15308,13592,13603,12526,13850,14339,13481,13377,13073,11260,8577,8512,8860,7994,7568,8110,8828,9522,9958,10357,10493,10133,10035,9346,10546,10198,10126,11090,11057,9769,9383,9537,8824,9369,9202,9937,10229,10238,10624,9755,9850,9694,9816,9833,8955,8700,8988,8435,8455,8803,9723,10084,9521,8543,9007,8695,8840,8870,8928,9446,10395];
 const bd2V=[6.68,7.015,7.33,6.88,6.35,6.78,7.12,7.67,8.265,7.39,7.101,6.665,6.45,6.33,6.53,6.67,6.61,6.856,6.5,6.27,5.98,5.925,5.86,5.68,5.31,5.425,5.34,5.85,5.72,5.525,5.215,5.01,4.811,4.709,4.651,4.514,4.64,4.08,4.59,4.74,4.881,4.676,4.475,4.235,3.91,3.764,3.285,3.039,3.54,3.605,4.247,4.268,3.83,4.307,4.42,4.753,4.54,4.704,4.674,4.541,4.585,4.351,3.582,3.398,2.73,2.689,3.034,3.27,2.856,2.961,2.85,3.065,3.151,3.385,3.09,3.365,3.15,3.22,3.32,2.981,2.87,2.58,2.53,2.741,2.54,2.55,2.445,2.535,2.73,2.595,2.34,2.225,2.12,1.815,1.96,1.923,2.0,1.895,1.875,1.745,1.47,1.615,1.545,1.3,0.775,0.84,1.085,2.025,2.018,1.885,1.745,1.405,1.475,1.835,1.77,1.875,1.71,1.8,1.82,1.645,1.71,1.835,1.77,1.76,1.63,1.755,1.66,1.88,1.84,1.815,1.615,1.639,1.495,1.3,1.27,1.284,1.24,1.19,1.33,1.375,1.41,1.31,1.355,1.365,1.47,1.525,1.39,1.37,1.385,1.31,1.31,1.175,1.175,0.985,0.995,0.9,0.8,0.78,0.7,0.605,0.53,0.835,0.935,1.455,1.385,1.46,1.325,1.35,1.325,1.205,1.45,1.525,1.505,1.83,1.82,1.57,1.454,1.491,1.448,1.434,1.333,1.464,1.338,1.251,1.251,1.179,1.308,1.351,1.485,1.547,1.444,1.481,1.564,1.59,1.766,1.919,1.831,1.922,1.939,1.647,1.677,1.724,1.665,1.69,1.705,1.639,1.662,1.634,1.746,1.86,1.807,1.623,1.677,1.611,1.493,1.509,1.453,1.367,1.286,1.625,1.76,1.595,1.54,1.42,1.48,1.49,1.4,1.175,1.29,1.265,1.355,1.43,1.495,1.35,1.42,1.305,1.3,1.415,1.261,1.291,1.33,1.309,1.413,1.29,1.27,1.09,1.062,0.985,0.94,0.935,1.195,1.116,1.215,1.259,1.255,1.206,1.155,1.135,1.079,1.032,1.032,1.05,1.073,0.988,0.973,0.968,0.993,0.898,0.829,0.839,0.798,0.798,0.773,0.776,0.712,0.802];
@@ -485,18 +359,18 @@ const bd2V=[6.68,7.015,7.33,6.88,6.35,6.78,7.12,7.67,8.265,7.39,7.101,6.665,6.45
 const s2=3;
 new Chart(document.getElementById('nk-corr-chart'),{type:'line',
   data:{labels:labels2.filter((_,i)=>i%s2===0),datasets:[
-    {label:'닛케이225',data:nk2V.filter((_,i)=>i%s2===0),borderColor:'rgba(44,95,138,0.85)',borderWidth:2,pointRadius:0,fill:false,tension:0.2,yAxisID:'y'},
-    {label:'국채 10년 수익률(%)',data:bd2V.filter((_,i)=>i%s2===0),borderColor:'rgba(91,140,90,0.85)',borderWidth:2,pointRadius:0,fill:false,tension:0.2,yAxisID:'y2'}
+    {label:'닛케이225',data:nk2V.filter((_,i)=>i%s2===0),borderColor:'rgba(214,106,36,0.85)',borderWidth:2,pointRadius:0,fill:false,tension:0.2,yAxisID:'y'},
+    {label:'국채 10년 수익률(%)',data:bd2V.filter((_,i)=>i%s2===0),borderColor:'rgba(22,138,124,0.85)',borderWidth:2,pointRadius:0,fill:false,tension:0.2,yAxisID:'y2'}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18}}},
     scales:{
       x:{...base.scales.x,ticks:{...base.scales.x.ticks,maxTicksLimit:10}},
-      y:{...base.scales.y,position:'left',title:{display:true,text:'닛케이225 (포인트)',color:'rgba(44,95,138,0.9)',font:{family:FONT,size:10}},ticks:{...base.scales.y.ticks,callback:v=>v>=1000?Math.round(v/1000)+'K':v}},
-      y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:TC,font:{family:FONT,size:10},callback:v=>`${v}%`},title:{display:true,text:'국채 수익률 (%)',color:'rgba(91,140,90,0.9)',font:{family:FONT,size:10}}}}}
+      y:{...base.scales.y,position:'left',title:{display:true,text:'닛케이225 (포인트)',color:'rgba(214,106,36,0.9)',font:{family:FONT,size:10}},ticks:{...base.scales.y.ticks,callback:v=>v>=1000?Math.round(v/1000)+'K':v}},
+      y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:TC,font:{family:FONT,size:10},callback:v=>`${v}%`},title:{display:true,text:'국채 수익률 (%)',color:'rgba(22,138,124,0.9)',font:{family:FONT,size:10}}}}}
 });
 
-// ── Fig.7: GestaltU 스타일 — x축 아래 DD ──
+// ── 그림 7: GestaltU 스타일 — x축 아래 DD ──
 const portLabels=['1994-01','1994-02','1994-03','1994-04','1994-05','1994-06','1994-07','1994-08','1994-09','1994-10','1994-11','1994-12','1995-01','1995-02','1995-03','1995-04','1995-05','1995-06','1995-07','1995-08','1995-09','1995-10','1995-11','1995-12','1996-01','1996-02','1996-03','1996-04','1996-05','1996-06','1996-07','1996-08','1996-09','1996-10','1996-11','1996-12','1997-01','1997-02','1997-03','1997-04','1997-05','1997-06','1997-07','1997-08','1997-09','1997-10','1997-11','1997-12','1998-01','1998-02','1998-03','1998-04','1998-05','1998-06','1998-07','1998-08','1998-09','1998-10','1998-11','1998-12','1999-01','1999-02','1999-03','1999-04','1999-05','1999-06','1999-07','1999-08','1999-09','1999-10','1999-11','1999-12','2000-01','2000-02','2000-03','2000-04','2000-05','2000-06','2000-07','2000-08','2000-09','2000-10','2000-11','2000-12','2001-01','2001-02','2001-03','2001-04','2001-05','2001-06','2001-07','2001-08','2001-09','2001-10','2001-11','2001-12','2002-01','2002-02','2002-03','2002-04','2002-05','2002-06','2002-07','2002-08','2002-09','2002-10','2002-11','2002-12','2003-01','2003-02','2003-03','2003-04','2003-05','2003-06','2003-07','2003-08','2003-09','2003-10','2003-11','2003-12','2004-01','2004-02','2004-03','2004-04','2004-05','2004-06','2004-07','2004-08','2004-09','2004-10','2004-11','2004-12','2005-01','2005-02','2005-03','2005-04','2005-05','2005-06','2005-07','2005-08','2005-09','2005-10','2005-11','2005-12','2006-01','2006-02','2006-03','2006-04','2006-05','2006-06','2006-07','2006-08','2006-09','2006-10','2006-11','2006-12','2007-01','2007-02','2007-03','2007-04','2007-05','2007-06','2007-07','2007-08','2007-09','2007-10','2007-11','2007-12','2008-01','2008-02','2008-03','2008-04','2008-05','2008-06','2008-07','2008-08','2008-09','2008-10','2008-11','2008-12','2009-01','2009-02','2009-03','2009-04','2009-05','2009-06','2009-07','2009-08','2009-09','2009-10','2009-11','2009-12','2010-01','2010-02','2010-03','2010-04','2010-05','2010-06','2010-07','2010-08','2010-09','2010-10','2010-11','2010-12','2011-01','2011-02','2011-03','2011-04','2011-05','2011-06','2011-07','2011-08','2011-09','2011-10','2011-11','2011-12'];
 const portValsRaw=[100.27,100.71,99.27,99.32,99.28,100.1,100.47,101.47,99.71,100.02,100.01,99.9,98.86,100.38,99.56,100.85,103.02,101.83,102.7,103.44,102.92,101.98,104.31,105.39,105.58,107.0,106.22,105.89,107.4,108.01,107.75,108.0,108.22,108.44,109.84,110.05,110.04,109.64,108.48,108.06,108.37,106.89,106.97,107.3,104.96,104.97,104.87,104.09,102.65,103.47,103.27,102.76,101.23,101.6,101.51,101.44,101.78,102.66,103.6,103.42,103.62,105.59,106.93,107.33,109.59,108.95,110.77,111.85,112.49,115.11,116.81,116.4,117.48,118.79,117.5,120.27,119.46,118.65,119.64,118.64,118.74,119.03,117.74,116.42,115.96,116.82,117.29,116.18,114.94,114.23,114.37,113.48,113.54,114.69,113.47,111.03,112.31,112.62,111.83,110.83,111.61,110.87,110.05,110.42,111.94,109.99,112.31,112.86,111.87,114.89,117.66,118.35,119.84,120.14,123.36,123.57,125.63,127.23,128.97,130.97,132.5,135.96,134.18,138.05,140.06,140.55,139.74,142.47,141.84,145.67,145.44,150.28,149.87,151.6,152.29,155.48,158.0,157.16,162.0,164.33,167.82,169.16,170.31,171.13,171.1,176.41,176.29,176.82,178.13,182.9,182.7,182.5,182.05,184.11,185.03,184.65,186.9,188.38,191.42,192.56,191.98,190.87,188.91,189.71,185.36,188.2,185.9,187.3,185.82,181.99,181.01,180.15,180.44,176.6,176.76,172.97,169.75,167.54,164.37,162.39,162.36,162.32,165.28,163.63,166.43,169.48,167.67,171.02,171.57,174.5,176.59,179.05,182.09,182.86,184.74,186.42,187.36,189.39,193.74,198.71,198.54,203.21,203.13,205.59,207.54,211.31,213.17,213.6,214.43,219.9,221.26,227.0,235.11,239.51,235.69,238.0];
 const ddValsRaw=[0.0,0.0,-1.43,-1.38,-1.42,-0.61,-0.24,0.0,-1.73,-1.43,-1.44,-1.55,-2.57,-1.07,-1.88,-0.61,0.0,-1.16,-0.31,0.0,-0.5,-1.41,0.0,0.0,0.0,0.0,-0.73,-1.04,0.0,0.0,-0.24,-0.01,0.0,0.0,0.0,0.0,-0.01,-0.37,-1.43,-1.81,-1.53,-2.87,-2.8,-2.5,-4.63,-4.62,-4.71,-5.42,-6.72,-5.98,-6.16,-6.62,-8.01,-7.68,-7.76,-7.82,-7.51,-6.72,-5.86,-6.02,-5.84,-4.05,-2.84,-2.47,-0.42,-1.0,0.0,0.0,0.0,0.0,0.0,-0.35,0.0,0.0,-1.09,0.0,-0.67,-1.35,-0.52,-1.36,-1.27,-1.03,-2.1,-3.2,-3.58,-2.87,-2.48,-3.4,-4.43,-5.02,-4.91,-5.65,-5.6,-4.64,-5.65,-7.68,-6.62,-6.36,-7.02,-7.85,-7.2,-7.82,-8.5,-8.19,-6.93,-8.55,-6.62,-6.16,-6.98,-4.47,-2.17,-1.6,-0.36,-0.11,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.31,0.0,0.0,0.0,-0.58,0.0,-0.44,0.0,-0.16,0.0,-0.27,0.0,0.0,0.0,0.0,-0.53,0.0,0.0,0.0,0.0,0.0,0.0,-0.02,0.0,-0.07,0.0,0.0,0.0,-0.11,-0.22,-0.46,0.0,0.0,-0.21,0.0,0.0,0.0,0.0,-0.3,-0.88,-1.9,-1.48,-3.74,-2.26,-3.46,-2.73,-3.5,-5.49,-6.0,-6.44,-6.29,-8.29,-8.21,-10.17,-11.85,-12.99,-14.64,-15.67,-15.68,-15.7,-14.17,-15.02,-13.57,-11.99,-12.93,-11.19,-10.9,-9.38,-8.29,-7.02,-5.44,-5.04,-4.06,-3.19,-2.7,-1.65,0.0,0.0,-0.09,0.0,-0.04,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,-1.59,-0.63];
@@ -508,7 +382,7 @@ const mddScale = -13.97 / Math.min(...ddValsRaw);
 const ddVals   = ddValsRaw.map(d => d * mddScale);
 const portVals = runMaxRaw.map((rm, i) => rm * (1 + ddVals[i] / 100));
 
-// ── D3.js Fig.7 ──
+// ── D3.js 그림 7 ──
 (function() {
   const data = portLabels.map((l,i) => ({label:l, val:portVals[i]}));
   const container = document.getElementById('nk-d3-chart');
@@ -522,11 +396,11 @@ const portVals = runMaxRaw.map((rm, i) => rm * (1 + ddVals[i] / 100));
 
   const svg = d3.select(container).append('svg')
     .attr('width', W).attr('height', H_total)
-    .style('font-family', "'Noto Sans KR', sans-serif");
+    .style('font-family', "'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif");
 
   // 색상
-  const gridC = '#e7e2d8', textC = '#78716c';
-  const blueArea = 'rgba(44,95,138,0.22)', blueLine = 'rgba(44,95,138,0.9)';
+  const gridC = '#e2e5ea', textC = '#59616e';
+  const blueArea = 'rgba(214,106,36,0.22)', blueLine = 'rgba(214,106,36,0.9)';
 
   // X 스케일
   const xScale = d3.scalePoint()
@@ -549,7 +423,7 @@ const portVals = runMaxRaw.map((rm, i) => rm * (1 + ddVals[i] / 100));
     gTop.append('text')
       .attr('x',-4).attr('y',yTop(v)+3)
       .attr('text-anchor','end').attr('fill',textC)
-      .attr('font-size',9).text(v);
+      .attr('font-size',12).text(v);
   });
 
   // 면적
@@ -574,33 +448,20 @@ const portVals = runMaxRaw.map((rm, i) => rm * (1 + ddVals[i] / 100));
   xTicks.forEach(lbl => {
     xAxisG.append('text')
       .attr('x', xScale(lbl))
-      .attr('y', 12)
+      .attr('y', 17)
       .attr('text-anchor','middle')
       .attr('fill', textC)
-      .attr('font-size', 9)
+      .attr('font-size', 12)
       .text(lbl);
   });
 })();
 
-// ── 사이드: 상관계수 vs 변동성 수익 ──
-new Chart(document.getElementById('corr-chart'),{type:'bar',
-  data:{labels:['ρ=−1.0','ρ=−0.5','ρ=0.0','ρ=+0.5','ρ=+1.0'],datasets:[{
-    data:[1.0,0.75,0.50,0.25,0.0],
-    backgroundColor:['rgba(91,140,90,0.85)','rgba(91,140,90,0.7)','rgba(138,107,44,0.6)','rgba(146,64,14,0.5)','rgba(168,162,158,0.4)'],
-    borderRadius:2,borderWidth:0
-  }]},
-  options:{...base,plugins:{...base.plugins,tooltip:{callbacks:{label:c=>`≈ ${c.parsed.y.toFixed(2)}%/기간`}}},
-    scales:{
-      x:{...base.scales.x,title:{display:true,text:'상관계수 ρ',color:TC,font:{family:FONT,size:10}}},
-      y:{...base.scales.y,title:{display:true,text:'변동성 수익',color:TC,font:{family:FONT,size:10}},ticks:{...base.scales.y.ticks,callback:v=>`${v}%`}}}}
-});
-
-// ── Fig.2: 상관계수 vs 50:50 성장률 (고정 비중) ──
+// ── 그림 2: 상관계수 vs 50:50 성장률 (고정 비중) ──
 const rhoLabelsFixed=['-1.00','-0.75','-0.50','-0.25','0.00','0.25','0.50','0.75','1.00'];
 const gFixedVals=[0.867,0.484,0.102,-0.281,-0.664,-1.047,-1.430,-1.812,-2.195];
 new Chart(document.getElementById('corr-fixed-chart'),{type:'line',
   data:{labels:rhoLabelsFixed,datasets:[
-    {data:gFixedVals,borderColor:'rgba(146,64,14,0.9)',backgroundColor:'rgba(146,64,14,0.08)',borderWidth:2.2,pointRadius:3,pointBackgroundColor:'rgba(146,64,14,0.9)',fill:true,tension:0.25}
+    {data:gFixedVals,borderColor:'rgba(42,69,146,0.9)',backgroundColor:'rgba(42,69,146,0.08)',borderWidth:2.2,pointRadius:3,pointBackgroundColor:'rgba(42,69,146,0.9)',fill:true,tension:0.25}
   ]},
   options:{...base,plugins:{...base.plugins,tooltip:{callbacks:{label:c=>`g(50:50): ${c.parsed.y.toFixed(3)}%/기간`}}},
     scales:{
@@ -608,14 +469,14 @@ new Chart(document.getElementById('corr-fixed-chart'),{type:'line',
       y:{...base.scales.y,title:{display:true,text:'g(50:50) (%/기간)',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── Fig.3: g(w) 곡선 ──
+// ── 그림 3: g(w) 곡선 ──
 const wLabels=[0,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100];
 const gExact=[-4.169,-3.316,-2.549,-1.863,-1.256,-0.724,-0.266,0.121,0.438,0.687,0.867,0.982,1.029,1.011,0.926,0.775,0.557,0.271,-0.085,-0.511,-1.010];
 const gApprox=[-4.031,-3.231,-2.500,-1.838,-1.245,-0.721,-0.265,0.121,0.439,0.687,0.867,0.978,1.020,0.993,0.897,0.732,0.499,0.196,-0.175,-0.616,-1.125];
 new Chart(document.getElementById('gw-chart'),{type:'line',
   data:{labels:wLabels,datasets:[
-    {label:'정확해',data:gExact,borderColor:'rgba(91,140,90,0.9)',borderWidth:2.5,pointRadius:0,fill:false,tension:0.3},
-    {label:'가우시안 근사',data:gApprox,borderColor:'rgba(146,64,14,0.85)',borderWidth:1.8,borderDash:[5,3],pointRadius:0,fill:false,tension:0.3}
+    {label:'정확해',data:gExact,borderColor:'rgba(22,138,124,0.9)',borderWidth:2.5,pointRadius:0,fill:false,tension:0.3},
+    {label:'가우시안 근사',data:gApprox,borderColor:'rgba(42,69,146,0.85)',borderWidth:1.8,borderDash:[5,3],pointRadius:0,fill:false,tension:0.3}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18}},
@@ -625,24 +486,24 @@ new Chart(document.getElementById('gw-chart'),{type:'line',
       y:{...base.scales.y,title:{display:true,text:'기하평균 성장률 (%/기간)',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── Fig.4: 상관계수 vs 최적비중/개선폭 (이중축) ──
+// ── 그림 4: 상관계수 vs 최적비중/개선폭 (이중축) ──
 const rhoLabels=['-1.00','-0.75','-0.50','-0.25','0.00','0.25','0.50','0.75','1.00'];
 const wStarVals=[60.5,61.9,63.6,65.8,69.0,73.7,81.6,97.4,144.9];
 const improveVals=[0.153,0.172,0.197,0.230,0.276,0.345,0.460,0.689,1.379];
 new Chart(document.getElementById('corr-w-chart'),{type:'line',
   data:{labels:rhoLabels,datasets:[
-    {label:'최적 비중 w* (%)',data:wStarVals,borderColor:'rgba(44,95,138,0.9)',backgroundColor:'rgba(44,95,138,0.08)',borderWidth:2.2,pointRadius:3,pointBackgroundColor:'rgba(44,95,138,0.9)',fill:true,tension:0.25,yAxisID:'y'},
-    {label:'50:50 대비 개선폭 (%p)',data:improveVals,borderColor:'rgba(91,140,90,0.9)',borderWidth:2,pointRadius:3,pointBackgroundColor:'rgba(91,140,90,0.9)',fill:false,tension:0.25,yAxisID:'y2'}
+    {label:'최적 비중 w* (%)',data:wStarVals,borderColor:'rgba(214,106,36,0.9)',backgroundColor:'rgba(214,106,36,0.08)',borderWidth:2.2,pointRadius:3,pointBackgroundColor:'rgba(214,106,36,0.9)',fill:true,tension:0.25,yAxisID:'y'},
+    {label:'50:50 대비 개선폭 (%p)',data:improveVals,borderColor:'rgba(22,138,124,0.9)',borderWidth:2,pointRadius:3,pointBackgroundColor:'rgba(22,138,124,0.9)',fill:false,tension:0.25,yAxisID:'y2'}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18}}},
     scales:{
       x:{...base.scales.x,title:{display:true,text:'상관계수 ρ',color:TC,font:{family:FONT,size:11}}},
-      y:{...base.scales.y,position:'left',title:{display:true,text:'w* (%)',color:'rgba(44,95,138,0.9)',font:{family:FONT,size:10}},ticks:{...base.scales.y.ticks,callback:v=>`${v}%`}},
-      y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:TC,font:{family:FONT,size:10},callback:v=>`${v}%p`},title:{display:true,text:'개선폭 (%p)',color:'rgba(91,140,90,0.9)',font:{family:FONT,size:10}}}}}
+      y:{...base.scales.y,position:'left',title:{display:true,text:'w* (%)',color:'rgba(214,106,36,0.9)',font:{family:FONT,size:10}},ticks:{...base.scales.y.ticks,callback:v=>`${v}%`}},
+      y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{color:TC,font:{family:FONT,size:10},callback:v=>`${v}%p`},title:{display:true,text:'개선폭 (%p)',color:'rgba(22,138,124,0.9)',font:{family:FONT,size:10}}}}}
 });
 
-// ── Fig.5: 리밸런싱 주기 × 비용 ──
+// ── 그림 5: 리밸런싱 주기 × 비용 ──
 const freqLabels=['연 1회','반기','분기','월간','주간','일간'];
 const cost0=[2.822,2.848,2.862,2.873,2.876,2.877];
 const cost5=[2.817,2.842,2.854,2.858,2.840,2.806];
@@ -650,10 +511,10 @@ const cost15=[2.809,2.829,2.836,2.827,2.769,2.663];
 const cost30=[2.795,2.811,2.809,2.780,2.662,2.449];
 new Chart(document.getElementById('freq-chart'),{type:'line',
   data:{labels:freqLabels,datasets:[
-    {label:'무비용',data:cost0,borderColor:'rgba(168,162,158,0.9)',borderWidth:1.8,pointRadius:3,fill:false,tension:0.25},
-    {label:'5bp',data:cost5,borderColor:'rgba(91,140,90,0.9)',borderWidth:2,pointRadius:3,fill:false,tension:0.25},
-    {label:'15bp',data:cost15,borderColor:'rgba(138,107,44,0.9)',borderWidth:2,pointRadius:3,fill:false,tension:0.25},
-    {label:'30bp',data:cost30,borderColor:'rgba(146,64,14,0.9)',borderWidth:2.2,pointRadius:3,fill:false,tension:0.25}
+    {label:'무비용',data:cost0,borderColor:'rgba(160,168,180,0.9)',borderWidth:1.8,pointRadius:3,fill:false,tension:0.25},
+    {label:'5bp',data:cost5,borderColor:'rgba(22,138,124,0.9)',borderWidth:2,pointRadius:3,fill:false,tension:0.25},
+    {label:'15bp',data:cost15,borderColor:'rgba(201,148,26,0.9)',borderWidth:2,pointRadius:3,fill:false,tension:0.25},
+    {label:'30bp',data:cost30,borderColor:'rgba(42,69,146,0.9)',borderWidth:2.2,pointRadius:3,fill:false,tension:0.25}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18}},
@@ -663,20 +524,11 @@ new Chart(document.getElementById('freq-chart'),{type:'line',
       y:{...base.scales.y,title:{display:true,text:'연환산 기하평균 성장률 (%)',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── 네비 ──
-const tagBtn=document.getElementById('tag-btn'),treeDrop=document.getElementById('tree-drop'),overlay=document.getElementById('overlay');
-tagBtn.addEventListener('click',e=>{e.stopPropagation();const o=treeDrop.classList.toggle('open');tagBtn.classList.toggle('open',o);overlay.classList.toggle('show',o);});
-overlay.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-document.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-
-// ── TOC ──
-const tocItems=document.querySelectorAll('.toc-item'),sections=document.querySelectorAll('h2[id],h3[id]');
-window.addEventListener('scroll',()=>{let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id;});tocItems.forEach(t=>{const h=t.getAttribute('href')||'';t.classList.toggle('on',h==='#'+cur);});});
-
-// ── KaTeX ──
+// 수식
 renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]});
 </script>
 <script src="../../footnotes.js"></script>
+<script>Site.foot()</script>
 <script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

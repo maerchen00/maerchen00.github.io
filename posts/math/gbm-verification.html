@@ -1,88 +1,33 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>기하 브라운 운동은 주가를 얼마나 잘 설명하는가</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../../common.css"/>
-<link rel="stylesheet" href="../../article.css"/>
+<meta name="description" content="GBM의 세 가정을 KO·NVDA·S&amp;P500의 5년치 일간 수익률로 검증한다. 정규성과 변동성의 상수성은 모두 깨졌고, 이탈은 개별 종목보다 지수에서 더 컸다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-  /* 이 글의 Fig.1/1b/3 차트박스는 확률의 갈래·GBM 시뮬레이터(SVG)와 톤을 맞추기 위해
-     기본 chart-box 배경(크림)을 없애고 카드(viz-wrap) 배경 하나로 통일한다. */
-  .chart-box { background: transparent; }
-</style>
+<script src="../../chart-theme.js"></script>
+<script src="../../posts.js"></script>
+<script src="../../site.js"></script>
 </head>
-<body>
+<body data-post="gbm-verification">
+<div class="ly">
+<aside class="sd" id="sd"></aside>
+<script>Site.sidebar()</script>
+<main class="mi ap">
+<div>
+<header class="ph">
+<h1>기하 브라운 운동은 주가를 얼마나 잘 설명하는가</h1>
+<p class="post-sub">GBM의 세 가지 가정과 실제 주가 데이터의 괴리</p>
+</header>
+<script>Site.head()</script>
 
-<div class="overlay" id="overlay"></div>
-
-<nav class="nav">
-  <div class="nav-logo">무제</div>
-  <div class="nav-right">
-    <a class="nav-back" href="../../index.html">← 목록으로</a>
-    <span class="nav-tag" id="tag-btn">Math ▾
-      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
-        <div class="td-item d1">Economics</div>
-        <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
-        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Finance</div>
-        <a class="td-item d2" href="../finance/capm-report.html">CAPM SML의 OOS 설명력 검정</a>
-        <a class="td-item d2" href="../finance/volatility-harvesting.html">변동성 수확</a>
-        <a class="td-item d2" href="../finance/leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
-        <a class="td-item d2" href="../finance/grid-search.html">리밸런싱 파라미터 그리드서치</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Math</div>
-        <a class="td-item d2 active" href="gbm-verification.html">기하 브라운 운동 실증검증</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Club</div>
-        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
-        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
-        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
-        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
-        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Portfolio</div>
-        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
-      </div>
-    </span>
-    <span class="nav-date">2026. 8</span>
-  </div>
-</nav>
-
-<div class="page-wrap">
-
-  <!-- TOC -->
-  <div class="toc-panel">
-    <div class="toc-head">목차</div>
-    <a class="toc-item on" href="#sec-intro">1. 서론</a>
-    <a class="toc-item" href="#sec-gbm">2. 브라운 운동에서 기하 브라운 운동으로</a>
-    <a class="toc-item" href="#sec-implication">3. GBM의 함의</a>
-    <a class="toc-item" href="#sec-empirical">4. 실증 검증</a>
-    <a class="toc-item sub" href="#sec-normality">4.1 정규성</a>
-    <a class="toc-item sub" href="#sec-volconst">4.2 변동성의 시간 불변성</a>
-    <a class="toc-item sub" href="#sec-autocorr">4.3 자기상관</a>
-    <a class="toc-item" href="#sec-why">5. 왜 깨지는가</a>
-    <a class="toc-item" href="#sec-conc">6. 결론</a>
-  </div>
-
-  <!-- 본문 -->
-  <div class="post-wrap">
-    <div class="post-header">
-      <div class="post-cat">Math</div>
-      <h1>기하 브라운 운동은 주가를 얼마나 잘 설명하는가</h1>
-      <p class="post-sub">GBM의 세 가지 가정과 실제 주가 데이터의 괴리</p>
-      <div class="post-meta">2026. 8</div>
-    </div>
-
-    <div class="post-body">
-    <article>
-
+<article class="tx">
 <h2 id="sec-intro">1. 서론</h2>
 
 <p>옵션 가격결정 공식은 기초자산의 가격이 특정한 확률 과정을 따른다고 전제한다. 가장 널리 쓰이는 전제로는 기하 브라운 운동(GBM)이 있으며, 블랙-숄즈 공식을 비롯해 위험중립측도 하에서의 파생상품 가격결정 대부분이 이 가정 위에 성립한다. GBM은 다음 세 가지를 주장한다. 로그수익률이 정규분포를 따르고, 변동성이 시간에 걸쳐 상수이며, 서로 다른 시점의 수익률이 독립이라는 것이다. 첫 번째는 극단적인 가격 변동이 일어날 확률을 계산 가능하게 하고, 두 번째는 만기까지 변동성 하나로 옵션 가격을 매길 수 있게 하며, 세 번째는 과거 수익률로 미래 방향을 예측할 수 없게 만든다. 본 글은 GBM을 유도해 세 주장이 어디서 나오는지 정리하고, KO·NVDA·S&amp;P500의 5년치 일간 수익률로 각각을 검증한다.</p>
@@ -91,9 +36,9 @@
 
 <p>짧은 시간 동안 주가가 움직이는 폭은 그 사이 도착하는 수많은 개별 주문과 뉴스가 결정한다. 주문 하나, 뉴스 하나가 가격에 주는 영향은 작고 방향도 제각각이다. 이런 작은 변화가 아주 많이 더해지면 개별 항목이 어떤 분포를 따르든 그 합은 정규분포에 가까워진다. 또 어제 가격만 보고 오늘 가격이 오를지 내릴지 알 수 있다면 그 정보로 손쉽게 돈을 벌 수 있을 것이므로, 시장이 어느 정도 효율적이라면 서로 다른 구간의 가격 변화는 독립적이어야 한다. 이 독립적인 증분과 정규분포, 그리고 가격이 순간적으로 튀지 않고 연속적으로 움직인다는 조건을 갖춘 확률과정이 표준 브라운 운동(위너 과정) \(W_t\)다.</p>
 
-<div style="background:var(--bg-card);border-left:3px solid var(--accent);border-radius:2px;padding:1.1rem 1.3rem;margin:1.4rem 0;font-family:var(--sans);font-size:0.85rem;color:var(--ink-muted);">
-  <div style="font-family:var(--sans);font-size:0.62rem;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);margin-bottom:0.8rem;">표준 브라운 운동의 정의</div>
-  <div style="display:flex;flex-direction:column;gap:0.55rem;line-height:1.7;">
+<div class="box">
+  <div class="box-t">표준 브라운 운동의 정의</div>
+  <div>
     <div><strong style="color:var(--ink);">①</strong> \(W_0 = 0\)</div>
     <div><strong style="color:var(--ink);">②</strong> 증분 \(W_t - W_s\)는 평균 0, 분산 \(t-s\)인 정규분포를 따른다</div>
     <div><strong style="color:var(--ink);">③</strong> 겹치지 않는 구간의 증분은 서로 독립이다</div>
@@ -104,74 +49,74 @@
 
 <div class="viz-wrap">
   <div class="viz-title">확률의 갈래 — 스케일별 가격 경로</div>
-  <div style="display:flex;flex-direction:column;gap:0.55rem;margin-bottom:1rem;font-family:var(--sans);font-size:0.75rem;color:var(--ink-muted);">
+  <div style="display:flex;flex-direction:column;gap:0.55rem;margin-bottom:1rem;font-family:var(--sans);font-size:0.88rem;color:var(--ink-muted);">
     <div style="display:flex;align-items:center;gap:0.6rem;">
       <span style="width:64px;flex-shrink:0;">연간 \(\mu\)</span>
-      <input type="number" id="branch-mu-input" value="0.10" step="0.01" style="width:58px;border:1px solid var(--rule);border-radius:2px;padding:0.15rem 0.3rem;font-family:var(--sans);font-size:0.75rem;background:var(--bg);color:var(--ink);">
-      <input type="range" id="branch-mu-slider" min="-0.3" max="0.5" step="0.01" value="0.10" style="flex:1;accent-color:#92400e;">
+      <input type="number" id="branch-mu-input" value="0.10" step="0.01" style="width:58px;border:1px solid var(--rule);border-radius:2px;padding:0.15rem 0.3rem;font-family:var(--sans);font-size:0.88rem;background:var(--bg);color:var(--ink);">
+      <input type="range" id="branch-mu-slider" min="-0.3" max="0.5" step="0.01" value="0.10" style="flex:1;accent-color:#2a4592;">
     </div>
     <div style="display:flex;align-items:center;gap:0.6rem;">
       <span style="width:64px;flex-shrink:0;">연간 \(\sigma\)</span>
-      <input type="number" id="branch-sigma-input" value="0.20" step="0.01" min="0.01" style="width:58px;border:1px solid var(--rule);border-radius:2px;padding:0.15rem 0.3rem;font-family:var(--sans);font-size:0.75rem;background:var(--bg);color:var(--ink);">
-      <input type="range" id="branch-sigma-slider" min="0.02" max="0.8" step="0.01" value="0.20" style="flex:1;accent-color:#92400e;">
+      <input type="number" id="branch-sigma-input" value="0.20" step="0.01" min="0.01" style="width:58px;border:1px solid var(--rule);border-radius:2px;padding:0.15rem 0.3rem;font-family:var(--sans);font-size:0.88rem;background:var(--bg);color:var(--ink);">
+      <input type="range" id="branch-sigma-slider" min="0.02" max="0.8" step="0.01" value="0.20" style="flex:1;accent-color:#2a4592;">
     </div>
     <div>
-      <button id="branch-replay-btn" style="font-family:var(--sans);font-size:0.7rem;color:var(--accent);background:var(--bg-card);border:1px solid var(--rule);border-radius:3px;padding:0.32rem 0.85rem;cursor:pointer;">Replay</button>
+      <button id="branch-replay-btn" class="btn">다시 그리기</button>
     </div>
   </div>
   <svg id="gbm-branch-svg" viewBox="0 0 700 340" style="width:100%;height:auto;border-radius:2px;"></svg>
-  <p class="axis-cap">실선은 실제로 실현된 경로, 점선은 각 스텝에서 이론상 가능했던 로그정규분포의 확률밀도다 — 점에 가까울수록 그럴듯한 값, 멀수록 극단값이다.</p>
+  <p class="note">실선은 실제로 실현된 경로, 점선은 각 스텝에서 이론상 가능했던 로그정규분포의 확률밀도다 — 점에 가까울수록 그럴듯한 값, 멀수록 극단값이다.</p>
 </div>
 
 <p>하지만 이처럼 주가에 브라운 운동을 직접 적용하면 문제가 생긴다. 정규분포는 음수 값을 허용하므로, \(S_t = S_0 + \mu t + \sigma W_t\) 형태의 모형은 주가가 음수가 되는 경로를 배제하지 못한다. 이를 피하기 위해 주가 자체가 아니라 로그주가에 브라운 운동을 적용한다. 이렇게 만든 확률과정을 기하 브라운 운동(Geometric Brownian Motion, GBM)이라 부르며, 다음과 같은 확률미분방정식(SDE)으로 정의한다.<sup>1</sup></p>
 
-<div class="disp-eq">\[dS_t = \mu S_t \, dt + \sigma S_t \, dW_t\]</div>
+<div class="disp-eq" id="eq-1"><div class="eq">\[dS_t = \mu S_t \, dt + \sigma S_t \, dW_t\]</div><span class="eqn">(1)</span></div>
 
 <p>여기서 \(\mu\)는 기대수익률(드리프트), \(\sigma\)는 변동성이다. \(dS_t\)가 \(S_t\)에 비례한다는 것, 즉 주가가 절대적인 금액이 아니라 비율(퍼센트)로 오르내린다는 것이 이 모형의 핵심이다.</p>
 
 <p>이 확률과정을 로그변환한다. \(f(S_t) = \ln S_t\)라 하면 \(f'(S) = 1/S\), \(f''(S) = -1/S^2\)이다. 일반적인 미적분이라면 \(d(\ln S_t) = \frac{1}{S_t}dS_t\)로 끝나겠지만, 확률과정에서는 \(dW_t\)가 \(\sqrt{dt}\) 오더이기 때문에 \((dW_t)^2 = dt\)가 되어 2차항이 사라지지 않는다. 테일러 전개를 2차항까지 쓰면</p>
 
-<div class="disp-eq">\[d(\ln S_t) = \frac{1}{S_t}dS_t - \frac{1}{2S_t^2}(dS_t)^2\]</div>
+<div class="disp-eq" id="eq-2"><div class="eq">\[d(\ln S_t) = \frac{1}{S_t}dS_t - \frac{1}{2S_t^2}(dS_t)^2\]</div><span class="eqn">(2)</span></div>
 
 <p>여기에 \(dS_t = \mu S_t \, dt + \sigma S_t \, dW_t\)를 대입하고 \((dS_t)^2 = \sigma^2 S_t^2 \, dt\)(교차항과 \(dt^2\)항은 더 높은 차수라 소거)를 쓰면</p>
 
-<div class="disp-eq">\[d(\ln S_t) = \left(\mu - \frac{\sigma^2}{2}\right)dt + \sigma \, dW_t\]</div>
+<div class="disp-eq" id="eq-3"><div class="eq">\[d(\ln S_t) = \left(\mu - \frac{\sigma^2}{2}\right)dt + \sigma \, dW_t\]</div><span class="eqn">(3)</span></div>
 
 <p>양변을 적분하면</p>
 
-<div class="disp-eq">\[\ln S_t = \ln S_0 + \left(\mu - \frac{\sigma^2}{2}\right)t + \sigma W_t\]</div>
+<div class="disp-eq" id="eq-4"><div class="eq">\[\ln S_t = \ln S_0 + \left(\mu - \frac{\sigma^2}{2}\right)t + \sigma W_t\]</div><span class="eqn">(4)</span></div>
 
 <p>즉 \(\ln(S_t/S_0)\)는 정규분포를 따르고, \(S_t\) 자체는 로그정규분포를 따른다. 일반 미적분과 다른 결과가 나온 이유는 \(-\sigma^2/2\) 보정항 때문이다. 이 보정항은 이토 보정(Itô correction)이라 불리며, 브라운 운동의 경로가 미분 불가능할 정도로 거칠기 때문에 생기는 항이다.</p>
 
-<p>\(\mu\)와 \(\sigma\)가 경로에 주는 영향은 아래 시뮬레이터로 확인할 수 있다. \(S_0=100\), 1년을 252거래일로 나눠 매일 위 식대로 가격을 갱신한 경로를 15개 시뮬레이션한다.</p>
+<p>\(\mu\)와 \(\sigma\)가 경로에 주는 영향은 아래 시뮬레이터로 확인할 수 있다. \(S_0=100\), 1년을 252거래일로 나눠 매일 식 (4)에 따라 가격을 갱신한 경로를 15개 시뮬레이션한다.</p>
 
 <div class="viz-wrap">
   <div class="viz-title">GBM 경로 시뮬레이터</div>
   <svg id="gbm-sim-svg" viewBox="0 0 700 320" style="width:100%;height:auto;border-radius:2px;"></svg>
   <div class="legend-row" style="margin-top:1rem;align-items:center;">
-    <label style="font-family:var(--sans);font-size:0.72rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.5rem;">
+    <label style="font-family:var(--sans);font-size:0.88rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.5rem;">
       \(\mu\) = <span id="mu-val">0.10</span>
-      <input type="range" id="mu-slider" min="-0.3" max="0.5" step="0.01" value="0.10" style="width:120px;accent-color:#92400e;">
+      <input type="range" id="mu-slider" min="-0.3" max="0.5" step="0.01" value="0.10" style="width:120px;accent-color:#2a4592;">
     </label>
-    <label style="font-family:var(--sans);font-size:0.72rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.5rem;">
+    <label style="font-family:var(--sans);font-size:0.88rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.5rem;">
       \(\sigma\) = <span id="sigma-val">0.20</span>
-      <input type="range" id="sigma-slider" min="0.02" max="0.8" step="0.01" value="0.20" style="width:120px;accent-color:#92400e;">
+      <input type="range" id="sigma-slider" min="0.02" max="0.8" step="0.01" value="0.20" style="width:120px;accent-color:#2a4592;">
     </label>
-    <button id="gbm-resim-btn" style="font-family:var(--sans);font-size:0.68rem;color:var(--accent);background:var(--bg-card);border:1px solid var(--rule);border-radius:3px;padding:0.3rem 0.7rem;cursor:pointer;">다시 시뮬레이션</button>
-    <label style="font-family:var(--sans);font-size:0.7rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
-      <input type="checkbox" id="single-path-toggle" style="accent-color:#92400e;">단일 경로만 보기
+    <button id="gbm-resim-btn" class="btn">다시 시뮬레이션</button>
+    <label style="font-family:var(--sans);font-size:0.84rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.35rem;cursor:pointer;">
+      <input type="checkbox" id="single-path-toggle" style="accent-color:#2a4592;">단일 경로만 보기
     </label>
   </div>
-  <p class="axis-cap">슬라이더로 \(\sigma\)를 키우면 경로가 얼마나 거칠어지는지, \(\mu\)를 바꾸면 전반적인 추세가 어떻게 기우는지 확인할 수 있다.</p>
+  <p class="note">슬라이더로 \(\sigma\)를 키우면 경로가 얼마나 거칠어지는지, \(\mu\)를 바꾸면 전반적인 추세가 어떻게 기우는지 확인할 수 있다.</p>
 </div>
 
 <h2 id="sec-implication">3. GBM의 함의</h2>
 
 <p>GBM은 데이터로 직접 검증 가능한 세 가지를 주장한다.</p>
 
-<div style="background:var(--bg-card);border:1px solid var(--rule);border-radius:3px;padding:1.3rem 1.5rem;margin:1.4rem 0;">
-  <div style="font-family:var(--sans);font-size:0.62rem;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;">GBM이 주장하는 세 가지</div>
-  <div style="display:flex;flex-direction:column;gap:0.9rem;font-family:var(--sans);font-size:0.85rem;color:var(--ink-muted);line-height:1.75;">
+<div class="box">
+  <div class="box-t">GBM이 주장하는 세 가지</div>
+  <div>
     <div><strong style="color:var(--ink);">① 정규성</strong> — 로그수익률 \(\ln(S_t/S_{t-1})\)이 정규분포를 따른다.</div>
     <div><strong style="color:var(--ink);">② 변동성의 상수성</strong> — 변동성 \(\sigma\)가 시간에 걸쳐 상수다.</div>
     <div><strong style="color:var(--ink);">③ 무자기상관</strong> — 서로 다른 기간의 로그수익률이 독립이다(자기상관이 없다).</div>
@@ -182,23 +127,26 @@
 
 <p>검증 대상은 변동성 수준이 다른 세 자산이다. 안정적인 배당주 코카콜라(KO), 변동성이 큰 성장주 엔비디아(NVDA), 그리고 분산투자 벤치마크인 S&amp;P500(^GSPC)이다. 야후 파이낸스에서 2021년 8월부터 2026년 8월까지 약 5년(1,259영업일)치 일간 종가를 받아 로그수익률을 계산한다.<sup>2</sup></p>
 
-<div style="background:var(--bg-card);border:1px solid var(--rule);border-radius:3px;padding:1.1rem 1.4rem;margin:1.4rem 0;">
-  <table style="width:100%;border-collapse:collapse;font-family:var(--sans);font-size:0.8rem;">
+<div class="table-wrap">
+  <p class="table-num">표 1</p>
+  <p class="table-caption">일간 로그수익률의 기초 통계</p>
+  <div class="tb"><table>
     <thead>
-      <tr style="border-bottom:1px solid var(--rule);">
-        <th style="text-align:left;padding:0.4rem 0.3rem;color:var(--ink-muted);font-weight:500;">자산</th>
-        <th style="text-align:right;padding:0.4rem 0.3rem;color:var(--ink-muted);font-weight:500;">연변동성</th>
-        <th style="text-align:right;padding:0.4rem 0.3rem;color:var(--ink-muted);font-weight:500;">왜도</th>
-        <th style="text-align:right;padding:0.4rem 0.3rem;color:var(--ink-muted);font-weight:500;">첨도</th>
-        <th style="text-align:right;padding:0.4rem 0.3rem;color:var(--ink-muted);font-weight:500;">초과첨도</th>
+      <tr>
+        <th>자산</th>
+        <th>연변동성</th>
+        <th>왜도</th>
+        <th>첨도</th>
+        <th>초과첨도</th><th>자크-베라</th>
       </tr>
     </thead>
-    <tbody style="color:var(--ink);">
-      <tr style="border-bottom:0.5px solid var(--rule);"><td style="padding:0.4rem 0.3rem;">KO</td><td style="text-align:right;padding:0.4rem 0.3rem;">16.7%</td><td style="text-align:right;padding:0.4rem 0.3rem;">-0.17</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.77</td><td style="text-align:right;padding:0.4rem 0.3rem;">3.77</td></tr>
-      <tr style="border-bottom:0.5px solid var(--rule);"><td style="padding:0.4rem 0.3rem;">NVDA</td><td style="text-align:right;padding:0.4rem 0.3rem;">51.4%</td><td style="text-align:right;padding:0.4rem 0.3rem;">0.24</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.73</td><td style="text-align:right;padding:0.4rem 0.3rem;">3.73</td></tr>
-      <tr><td style="padding:0.4rem 0.3rem;">S&amp;P500</td><td style="text-align:right;padding:0.4rem 0.3rem;">17.0%</td><td style="text-align:right;padding:0.4rem 0.3rem;">0.02</td><td style="text-align:right;padding:0.4rem 0.3rem;">9.33</td><td style="text-align:right;padding:0.4rem 0.3rem;">6.33</td></tr>
+    <tbody>
+      <tr><td>KO</td><td>16.7%</td><td>-0.17</td><td>6.77</td><td>3.77</td><td>752.0</td></tr>
+      <tr><td>NVDA</td><td>51.4%</td><td>0.24</td><td>6.73</td><td>3.73</td><td>742.9</td></tr>
+      <tr><td>S&amp;P500</td><td>17.0%</td><td>0.02</td><td>9.33</td><td>6.33</td><td>2,100.6</td></tr>
     </tbody>
-  </table>
+  </table></div>
+  <p class="note">자크-베라 통계량의 5% 임계값은 5.99(자유도 2)</p>
 </div>
 
 <h3 id="sec-normality">4.1 정규성</h3>
@@ -206,38 +154,38 @@
 <p>세 자산의 로그수익률 히스토그램과 정규분포 QQ plot을 그린다.</p>
 
 <div class="viz-wrap">
-  <div class="viz-title">Fig. 1 — 로그수익률 분포 (표준화, 정규분포 대비)</div>
+  <p class="viz-title"><b>그림 1</b>로그수익률 분포 (표준화, 정규분포 대비)</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;">
-    <div class="chart-box"><div class="chart-label">KO</div><canvas id="hist-ko"></canvas></div>
-    <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="hist-nvda"></canvas></div>
-    <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="hist-gspc"></canvas></div>
+    <div class="chart-box"><div class="chart-label">KO</div><canvas id="hist-ko" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="hist-nvda" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="hist-gspc" height="200"></canvas></div>
   </div>
-  <p class="axis-cap">회색 막대는 표준화된 실제 로그수익률 분포, 실선은 표준정규분포 밀도함수다.</p>
+  <p class="note">회색 막대는 표준화된 실제 로그수익률 분포, 실선은 표준정규분포 밀도함수다.</p>
 </div>
 
 <div class="viz-wrap">
-  <div class="viz-title">Fig. 1b — QQ Plot (표준정규분포 대비)</div>
+  <p class="viz-title"><b>그림 2</b>QQ Plot (표준정규분포 대비)</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;">
-    <div class="chart-box"><div class="chart-label">KO</div><canvas id="qq-ko"></canvas></div>
-    <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="qq-nvda"></canvas></div>
-    <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="qq-gspc"></canvas></div>
+    <div class="chart-box"><div class="chart-label">KO</div><canvas id="qq-ko" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="qq-nvda" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="qq-gspc" height="200"></canvas></div>
   </div>
-  <p class="axis-cap">점이 대각선에서 양 끝으로 갈수록 크게 벗어날수록 fat tail이 심하다는 뜻이다.</p>
+  <p class="note">점이 대각선에서 양 끝으로 갈수록 크게 벗어날수록 fat tail이 심하다는 뜻이다.</p>
 </div>
 
-<p>정규분포의 첨도는 3인데 세 자산은 모두 6~9대로 뚜렷하게 높고, 자크-베라 검정도 세 경우 모두 p값이 사실상 0으로 정규성을 강하게 기각한다.<sup>3</sup> <strong>변동성이 크다고 꼬리가 더 두꺼운 것은 아니었다.</strong> 변동성이 가장 큰 NVDA(연 51%)의 첨도(6.73)는 가장 낮은 KO(6.77)와 거의 같고, 분산투자된 지수인 S&amp;P500의 첨도(9.33)가 셋 중 가장 높았다. 지수 전체가 한꺼번에 흔들린 2025년 4월 관세 충격(4월 9일 하루 +8.4σ)이 정규분포 기준으로 훨씬 극단적인 값을 만들어낸 것으로 해석된다. 분산투자는 개별 종목의 특이 리스크를 상쇄하지만, 시장 전체를 관통하는 체계적 충격에서는 fat tail을 줄여주지 못하는 것으로 보인다.</p>
+<p>정규분포의 첨도는 3인데 세 자산은 모두 6~9대로 뚜렷하게 높고, 자크-베라 검정도 세 경우 모두 p값이 사실상 0으로 정규성을 강하게 기각한다.<sup>3</sup> 표준편차의 3배를 넘는 날도 KO 1.35%, NVDA와 S&amp;P500 1.03%로 정규분포가 예측하는 0.27%의 4~5배다. <strong>변동성이 크다고 꼬리가 더 두꺼운 것은 아니었다.</strong> 변동성이 가장 큰 NVDA(연 51%)의 첨도(6.73)는 가장 낮은 KO(6.77)와 거의 같고, 분산투자된 지수인 S&amp;P500의 첨도(9.33)가 셋 중 가장 높았다. 지수 전체가 한꺼번에 흔들린 2025년 4월 관세 충격(4월 9일 하루 +8.4σ)이 정규분포 기준으로 훨씬 극단적인 값을 만들어낸 것으로 해석된다. 분산투자는 개별 종목의 특이 리스크를 상쇄하지만, 시장 전체를 관통하는 체계적 충격에서는 fat tail을 줄여주지 못하는 것으로 보인다.</p>
 
 <h3 id="sec-volconst">4.2 변동성의 시간 불변성</h3>
 
 <p>20일 롤링 변동성을 그린다.</p>
 
 <div class="viz-wrap">
-  <div class="viz-title">Fig. 2 — 20일 롤링 변동성 (연환산, %)</div>
+  <p class="viz-title"><b>그림 3</b>20일 롤링 변동성 (연환산, %)</p>
   <canvas id="rolling-vol"></canvas>
   <div class="legend-row">
-    <div class="legend-item"><span class="legend-dot" style="background:#78716c;"></span>KO</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#92400e;"></span>NVDA</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#c4907a;"></span>S&amp;P500</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#59616e;"></span>KO</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#2a4592;"></span>NVDA</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#8098d4;"></span>S&amp;P500</div>
   </div>
 </div>
 
@@ -248,15 +196,15 @@
 <p>로그수익률과 그 제곱의 ACF를 계산한다. 표본 크기(n=1,259)에서 95% 유의성 기준선은 대략 ±0.055이다.</p>
 
 <div class="viz-wrap">
-  <div class="viz-title">Fig. 3 — 로그수익률 및 제곱수익률 ACF (lag 1~10)</div>
+  <p class="viz-title"><b>그림 4</b>로그수익률 및 제곱수익률 ACF (lag 1~10)</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;">
-    <div class="chart-box"><div class="chart-label">KO</div><canvas id="acf-ko"></canvas></div>
-    <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="acf-nvda"></canvas></div>
-    <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="acf-gspc"></canvas></div>
+    <div class="chart-box"><div class="chart-label">KO</div><canvas id="acf-ko" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-label">NVDA</div><canvas id="acf-nvda" height="200"></canvas></div>
+    <div class="chart-box"><div class="chart-label">S&amp;P500</div><canvas id="acf-gspc" height="200"></canvas></div>
   </div>
   <div class="legend-row">
-    <div class="legend-item"><span class="legend-dot" style="background:#a8a29e;"></span>수익률 ACF</div>
-    <div class="legend-item"><span class="legend-dot" style="background:#92400e;"></span>제곱수익률 ACF</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#a0a8b4;"></span>수익률 ACF</div>
+    <div class="legend-item"><span class="legend-dot" style="background:#2a4592;"></span>제곱수익률 ACF</div>
   </div>
 </div>
 
@@ -275,69 +223,39 @@
 <p>그럼에도 GBM 기반 모형이 여전히 널리 쓰이는 이유는 분석적 단순성과 계산 편의성에 있다. 파라미터가 \(\mu\), \(\sigma\) 두 개뿐이라 추정이 간단하고, SDE가 닫힌 형태로 풀려 블랙-숄즈 같은 해석적 공식을 곧바로 얻을 수 있다. 현실을 정확히 기술하지는 못해도 유용한 근사인 셈이다.<sup>5</sup></p>
 
 <div class="footnotes">
-  <p><sup>1</sup> Black, F., & Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. <em>Journal of Political Economy</em>, 81(3), 637–654.</p>
-  <p><sup>2</sup> KO, NVDA, ^GSPC 일간 수정종가: Yahoo Finance 역사적 데이터(2021-08-12~2026-08-12).</p>
-  <p><sup>3</sup> Jarque, C. M., & Bera, A. K. (1980). Efficient tests for normality, homoscedasticity and serial independence of regression residuals. <em>Economics Letters</em>, 6(3), 255–259.</p>
-  <p><sup>4</sup> Cont, R. (2001). Empirical properties of asset returns: stylized facts and statistical issues. <em>Quantitative Finance</em>, 1(2), 223–236.</p>
-  <p><sup>5</sup> Merton, R. C. (1973). Theory of Rational Option Pricing. <em>The Bell Journal of Economics and Management Science</em>, 4(1), 141–183.</p>
-  <p>2026.11 수정 — 2장 "확률의 갈래" 시뮬레이션의 1년 스텝을 240거래일에서 252거래일로 통일(본문·코드 모두). 결론 변동 없음.</p>
-  <p>2027.1 수정 — NVDA 첨도(6.61→6.73, 사이드바 JB 통계량과 일치)와 KO 최저 변동성(5.6%→5.8%) 정정, S&amp;P500 극단값의 원인을 2022년 금리 인상기에서 2025년 4월 관세 충격으로 정정, 무자기상관이 "깨졌다"는 결론을 수익률과 제곱수익률로 구분, 이토 전개의 소거 항 설명과 시뮬레이션의 이토 보정 위치 정정.</p>
+<section>
+<h3>각주</h3>
+<p><sup>1</sup> Black, F., & Scholes, M. (1973). The Pricing of Options and Corporate Liabilities. <em>Journal of Political Economy</em>, 81(3), 637–654.</p>
+<p><sup>2</sup> KO, NVDA, ^GSPC 일간 수정종가: Yahoo Finance 역사적 데이터(2021-08-12~2026-08-12).</p>
+<p><sup>3</sup> Jarque, C. M., & Bera, A. K. (1980). Efficient tests for normality, homoscedasticity and serial independence of regression residuals. <em>Economics Letters</em>, 6(3), 255–259.</p>
+<p><sup>4</sup> Cont, R. (2001). Empirical properties of asset returns: stylized facts and statistical issues. <em>Quantitative Finance</em>, 1(2), 223–236.</p>
+<p><sup>5</sup> Merton, R. C. (1973). Theory of Rational Option Pricing. <em>The Bell Journal of Economics and Management Science</em>, 4(1), 141–183.</p>
+</section>
+<section>
+<h3>수정 이력</h3>
+<p>2026.11 수정 — 2장 "확률의 갈래" 시뮬레이션의 1년 스텝을 240거래일에서 252거래일로 통일(본문·코드 모두). 결론 변동 없음.</p>
+<p>2027.1 수정 — NVDA 첨도(6.61→6.73, 표 1 JB 통계량과 일치)와 KO 최저 변동성(5.6%→5.8%) 정정, S&amp;P500 극단값의 원인을 2022년 금리 인상기에서 2025년 4월 관세 충격으로 정정, 무자기상관이 "깨졌다"는 결론을 수익률과 제곱수익률로 구분, 이토 전개의 소거 항 설명과 시뮬레이션의 이토 보정 위치 정정.</p>
+</section>
 </div>
+</article>
 
-    </article>
-
-    <aside class="side-rail">
-      <div class="viz-wrap">
-        <div class="viz-title">세 가정의 위반 정도 — 자산별 요약</div>
-        <div class="side-table-wrap">
-          <table class="side-table">
-            <colgroup><col style="width:26%"><col style="width:24%"><col style="width:26%"><col style="width:24%"></colgroup>
-            <thead><tr><th>자산</th><th>JB 통계량</th><th>변동성 배율</th><th>제곱ACF(1)</th></tr></thead>
-            <tbody>
-              <tr><td style="font-weight:600;">KO</td><td>752.0</td><td>6.1×</td><td>0.092</td></tr>
-              <tr><td style="font-weight:600;">NVDA</td><td>742.9</td><td>4.1×</td><td>0.045</td></tr>
-              <tr><td style="color:#92400e;font-weight:600;">S&amp;P500</td><td class="sig">2100.6</td><td class="sig">9.3×</td><td class="sig">0.175</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-source">JB: 자크-베라 통계량(df=2, 임계값 5.99) / 변동성 배율: 20일 롤링 변동성 최대÷최소 / 제곱ACF(1): 제곱수익률 lag-1 자기상관</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">극단값(|z|&gt;3) 발생 빈도 — 실측 대 정규분포 이론</div>
-        <canvas id="fattail-chart" height="150"></canvas>
-        <p class="table-source">정규분포라면 0.27%여야 할 빈도가 세 자산 모두 4~5배 높다</p>
-      </div>
-
-      <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin:1rem 0 0;">
-        <div class="kpi">
-          <div class="kpi-label">최다 위반</div>
-          <div class="kpi-val">S&amp;P500</div>
-          <div class="kpi-sub">세 검정 모두 최고 이탈</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-label">JB 임계값</div>
-          <div class="kpi-val">5.99</div>
-          <div class="kpi-sub">df=2, α=0.05</div>
-        </div>
-      </div>
-    </aside>
-
-    </div>
-  </div>
+<div id="foot"></div>
+</div>
+<nav class="toc" aria-label="목차"><b>목차</b><a href="#sec-intro">1. 서론</a><a href="#sec-gbm">2. 브라운 운동에서 기하 브라운 운동으로</a><a href="#sec-implication">3. GBM의 함의</a><a href="#sec-empirical">4. 실증 검증</a><div class="subs"><div><a href="#sec-normality">4.1 정규성</a><a href="#sec-volconst">4.2 변동성의 시간 불변성</a><a href="#sec-autocorr">4.3 자기상관</a></div></div><a href="#sec-why">5. 왜 깨지는가</a><a href="#sec-conc">6. 결론</a></nav>
+</main>
 </div>
 
 <script>
 // ── 차트 공통 옵션 ──
-const FONT = "'Noto Sans KR', sans-serif";
-const TC = 'rgba(120,113,108,0.9)';
-const GRID = 'rgba(231,226,216,1)';
+const FONT = "'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif";
+const TC = 'rgba(89,97,110,0.9)';
+const GRID = 'rgba(226,229,234,1)';
 const base = {
   responsive: true,
   plugins: { legend: { display: false } },
   scales: {
     x: { grid: { display: false }, ticks: { color: TC, font: { family: FONT, size: 10 }, maxTicksLimit: 5 } },
-    y: { grid: { color: 'rgba(120,113,108,0.15)', drawTicks: false }, border: { display: false }, ticks: { color: TC, font: { family: FONT, size: 10 }, maxTicksLimit: 5 } }
+    y: { grid: { color: 'rgba(89,97,110,0.15)', drawTicks: false }, border: { display: false }, ticks: { color: TC, font: { family: FONT, size: 10 }, maxTicksLimit: 5 } }
   }
 };
 
@@ -386,8 +304,8 @@ TICKERS.forEach(t => {
     data: {
       labels: d.histCenters.map(v => v.toFixed(1)),
       datasets: [
-        { type: 'bar', data: d.histCounts, backgroundColor: 'rgba(168,162,158,0.6)', barPercentage: 1, categoryPercentage: 1 },
-        { type: 'line', data: d.normalPdf, borderColor: 'rgba(146,64,14,0.9)', borderWidth: 1.6, pointRadius: 0, fill: false, tension: 0.3 }
+        { type: 'bar', data: d.histCounts, backgroundColor: 'rgba(160,168,180,0.6)', barPercentage: 1, categoryPercentage: 1 },
+        { type: 'line', data: d.normalPdf, borderColor: 'rgba(42,69,146,0.9)', borderWidth: 1.6, pointRadius: 0, fill: false, tension: 0.3 }
       ]
     },
     options: { ...base, scales: { x: { ...base.scales.x, ticks: { display: false } }, y: base.scales.y } }
@@ -397,8 +315,8 @@ TICKERS.forEach(t => {
     type: 'scatter',
     data: {
       datasets: [
-        { data: d.qqTheo.map((x, i) => ({ x, y: d.qqSample[i] })), backgroundColor: 'rgba(146,64,14,0.6)', pointRadius: 2 },
-        { type: 'line', data: [{ x: -4, y: -4 }, { x: 4, y: 4 }], borderColor: 'rgba(120,113,108,0.5)', borderWidth: 1, borderDash: [3, 3], pointRadius: 0 }
+        { data: d.qqTheo.map((x, i) => ({ x, y: d.qqSample[i] })), backgroundColor: 'rgba(42,69,146,0.6)', pointRadius: 2 },
+        { type: 'line', data: [{ x: -4, y: -4 }, { x: 4, y: 4 }], borderColor: 'rgba(89,97,110,0.5)', borderWidth: 1, borderDash: [3, 3], pointRadius: 0 }
       ]
     },
     options: { ...base, plugins: { legend: { display: false } } }
@@ -409,8 +327,8 @@ TICKERS.forEach(t => {
     data: {
       labels: Array.from({ length: 10 }, (_, i) => i + 1),
       datasets: [
-        { label: '수익률', data: d.acfRet, backgroundColor: 'rgba(168,162,158,0.75)' },
-        { label: '제곱수익률', data: d.acfSq, backgroundColor: 'rgba(146,64,14,0.75)' }
+        { label: '수익률', data: d.acfRet, backgroundColor: 'rgba(160,168,180,0.75)' },
+        { label: '제곱수익률', data: d.acfSq, backgroundColor: 'rgba(42,69,146,0.75)' }
       ]
     },
     options: {
@@ -431,9 +349,9 @@ new Chart(document.getElementById('rolling-vol'), {
   data: {
     labels: Array.from({ length: DATA.KO.rollVol.length }, (_, i) => i),
     datasets: [
-      { label: 'KO', data: DATA.KO.rollVol, borderColor: '#78716c', borderWidth: 1.4, pointRadius: 0, fill: false, tension: 0.15 },
-      { label: 'NVDA', data: DATA.NVDA.rollVol, borderColor: '#92400e', borderWidth: 1.6, pointRadius: 0, fill: false, tension: 0.15 },
-      { label: 'S&P500', data: DATA.GSPC.rollVol, borderColor: '#c4907a', borderWidth: 1.4, pointRadius: 0, fill: false, tension: 0.15 }
+      { label: 'KO', data: DATA.KO.rollVol, borderColor: '#59616e', borderWidth: 1.4, pointRadius: 0, fill: false, tension: 0.15 },
+      { label: 'NVDA', data: DATA.NVDA.rollVol, borderColor: '#2a4592', borderWidth: 1.6, pointRadius: 0, fill: false, tension: 0.15 },
+      { label: 'S&P500', data: DATA.GSPC.rollVol, borderColor: '#8098d4', borderWidth: 1.4, pointRadius: 0, fill: false, tension: 0.15 }
     ]
   },
   options: {
@@ -492,21 +410,21 @@ new Chart(document.getElementById('rolling-vol'), {
     for (let g = 0; g <= 4; g++) {
       const v = min + (range * g) / 4;
       const y = yOf(v);
-      s += `<line x1="${PAD_L}" y1="${y}" x2="${W - PAD_R}" y2="${y}" stroke="#e7e2d8" stroke-width="1"/>`;
-      s += `<text x="4" y="${y + 3}" font-size="10" font-family="'Noto Sans KR',sans-serif" fill="#78716c">${v.toFixed(0)}</text>`;
+      s += `<line x1="${PAD_L}" y1="${y}" x2="${W - PAD_R}" y2="${y}" stroke="#e2e5ea" stroke-width="1"/>`;
+      s += `<text x="4" y="${y + 3}" font-size="13" font-family="'Noto Sans KR',sans-serif" fill="#59616e">${v.toFixed(0)}</text>`;
     }
-    s += `<line x1="${PAD_L}" y1="${yOf(S0)}" x2="${W - PAD_R}" y2="${yOf(S0)}" stroke="rgba(120,113,108,0.4)" stroke-width="1"/>`;
+    s += `<line x1="${PAD_L}" y1="${yOf(S0)}" x2="${W - PAD_R}" y2="${yOf(S0)}" stroke="rgba(89,97,110,0.4)" stroke-width="1"/>`;
 
     const isSingle = paths.length === 1;
     paths.forEach((path, idx) => {
-      const color = idx === 0 ? 'rgba(146,64,14,0.9)' : 'rgba(146,64,14,0.22)';
+      const color = idx === 0 ? 'rgba(42,69,146,0.9)' : 'rgba(42,69,146,0.22)';
       const width = idx === 0 ? (isSingle ? 2 : 1.6) : 1;
       let d = '';
       path.forEach((v, i) => { const x = xOf(i), y = yOf(v); d += (i === 0 ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + ' '; });
       s += `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}"/>`;
       if (isSingle && idx === 0) {
         const x = xOf(path.length - 1), y = yOf(path[path.length - 1]);
-        s += `<circle cx="${x}" cy="${y}" r="3" fill="#92400e"/>`;
+        s += `<circle cx="${x}" cy="${y}" r="3" fill="#2a4592"/>`;
       }
     });
 
@@ -596,7 +514,7 @@ new Chart(document.getElementById('rolling-vol'), {
     for (let g = 0; g <= 5; g++) {
       const v = Math.exp(logMin + ((logMax - logMin) * g) / 5);
       const y = yOf(v);
-      s += `<line x1="${PAD_L}" y1="${y}" x2="${W - PAD_R}" y2="${y}" stroke="#e7e2d8" stroke-width="1"/>`;
+      s += `<line x1="${PAD_L}" y1="${y}" x2="${W - PAD_R}" y2="${y}" stroke="#e2e5ea" stroke-width="1"/>`;
     }
 
     // PDF 곡선: 도착점 기준 고정 픽셀 폭(FAN_PX) 안에서만 왼쪽으로 부채꼴을 그린다.
@@ -608,7 +526,7 @@ new Chart(document.getElementById('rolling-vol'), {
         const y = yOf(price);
         d += (i === 0 ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + ' ';
       });
-      s += `<path d="${d}" fill="none" stroke="rgba(120,113,108,0.6)" stroke-width="1" stroke-dasharray="2,2"/>`;
+      s += `<path d="${d}" fill="none" stroke="rgba(89,97,110,0.6)" stroke-width="1" stroke-dasharray="2,2"/>`;
     });
 
     // 경로: 구간 경계에서 끊기지 않도록 전체를 하나의 연속된 path로 그린다.
@@ -619,11 +537,11 @@ new Chart(document.getElementById('rolling-vol'), {
         d += (d === '' ? 'M' : 'L') + x.toFixed(2) + ',' + y.toFixed(2) + ' ';
       });
     });
-    s += `<path d="${d}" fill="none" stroke="rgba(146,64,14,0.9)" stroke-width="1.8"/>`;
+    s += `<path d="${d}" fill="none" stroke="rgba(42,69,146,0.9)" stroke-width="1.8"/>`;
 
     series.forEach(seg => seg.slice(1).forEach(p => {
       const x = xOf(p.ix), y = yOf(p.y);
-      s += `<circle cx="${x}" cy="${y}" r="2.4" fill="#92400e"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="2.4" fill="#2a4592"/>`;
     }));
 
     svg.innerHTML = s;
@@ -645,45 +563,7 @@ new Chart(document.getElementById('rolling-vol'), {
 })();
 
 
-new Chart(document.getElementById('fattail-chart'), {
-  type: 'bar',
-  data: {
-    labels: ['이론(정규분포)', 'KO', 'NVDA', 'S&P500'],
-    datasets: [{
-      data: [0.27, 1.35, 1.03, 1.03],
-      backgroundColor: ['rgba(120,113,108,0.35)', '#a8a29e', '#c4907a', '#92400e'],
-      borderRadius: 2
-    }]
-  },
-  options: {
-    indexAxis: 'y',
-    responsive: true,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { color: GRID }, ticks: { color: TC, font: { family: FONT, size: 10 }, callback: v => v + '%' } },
-      y: { grid: { display: false }, ticks: { color: TC, font: { family: FONT, size: 10 } } }
-    }
-  }
-});
-
-// ── 드롭다운 ──
-const tagBtn = document.getElementById('tag-btn');
-const treeDrop = document.getElementById('tree-drop');
-const overlay = document.getElementById('overlay');
-tagBtn.addEventListener('click', e => { e.stopPropagation(); const open = treeDrop.classList.toggle('open'); tagBtn.classList.toggle('open', open); overlay.classList.toggle('show', open); });
-overlay.addEventListener('click', () => { treeDrop.classList.remove('open'); tagBtn.classList.remove('open'); overlay.classList.remove('show'); });
-document.addEventListener('click', () => { treeDrop.classList.remove('open'); tagBtn.classList.remove('open'); overlay.classList.remove('show'); });
-
-// ── TOC 활성화 ──
-const tocItems = document.querySelectorAll('.toc-item');
-const sections = document.querySelectorAll('h2[id], h3[id]');
-window.addEventListener('scroll', () => {
-  let cur = '';
-  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
-  tocItems.forEach(item => { const href = item.getAttribute('href') || ''; item.classList.toggle('on', href === '#' + cur); });
-});
-
-// ── KaTeX ──
+// 수식
 renderMathInElement(document.body, {
   delimiters: [
     { left: '\\(', right: '\\)', display: false },
@@ -692,6 +572,7 @@ renderMathInElement(document.body, {
 });
 </script>
 <script src="../../footnotes.js"></script>
+<script>Site.foot()</script>
 <script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

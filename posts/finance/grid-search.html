@@ -1,102 +1,33 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>리밸런싱 파라미터 최적화는 성과를 개선하는가</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../../common.css"/>
-<link rel="stylesheet" href="../../article.css"/>
+<meta name="description" content="세 규칙의 파라미터를 IS에서 최적화해 OS에 그대로 적용한다. 2배·3배 모두에서 최적값이 재현된 규칙은 추세추종뿐이었지만, 정적 재조정을 앞선 쪽은 변동성 기반 규칙이었다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-/* article.css의 .pos/.neg는 side-table에만 스코프되어 있어, 본문 table-wrap 표에도 동일 색상 적용 */
-.post-body .table-wrap table td.pos { color: #2e7d4f; }
-.post-body .table-wrap table td.neg { color: #c0392b; }
-</style>
+<script src="../../chart-theme.js"></script>
+<script src="../../posts.js"></script>
+<script src="../../site.js"></script>
 </head>
-<body>
+<body data-post="grid-search">
+<div class="ly">
+<aside class="sd" id="sd"></aside>
+<script>Site.sidebar()</script>
+<main class="mi ap">
+<div>
+<header class="ph">
+<h1>리밸런싱 파라미터 최적화는 성과를 개선하는가</h1>
+<p class="post-sub">드리프트밴드·추세추종·변동성타겟형의 IS 최적값과 OS 성과, 2010–2025</p>
+</header>
+<script>Site.head()</script>
 
-<div class="overlay" id="overlay"></div>
-
-<nav class="nav">
-  <div class="nav-logo">무제</div>
-  <div class="nav-right">
-    <a class="nav-back" href="../../index.html">← 목록으로</a>
-    <span class="nav-tag" id="tag-btn">Finance ▾
-      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
-        <div class="td-item d1">Economics</div>
-        <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
-        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Finance</div>
-        <a class="td-item d2" href="capm-report.html">CAPM SML의 OOS 설명력 검정</a>
-        <a class="td-item d2" href="volatility-harvesting.html">변동성 수확</a>
-        <a class="td-item d2" href="leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
-        <a class="td-item d2 active" href="grid-search.html">리밸런싱 파라미터 그리드서치</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Math</div>
-        <a class="td-item d2" href="../math/gbm-verification.html">기하 브라운 운동 실증검증</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Club</div>
-        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
-        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
-        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
-        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
-        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Portfolio</div>
-        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
-      </div>
-    </span>
-    <span class="nav-date">2026. 9</span>
-  </div>
-</nav>
-
-<div class="page-wrap">
-
-  <div class="toc-panel">
-    <div class="toc-head">목차</div>
-    <a class="toc-item on"  href="#sec-intro">1. 서론</a>
-    <a class="toc-item"     href="#sec-design">2. 그리드서치 설계</a>
-    <a class="toc-item sub" href="#sec-space">2.1 파라미터 공간</a>
-    <a class="toc-item sub" href="#sec-method">2.2 방법론</a>
-    <a class="toc-item"     href="#sec-results">3. 디폴트 vs 최적값</a>
-    <a class="toc-item"     href="#sec-truth">4. IS 최적값의 OS 재현</a>
-    <a class="toc-item"     href="#sec-benchmark">5. 정적 재조정과의 비교</a>
-    <a class="toc-item"     href="#sec-conc">6. 결론</a>
-  </div>
-
-  <div class="post-wrap">
-    <div class="post-header">
-      <div class="post-cat">Finance</div>
-      <h1>리밸런싱 파라미터 최적화는 성과를 개선하는가</h1>
-      <p class="post-sub">드리프트밴드·추세추종·변동성타겟형의 IS 최적값과 OS 성과, 2010–2025</p>
-      <div class="post-meta">2026. 9</div>
-    </div>
-
-    <div class="series-nav">
-      <div class="series-nav-label">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 14.5 14.5 9.5"/><path d="M11 6.5 12.5 5a3.5 3.5 0 0 1 5 5L16 11.5"/><path d="M13 17.5 11.5 19a3.5 3.5 0 0 1-5-5L8 12.5"/></svg>
-        <b>레버리지 ETF 설계</b> 시리즈 · 2편 중 2편째
-      </div>
-      <div class="series-steps">
-        <div class="series-step done">
-          <div class="dot"></div>
-          <a href="leverage-rebalancing.html">레버리지 ETF의 일일 리밸런싱은 최선인가</a>
-        </div>
-        <div class="series-step current">
-          <div class="dot"></div>
-          <span>리밸런싱 파라미터 최적화는 성과를 개선하는가</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="post-body">
-    <article>
-
+<article class="tx">
 <h2 id="sec-intro">1. 서론</h2>
 
 <p>지난 글은 일곱 개 리밸런싱 규칙을 모두 임의의 초기값으로 비교했다. 드리프트밴드는 목표 ±0.5, 추세추종은 60일 모멘텀에 반응계수 k=5, 변동성타겟형은 목표변동성 연 20%였다. 그럴듯한 값이었을 뿐 최적값은 아니어서, 순위가 규칙의 차이인지 파라미터의 차이인지는 가려지지 않은 채로 남았다.</p>
@@ -109,8 +40,6 @@
 
 <p>2배에서는 추세추종과 변동성타겟형의 IS 선택값이 OS에서도 최적점이었지만, 3배에서도 일치한 규칙은 추세추종뿐이었다. 그 추세추종도 최적화 이후 정적 재조정을 이기지 못했다. <strong>파라미터를 맞추는 일보다 노출을 어떤 신호에 연동시키느냐가 성과를 더 크게 갈랐다.</strong></p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-design">2. 그리드서치 설계</h2>
 
 <h3 id="sec-space">2.1 파라미터 공간</h3>
@@ -118,15 +47,15 @@
 <div class="table-wrap">
   <p class="table-num">표 1</p>
   <p class="table-caption">파라미터 스윕 범위</p>
-  <table>
+  <div class="tb"><table class="txt">
     <thead><tr><th>규칙</th><th>파라미터</th><th>스윕 범위</th><th>지난 글 디폴트</th></tr></thead>
     <tbody>
       <tr><td>드리프트밴드</td><td>밴드폭 \(w\) (목표 \(\pm w\))</td><td>0.25 / 0.5 / 0.75 / 1.0</td><td>0.5</td></tr>
       <tr><td>추세추종</td><td>반응계수 \(k\) × lookback</td><td>\(k=\)3/5/7 × 40/60/90일 (9조합)</td><td>k=5, 60일</td></tr>
       <tr><td>변동성타겟형</td><td>목표변동성(연)</td><td>15% / 20% / 25%</td><td>20%</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">총 16개 파라미터 조합 × 2배·3배 × IS·OS = 64개 백테스트</p>
+  </table></div>
+  <p class="note">총 16개 파라미터 조합 × 2배·3배 × IS·OS = 64개 백테스트</p>
 </div>
 
 <div class="kpi-grid">
@@ -140,60 +69,56 @@
 
 <p>각 규칙의 파라미터는 <strong>IS(2010–2019) Sharpe 최댓값 기준</strong>으로 선정했다. OS 성과는 그 파라미터를 그대로 적용한 결과이며, OS에서 다시 최적화하지 않았다. 조달비용은 지난 글과 동일하게 FRED 실효기준금리(FEDFUNDS) 월별 실측치를 매핑했다. 거래비용은 5bp이며, 이를 제외한 나머지 비용 모델은 지난 글 3장과 동일하다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-results">3. 결과: 디폴트 vs 그리드서치 최적값 (2배, FEDFUNDS 기준)</h2>
 
 <div class="table-wrap">
   <p class="table-num">표 2</p>
   <p class="table-caption">디폴트 → IS 최적화 (2배, FEDFUNDS)</p>
-  <table>
+  <div class="tb"><table class="tight">
     <thead><tr><th>규칙</th><th>디폴트 → 최적 파라미터</th><th>IS Sharpe</th><th>OS Sharpe</th><th>OS CAGR</th><th>OS MDD</th></tr></thead>
     <tbody>
-      <tr><td>드리프트밴드</td><td>0.5 → <strong>0.25</strong></td><td>0.97 → 1.00</td><td>0.72 → <strong style="color:#2e7d4f;">0.77</strong></td><td>26.5% → <strong style="color:#2e7d4f;">30.0%</strong></td><td>−63.1% → −63.1%</td></tr>
-      <tr><td>추세추종</td><td>k=5,60일 → <strong>k=3,40일</strong></td><td>0.88 → 0.94</td><td>0.66 → <strong style="color:#2e7d4f;">0.75</strong></td><td>21.0% → <strong style="color:#2e7d4f;">26.5%</strong></td><td>−71.2% → <strong style="color:#2e7d4f;">−66.6%</strong></td></tr>
-      <tr><td>변동성타겟형</td><td>20% → 15%</td><td>1.00 → 1.02</td><td>0.99 → <strong style="color:#2e7d4f;">1.01</strong></td><td>21.2% → <strong style="color:#c0392b;">17.2%</strong></td><td>−28.5% → <strong style="color:#2e7d4f;">−22.1%</strong></td></tr>
+      <tr><td>드리프트밴드</td><td>0.5 → <strong>0.25</strong></td><td>0.97 → 1.00</td><td>0.72 → <strong style="color:#16794c;">0.77</strong></td><td>26.5% → <strong style="color:#16794c;">30.0%</strong></td><td>−63.1% → −63.1%</td></tr>
+      <tr><td>추세추종</td><td>k=5,60일 → <strong>k=3,40일</strong></td><td>0.88 → 0.94</td><td>0.66 → <strong style="color:#16794c;">0.75</strong></td><td>21.0% → <strong style="color:#16794c;">26.5%</strong></td><td>−71.2% → <strong style="color:#16794c;">−66.6%</strong></td></tr>
+      <tr><td>변동성타겟형</td><td>20% → 15%</td><td>1.00 → 1.02</td><td>0.99 → <strong style="color:#16794c;">1.01</strong></td><td>21.2% → <strong style="color:#c23434;">17.2%</strong></td><td>−28.5% → <strong style="color:#16794c;">−22.1%</strong></td></tr>
     </tbody>
-  </table>
-  <p class="table-source">초록 = 디폴트 대비 개선, 빨강 = 악화. 볼드는 최적 파라미터 값</p>
+  </table></div>
+  <p class="note">초록 = 디폴트 대비 개선, 빨강 = 악화. 볼드는 최적 파라미터 값</p>
 </div>
 
 <p>세 규칙 모두 디폴트보다 OS Sharpe가 올랐다. 다만 변동성타겟형은 CAGR이 21.2%에서 17.2%로 낮아져, 위험을 줄인 만큼 수익도 내준 개선이다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-truth">4. IS 최적값의 OS 재현 여부: 두 배수 모두 일치한 규칙은 추세추종뿐</h2>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 1 — 파라미터별 IS·OS Sharpe (2배, FEDFUNDS)</p>
+  <p class="viz-title"><b>그림 1</b>파라미터별 IS·OS Sharpe (2배, FEDFUNDS)</p>
   <div class="chart-2col">
     <div class="chart-box">
       <div class="chart-label">드리프트밴드 — 밴드폭</div>
-      <canvas id="chart-drift" height="200"></canvas>
+      <canvas id="chart-drift" height="240"></canvas>
     </div>
     <div class="chart-box">
       <div class="chart-label">변동성타겟형 — 목표변동성</div>
-      <canvas id="chart-volbudget" height="200"></canvas>
+      <canvas id="chart-volbudget" height="240"></canvas>
     </div>
   </div>
   <div class="chart-box" style="margin-top:0.8rem;">
     <div class="chart-label">추세추종 — \(k\)·lookback 9조합</div>
-    <canvas id="chart-trend" height="200"></canvas>
+    <canvas id="chart-trend" height="240"></canvas>
   </div>
-  <p class="table-source" style="margin-top:.6rem;">실선 = IS Sharpe, 점선 = OS Sharpe. 두 선이 같은 지점에서 꺾이면 IS·OS 최적점 일치</p>
+  <p class="note">실선 = IS Sharpe, 점선 = OS Sharpe. 두 선이 같은 지점에서 꺾이면 IS·OS 최적점 일치</p>
 </div>
 
 <div class="table-wrap table-center-first">
   <p class="table-num">표 3</p>
   <p class="table-caption">IS 기준 선택값 vs OS 기준 진짜 최적값 (2배)</p>
-  <table>
+  <div class="tb"><table class="txt">
     <thead><tr><th>규칙</th><th>IS 기준 선택값</th><th>OS 기준 진짜 최적값</th><th>일치 여부</th></tr></thead>
     <tbody>
       <tr class="hl"><td><strong>추세추종</strong></td><td>k=3, 40일</td><td>k=<strong>3, 40일</strong> (OS Sharpe 0.75)</td><td class="pos"><strong>일치</strong></td></tr>
       <tr class="hl"><td><strong>변동성타겟형</strong></td><td>목표 15%</td><td>목표 <strong>15%</strong> (OS Sharpe 1.01)</td><td class="pos"><strong>일치</strong></td></tr>
       <tr><td>드리프트밴드</td><td>밴드폭 0.25</td><td>밴드폭 <strong>1.0</strong> (OS Sharpe 0.80)</td><td class="neg">불일치</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <p>세 규칙 중 추세추종과 변동성타겟형이 일치했다. 드리프트밴드는 디폴트보다 나아졌지만 OS의 최적점에는 못 미쳤다.</p>
@@ -201,9 +126,9 @@
 <p><strong>추세추종은 IS와 OS가 같은 조합(k=3, 40일)을 최적으로 골랐다.</strong> 지난 글의 디폴트(k=5, 60일)는 어느 지표로 봐도 이 조합에 못 미친다. Sharpe는 0.66에서 0.75로, CAGR은 21.0%에서 26.5%로 올랐고 MDD는 −71.2%에서 −66.6%로 줄었다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 2 — 2020년 추세추종 노출 궤적: 60일(디폴트) vs 40일(최적화)</p>
-  <canvas id="chart-exposure" height="260"></canvas>
-  <p class="table-source" style="margin-top:.5rem;">점선 = 목표 배수 2.0x. 60일은 디폴트(\(k=5\)), 40일은 IS·OS 공통 최적(\(k=3\)). 배경 초록/빨강 = 상승/하락 국면 강도</p>
+  <p class="viz-title"><b>그림 2</b>2020년 추세추종 노출 궤적: 60일(디폴트) vs 40일(최적화)</p>
+  <canvas id="chart-exposure" height="420"></canvas>
+  <p class="note">60일은 디폴트(\(k=5\)), 40일은 IS·OS 공통 최적(\(k=3\))이다.<br>붉은 구간은 나스닥100이 20일 이동평균을 밑돈 시기, 점선은 목표 배수 2.0x다.<br>지수는 5거래일 간격 값을 이어 그렸다.</p>
 </div>
 
 <p>차이는 2020년 노출 궤적에서 드러난다. 디폴트(60일, k=5)는 연초부터 2.6~2.8배까지 노출을 끌어올렸다가, 하락이 본격화된 3월 20일 전후로 1.02배까지 낮춘다. 반등이 시작된 5월부터는 캡 상한(3.5배)에 자주 부딪히며 여름 내내 그 근처를 오간다. 최적화값(40일, k=3)은 연초 노출이 2.2~2.4배, 하락기 최저치가 1.28배, 반등기가 2.0~2.9배로 변동폭이 훨씬 완만하고 캡에 부딪힌 적도 없다. k를 5에서 3으로 낮추면 모멘텀 신호 한 단위당 노출 반응폭이 줄어, 바닥 근처의 저노출과 고점 근처의 고노출이 함께 완화된 것이다. 노출 변화가 작아진 만큼 재조정 비용도 줄었을 것으로 보인다.</p>
@@ -215,19 +140,17 @@
 <p><strong>3배로 올리면 변동성타겟형의 일치도 깨진다.</strong> IS는 목표변동성 15%를, OS는 25%를 고른다. 드리프트밴드도 2배와 마찬가지로 어긋나, 두 규칙 모두 IS 최적화가 디폴트보다 나쁜 결과를 냈다. 2배에서 통했던 방향이 배수를 바꾸면 뒤집힌다는 뜻이며, 2배·3배 모두에서 IS·OS가 일치한 규칙은 추세추종 하나다.</p>
 
 <div class="table-wrap table-center-first">
-  <p class="table-num">표 3-1</p>
+  <p class="table-num">표 4</p>
   <p class="table-caption">3배 결과: 디폴트 → IS 최적화 (OS Sharpe)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>규칙</th><th>디폴트</th><th>IS 최적화</th><th>2배·3배 모두 일치</th></tr></thead>
     <tbody>
       <tr><td>드리프트밴드</td><td>0.787</td><td class="neg">0.771</td><td>✗</td></tr>
       <tr class="hl"><td><strong>추세추종</strong></td><td>0.678</td><td class="pos"><strong>0.737</strong></td><td class="pos"><strong>✓</strong></td></tr>
       <tr><td>변동성타겟형</td><td>0.952</td><td class="neg">0.919</td><td>✗ (2배만 일치)</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-benchmark">5. 정적 재조정과의 비교: 변동성 기반 규칙만 앞섰다</h2>
 
@@ -235,22 +158,22 @@
 
 
 <div class="table-wrap">
-  <p class="table-num">표 4</p>
+  <p class="table-num">표 5</p>
   <p class="table-caption">최종 채택 파라미터 vs 정적 재조정 (OS 2020–2025, 2배·FEDFUNDS)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>규칙</th><th>CAGR</th><th>연변동성</th><th>MDD</th><th>Sharpe</th><th>Calmar</th></tr></thead>
     <tbody>
       <tr><td style="font-style:italic;color:var(--ink-dim);">기초지수</td><td style="font-style:italic;">19.4%</td><td style="font-style:italic;">25.7%</td><td style="font-style:italic;">−35.6%</td><td style="font-style:italic;">0.82</td><td style="font-style:italic;">0.55</td></tr>
       <tr><td>일일</td><td>29.4%</td><td>51.3%</td><td>−63.6%</td><td>0.77</td><td>0.46</td></tr>
       <tr><td>주간</td><td>30.9%</td><td>51.6%</td><td>−63.1%</td><td>0.78</td><td>0.49</td></tr>
-      <tr><td>월간</td><td class="pos"><strong>32.0%</strong></td><td>53.9%</td><td>−62.7%</td><td>0.79</td><td>0.51</td></tr>
+      <tr><td>월간</td><td><strong>32.0%</strong></td><td>53.9%</td><td>−62.7%</td><td>0.79</td><td>0.51</td></tr>
       <tr><td>드리프트밴드(최적화)</td><td>30.0%</td><td>50.9%</td><td>−63.1%</td><td>0.77</td><td>0.47</td></tr>
-      <tr class="hl"><td style="color:#c0392b;"><strong>추세추종(최적화)</strong></td><td>26.5%</td><td>49.1%</td><td class="neg">−66.6%</td><td>0.75</td><td>0.40</td></tr>
+      <tr class="hl"><td style="color:#c23434;"><strong>추세추종(최적화)</strong></td><td>26.5%</td><td>49.1%</td><td class="neg">−66.6%</td><td>0.75</td><td>0.40</td></tr>
       <tr class="hl"><td><strong>변동성연동(디폴트)</strong></td><td>29.4%</td><td>34.9%</td><td class="pos">−43.5%</td><td><strong>0.94</strong></td><td>0.68</td></tr>
       <tr class="hl"><td><strong>변동성타겟형(최적화)</strong></td><td>17.2%</td><td>17.6%</td><td class="pos"><strong>−22.1%</strong></td><td><strong>1.01</strong></td><td><strong>0.78</strong></td></tr>
     </tbody>
-  </table>
-  <p class="table-source">붉은 글씨 = 전 지표에서 정적 재조정 세 개보다 모두 열위. 초록 MDD = 여덟 규칙 중 가장 방어적인 두 곳. 기초지수는 무레버리지 나스닥100 매수·보유 참고용</p>
+  </table></div>
+  <p class="note">붉은 글씨 = 전 지표에서 정적 재조정 세 개보다 모두 열위. 초록 MDD = 여덟 규칙 중 가장 방어적인 두 곳. 기초지수는 무레버리지 나스닥100 매수·보유 참고용</p>
 </div>
 
 <p><strong>변동성에 연동한 규칙은 정적 재조정을 앞섰고, 가격에 연동한 규칙은 그렇지 못했다.</strong> 변동성연동은 CAGR을 일일 재조정과 같은 29.4%로 유지하면서 MDD를 −43.5%까지 줄여 Sharpe와 Calmar가 모두 높다. 변동성타겟형은 CAGR을 17.2%까지 내주는 대신 MDD를 −22.1%로 낮췄다. 반면 드리프트밴드는 최적화해도 일일 재조정과 사실상 동률이고(Sharpe 0.77) 주간·월간보다 낮다. 추세추종은 최적화 후에도 CAGR·MDD·Sharpe·Calmar 네 지표 모두 세 정적 규칙에 못 미친다.</p>
@@ -258,8 +181,6 @@
 <p>이 결과를 변동성 규칙의 일반적 우위로 읽기에는 제약이 있다. 변동성연동(\(f_t = 2\sigma_{\mathrm{ref}}/\hat\sigma_t\))은 목표변동성 약 32%(=2×15.9%)짜리 변동성타겟형과 같은 식이라, 독립된 두 규칙이 함께 이긴 것은 아니다. 또 변동성연동은 튜닝하지 않았고, 3배에서는 변동성타겟형의 IS 최적화가 오히려 디폴트보다 나빴다.</p>
 
 <p>가격 움직임에 연동한 드리프트밴드와 추세추종은 <strong>IS에서 고른 파라미터로는 정적 재조정을 이기지 못했다.</strong> 드리프트밴드 1.0의 OS Sharpe(0.80)가 월간(0.79)을 근소하게 넘지만, 이는 OS를 보고 나서야 고를 수 있는 값이고 재조정을 사실상 하지 않는 설정이다. 파라미터보다 신호 자체(가격 드리프트, 모멘텀)의 정보량 문제로 보인다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-conc">6. 결론</h2>
 
@@ -274,85 +195,34 @@
 
 
 <div class="footnotes">
-  <p><sup>1</sup> 데이터: 나스닥100 지수, FRED FEDFUNDS(월별) — 지난 글과 동일 소스. 비용 모델(거래비용 5bp, 조달비용 FEDFUNDS 매핑)도 동일.</p>
-  <p>2026.11 수정 — 5·6장의 "변동성 연동 규칙은 튜닝과 무관하게 구조적으로 우월하다"는 주장을, 변동성연동과 변동성타겟형이 같은 계열이라는 점과 OS 단일 구간이라는 한계를 반영해 완화.</p>
-  <p>2027.1 수정 — "그리드서치를 아무리 돌려도 정적 재조정을 이기지 못했다"는 서술을 표 3의 드리프트밴드 1.0(OS Sharpe 0.80)을 반영해 정정, Fig. 2의 60일 \(k\) 설명과 표 4 추세추종 Sharpe 반올림(0.74→0.75) 정정, 문장 정리. 결론 변동 없음.</p>
+<section>
+<h3>참고 자료</h3>
+<p>데이터: 나스닥100 지수, FRED FEDFUNDS(월별) — 지난 글과 동일 소스. 비용 모델(거래비용 5bp, 조달비용 FEDFUNDS 매핑)도 동일.</p>
+</section>
+<section>
+<h3>수정 이력</h3>
+<p>2026.11 수정 — 5·6장의 "변동성 연동 규칙은 튜닝과 무관하게 구조적으로 우월하다"는 주장을, 변동성연동과 변동성타겟형이 같은 계열이라는 점과 OS 단일 구간이라는 한계를 반영해 완화.</p>
+<p>2027.1 수정 — "그리드서치를 아무리 돌려도 정적 재조정을 이기지 못했다"는 서술을 표 3의 드리프트밴드 1.0(OS Sharpe 0.80)을 반영해 정정, 그림 2의 60일 \(k\) 설명과 표 5 추세추종 Sharpe 반올림(0.74→0.75) 정정, 문장 정리. 결론 변동 없음.</p>
+</section>
 </div>
+</article>
 
-    </article>
-
-    <aside class="side-rail">
-      <div class="viz-wrap">
-        <div class="viz-title">그리드서치 개요</div>
-        <div class="side-table-wrap">
-        <table class="side-table">
-          <colgroup><col style="width:50%"><col style="width:50%"></colgroup>
-          <tbody>
-            <tr><td>파라미터 조합</td><td style="font-weight:600;">16개</td></tr>
-            <tr><td>총 백테스트</td><td style="font-weight:600;">64개</td></tr>
-            <tr><td>선정 기준</td><td>IS Sharpe 최댓값</td></tr>
-          </tbody>
-        </table>
-        </div>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">IS/OS 최적값 일치 여부</div>
-        <div class="side-table-wrap">
-        <table class="side-table">
-          <colgroup><col style="width:52%"><col style="width:48%"></colgroup>
-          <thead><tr><th>규칙</th><th>일치?</th></tr></thead>
-          <tbody>
-            <tr class="hl"><td style="font-weight:600;">추세추종</td><td class="pos"><strong>일치</strong></td></tr>
-            <tr class="hl"><td style="font-weight:600;">변동성타겟형</td><td class="pos"><strong>일치</strong></td></tr>
-            <tr><td>드리프트밴드</td><td class="neg">불일치</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p class="table-source" style="margin-top:.4rem;">2배·FEDFUNDS 기준(변동성연동은 그리드서치 대상 아님).<br>3배까지 보면 추세추종만 남는다(본문 4장)</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">3배 결과: 디폴트 vs IS 최적화 (OS Sharpe)</div>
-        <div class="side-table-wrap">
-        <table class="side-table">
-          <colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
-          <thead><tr><th>규칙</th><th>디폴트</th><th>최적화</th></tr></thead>
-          <tbody>
-            <tr><td>드리프트밴드</td><td>0.787</td><td class="neg">0.771</td></tr>
-            <tr class="hl"><td style="font-weight:600;">추세추종</td><td>0.678</td><td class="pos"><strong>0.737</strong></td></tr>
-            <tr><td>변동성타겟형</td><td>0.952</td><td class="neg">0.919</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p class="table-source" style="margin-top:.4rem;">3배에서는 추세추종만 개선 유지</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">파라미터 공식</div>
-        <div style="font-size:0.8rem;text-align:center;padding:0.5rem 0.3rem;color:var(--ink);line-height:2.1;">
-          드리프트: \(f_t\in[\text{목표}-w,\ \text{목표}+w]\)<br>
-          변동성연동: \([\text{목표}(1-s),\ \text{목표}(1+s)]\)<br>
-          추세추종: \(f_t=\text{목표}+k\cdot\text{mom}_t\)<br>
-          변동성타겟형: \(f_t=\sigma_{target}/\hat\sigma_t\)
-        </div>
-      </div>
-    </aside>
-
-    </div>
-  </div>
+<div id="foot"></div>
+</div>
+<nav class="toc" aria-label="목차"><b>목차</b><a href="#sec-intro">1. 서론</a><a href="#sec-design">2. 그리드서치 설계</a><div class="subs"><div><a href="#sec-space">2.1 파라미터 공간</a><a href="#sec-method">2.2 방법론</a></div></div><a href="#sec-results">3. 디폴트 vs 최적값</a><a href="#sec-truth">4. IS 최적값의 OS 재현</a><a href="#sec-benchmark">5. 정적 재조정과의 비교</a><a href="#sec-conc">6. 결론</a></nav>
+</main>
 </div>
 
 <script>
-const FONT="'Noto Sans KR','EB Garamond',sans-serif";
-const GR='#e7e2d8',TC='#78716c';
+const FONT="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif";
+const GR='#e2e5ea',TC='#59616e';
 const base={responsive:true,plugins:{legend:{display:false},tooltip:{titleFont:{family:FONT},bodyFont:{family:FONT}}},scales:{x:{ticks:{color:TC,font:{family:FONT,size:9}},grid:{color:GR},border:{color:GR}},y:{ticks:{color:TC,font:{family:FONT,size:9}},grid:{color:GR},border:{color:GR}}}};
 
 function sharpeChart(id, labels, isVals, osVals){
   new Chart(document.getElementById(id),{type:'line',
     data:{labels:labels,datasets:[
-      {label:'IS Sharpe',data:isVals,borderColor:'rgba(44,95,138,0.85)',borderWidth:1.8,pointRadius:2.5,pointBackgroundColor:'rgba(44,95,138,0.9)',fill:false,tension:0.15},
-      {label:'OS Sharpe',data:osVals,borderColor:'rgba(146,64,14,0.85)',borderWidth:1.8,borderDash:[5,3],pointRadius:2.5,pointBackgroundColor:'rgba(146,64,14,0.9)',fill:false,tension:0.15}
+      {label:'IS Sharpe',data:isVals,borderColor:'rgba(214,106,36,0.85)',borderWidth:1.8,pointRadius:2.5,pointBackgroundColor:'rgba(214,106,36,0.9)',fill:false,tension:0.15},
+      {label:'OS Sharpe',data:osVals,borderColor:'rgba(42,69,146,0.85)',borderWidth:1.8,borderDash:[5,3],pointRadius:2.5,pointBackgroundColor:'rgba(42,69,146,0.9)',fill:false,tension:0.15}
     ]},
     options:{...base,plugins:{...base.plugins,
       legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:9},boxWidth:12}},
@@ -363,7 +233,7 @@ function sharpeChart(id, labels, isVals, osVals){
   });
 }
 
-// ── Fig.1: 3개 규칙 파라미터별 IS/OS Sharpe ──
+// ── 그림 1: 3개 규칙 파라미터별 IS/OS Sharpe ──
 sharpeChart('chart-drift', ['0.25','0.5','0.75','1.0'],
   [1.003,0.974,0.966,0.958], [0.772,0.723,0.791,0.802]);
 
@@ -375,61 +245,37 @@ sharpeChart('chart-trend',
   [0.939,0.918,0.888,0.917,0.882,0.835,0.892,0.845,0.785],
   [0.745,0.704,0.740,0.716,0.659,0.710,0.676,0.603,0.697]);
 
-// ── Fig.2: 2020년 추세추종 노출 궤적 (60일 디폴트 vs 40일 최적화) ──
+// ── 그림 2: 2020년 추세추종 노출 궤적 (60일 디폴트 vs 40일 최적화) ──
 const EXP2_LABELS=["01-02","01-07","01-10","01-15","01-21","01-24","01-29","02-03","02-06","02-11","02-14","02-20","02-25","02-28","03-04","03-09","03-12","03-17","03-20","03-25","03-30","04-02","04-07","04-13","04-16","04-21","04-24","04-29","05-04","05-07","05-12","05-15","05-20","05-26","05-29","06-03","06-08","06-11","06-16","06-19","06-24","06-29","07-02","07-08","07-13","07-16","07-21","07-24","07-29","08-03","08-06","08-11","08-14","08-19","08-24","08-27","09-01","09-04","09-10","09-15","09-18","09-23","09-28","10-01","10-06","10-09","10-14","10-19","10-22","10-27","10-30","11-04","11-09","11-12","11-17","11-20","11-25","12-01","12-04","12-09","12-14","12-17","12-22","12-28","12-31"];
 const REGIME_INTENSITY=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.017,0.019,0.015,0.038,-0.282,-0.448,-0.746,-0.999,-1.0,-1.0,-1.0,-1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.942,0.861,0.565,0.498,0.481,0.311,0.316,0.188,0.025,0.058,0.29,0.287,0.236,0.295,0.359,0.38,0.413,0.198,0.187,0.265,-0.302,0.252,0.226,0.211,0.212,0.264,0.198,0.066,0.063,0.048,0.373,-0.576,-0.603,-0.619,-0.687,-0.724,0.711,0.483,0.412,0.427,0.43,0.308,-0.273,-0.407,0.488,0.483,0.54,0.52,0.532,0.375,0.281,0.032,0.0,0.0,0.0,0.0,0.0,0.0];
-const regimeBg = {
-  id: 'regimeBg',
-  beforeDatasetsDraw(chart) {
-    const {ctx, chartArea} = chart;
-    if (!chartArea) return;
-    const n = REGIME_INTENSITY.length;
-    const grad = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
-    REGIME_INTENSITY.forEach((v, i) => {
-      const offset = Math.min(1, Math.max(0, i / (n - 1)));
-      const isGreen = v >= 0;
-      const alpha = Math.abs(v) * (isGreen ? 0.18 : 0.22);
-      const rgb = isGreen ? '46,125,79' : '192,57,43';
-      grad.addColorStop(offset, `rgba(${rgb},${alpha.toFixed(3)})`);
-    });
-    ctx.save();
-    ctx.fillStyle = grad;
-    ctx.fillRect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
-    ctx.restore();
-  }
-};
+// 나스닥100 (2020년 초=100). 5거래일 간격 누적성장 값을 차트의 날짜에 맞춰 보간했다
+const IDX_2020=[100.4,101.7,102.6,103.5,104.7,105.4,104.8,106.0,108.2,109.2,109.5,108.5,103.7,96.9,97.4,96.5,92.8,87.0,80.1,84.2,86.8,86.4,89.9,95.4,98.1,100.2,101.0,101.2,101.2,104.4,106.6,106.8,107.1,107.5,109.4,111.3,113.4,114.1,113.9,115.7,116.8,116.4,118.7,122.2,122.4,122.9,124.1,123.5,122.1,125.3,127.5,127.7,128.5,129.6,134.1,138.1,141.2,136.4,127.7,127.2,126.5,125.2,127.9,132.6,132.4,133.1,135.5,135.2,133.6,131.4,131.7,136.7,137.2,135.4,136.5,137.9,139.7,141.6,143.5,142.4,142.5,145.0,146.3,147.0,146.8];
+
 const EXP2_60=[2.742,2.714,2.644,2.742,2.809,2.635,2.63,2.558,2.721,2.762,2.778,2.824,2.268,2.092,2.386,1.757,1.279,1.355,1.022,1.258,1.446,1.316,1.488,1.611,1.777,1.596,1.827,1.921,1.676,1.781,1.734,1.753,2.368,2.548,2.339,3.105,3.5,3.415,3.5,3.5,3.34,3.5,3.424,3.4,3.053,3.323,3.165,2.835,3.035,3.073,3.182,2.941,2.885,3.027,3.083,3.145,3.208,3.06,2.605,2.714,2.467,2.438,2.494,2.43,2.325,2.517,2.532,2.549,2.469,2.246,1.905,2.414,2.298,2.225,2.151,1.992,1.943,2.358,2.616,2.405,2.697,2.886,2.595,2.542,2.707];
 const EXP2_40=[2.242,2.229,2.255,2.26,2.32,2.276,2.249,2.3,2.389,2.372,2.367,2.328,2.019,1.907,2.034,1.652,1.412,1.444,1.277,1.465,1.632,1.445,1.537,1.605,1.703,1.776,2.124,2.136,2.107,2.411,2.894,2.767,2.767,2.712,2.829,2.602,2.606,2.348,2.42,2.475,2.458,2.428,2.453,2.441,2.497,2.428,2.452,2.34,2.312,2.376,2.349,2.337,2.345,2.326,2.541,2.481,2.504,2.218,2.127,2.133,2.101,2.086,2.126,2.123,2.056,2.147,2.154,2.021,1.923,1.873,1.817,2.1,2.147,2.202,2.212,2.203,2.193,2.247,2.254,2.07,2.154,2.279,2.316,2.393,2.428];
 
 new Chart(document.getElementById('chart-exposure'),{type:'line',
-  plugins:[regimeBg],
+  plugins:[belowBand(REGIME_INTENSITY)],
   data:{labels:EXP2_LABELS,datasets:[
-    {label:'목표 2.0x',data:EXP2_LABELS.map(()=>2.0),borderColor:'rgba(120,113,108,0.6)',borderWidth:1,borderDash:[5,4],pointRadius:0,fill:false,tension:0},
-    {label:'60일(디폴트, k=5)',data:EXP2_60,borderColor:'rgba(192,57,43,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
-    {label:'40일(최적화, k=3)',data:EXP2_40,borderColor:'rgba(44,95,138,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2}
+    {label:'나스닥100 (연초=100)',data:IDX_2020,yAxisID:'idx',borderColor:'rgba(52,58,68,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
+    {label:'목표 2.0x',yAxisID:'y',data:EXP2_LABELS.map(()=>2.0),borderColor:'rgba(89,97,110,0.6)',borderWidth:1,borderDash:[5,4],pointRadius:0,fill:false,tension:0},
+    {label:'60일(디폴트, k=5)',yAxisID:'y',data:EXP2_60,borderColor:'rgba(192,57,43,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
+    {label:'40일(최적화, k=3)',yAxisID:'y',data:EXP2_40,borderColor:'rgba(42,69,146,0.95)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:16}},
-    tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(2)}x`}}},
+    tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.dataset.yAxisID==='idx'?c.parsed.y.toFixed(1):c.parsed.y.toFixed(2)+'x'}`}}},
     scales:{
       x:{...base.scales.x,ticks:{...base.scales.x.ticks,autoSkip:true,maxTicksLimit:12,maxRotation:0}},
-      y:{...base.scales.y,min:0,max:3.7,title:{display:true,text:'노출 배수 (x)',color:TC,font:{family:FONT,size:10}}}}}
+      idx:{...base.scales.y,stack:'v',stackWeight:1,weight:2,min:60,max:160,ticks:{...base.scales.y.ticks,stepSize:20,callback:v=>v===100||v===140?v:''},title:{display:true,text:'지수',color:TC,font:{family:FONT,size:10}}},
+      y:{...base.scales.y,stack:'v',stackWeight:2.6,weight:1,min:0,max:3.7,ticks:{...base.scales.y.ticks,stepSize:1,callback:v=>Number.isInteger(v)?v+'x':''},title:{display:true,text:'노출 배수 (x)',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── 네비 ──
-const tagBtn=document.getElementById('tag-btn'),treeDrop=document.getElementById('tree-drop'),overlay=document.getElementById('overlay');
-tagBtn.addEventListener('click',e=>{e.stopPropagation();const o=treeDrop.classList.toggle('open');tagBtn.classList.toggle('open',o);overlay.classList.toggle('show',o);});
-overlay.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-document.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-
-// ── TOC ──
-const tocItems=document.querySelectorAll('.toc-item'),sections=document.querySelectorAll('h2[id],h3[id]');
-window.addEventListener('scroll',()=>{let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id;});tocItems.forEach(t=>{const h=t.getAttribute('href')||'';t.classList.toggle('on',h==='#'+cur);});});
-
-// ── KaTeX ──
+// 수식
 renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]});
 </script>
 <script src="../../footnotes.js"></script>
+<script>Site.foot()</script>
 <script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

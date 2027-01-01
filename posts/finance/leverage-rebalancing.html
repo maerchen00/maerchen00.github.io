@@ -1,109 +1,42 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>레버리지 ETF의 일일 리밸런싱은 최선인가</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../../common.css"/>
-<link rel="stylesheet" href="../../article.css"/>
+<meta name="description" content="일일 재조정을 포함한 7개 규칙을 나스닥100으로 백테스트한다. 변동성에 연동한 규칙은 낙폭과 샤프비율을 개선했지만, 추세추종은 일일 재조정보다 나빴다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../chart-theme.js"></script>
+<script src="../../posts.js"></script>
+<script src="../../site.js"></script>
 </head>
-<body>
+<body data-post="leverage-rebalancing">
+<div class="ly">
+<aside class="sd" id="sd"></aside>
+<script>Site.sidebar()</script>
+<main class="mi ap">
+<div>
+<header class="ph">
+<h1>레버리지 ETF의 일일 리밸런싱은 최선인가</h1>
+<p class="post-sub">나스닥100 기반 7개 리밸런싱 규칙 비교, 2010–2025</p>
+</header>
+<script>Site.head()</script>
 
-<div class="overlay" id="overlay"></div>
-
-<nav class="nav">
-  <div class="nav-logo">무제</div>
-  <div class="nav-right">
-    <a class="nav-back" href="../../index.html">← 목록으로</a>
-    <span class="nav-tag" id="tag-btn">Finance ▾
-      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
-        <div class="td-item d1">Economics</div>
-        <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
-        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Finance</div>
-        <a class="td-item d2" href="capm-report.html">CAPM SML의 OOS 설명력 검정</a>
-        <a class="td-item d2" href="volatility-harvesting.html">변동성 수확</a>
-        <a class="td-item d2 active" href="leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
-        <a class="td-item d2" href="grid-search.html">리밸런싱 파라미터 그리드서치</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Math</div>
-        <a class="td-item d2" href="../math/gbm-verification.html">기하 브라운 운동 실증검증</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Club</div>
-        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
-        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
-        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
-        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
-        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Portfolio</div>
-        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
-      </div>
-    </span>
-    <span class="nav-date">2026. 8</span>
-  </div>
-</nav>
-
-<div class="page-wrap">
-
-  <div class="toc-panel">
-    <div class="toc-head">목차</div>
-    <a class="toc-item on"  href="#sec-intro">1. 서론</a>
-    <a class="toc-item"     href="#sec-rules">2. 7개 리밸런싱 규칙</a>
-    <a class="toc-item"     href="#sec-method">3. 방법론</a>
-    <a class="toc-item sub" href="#sec-cost">3.1 비용 모델</a>
-    <a class="toc-item sub" href="#sec-validate">3.2 실제 상품과의 대조</a>
-    <a class="toc-item"     href="#sec-results">4. IS/OS 성과</a>
-    <a class="toc-item sub" href="#sec-is">4.1 IS (2010–2019)</a>
-    <a class="toc-item sub" href="#sec-os">4.2 OS (2020–2025)</a>
-    <a class="toc-item"     href="#sec-exposure">5. 추세추종의 실패 원인</a>
-    <a class="toc-item"     href="#sec-regime">6. 국면별 분석</a>
-    <a class="toc-item"     href="#sec-conc">7. 결론</a>
-  </div>
-
-  <div class="post-wrap">
-    <div class="post-header">
-      <div class="post-cat">Finance</div>
-      <h1>레버리지 ETF의 일일 리밸런싱은 최선인가</h1>
-      <p class="post-sub">나스닥100 기반 7개 리밸런싱 규칙 비교, 2010–2025</p>
-      <div class="post-meta">2026. 8</div>
-    </div>
-
-    <div class="series-nav">
-      <div class="series-nav-label">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 14.5 14.5 9.5"/><path d="M11 6.5 12.5 5a3.5 3.5 0 0 1 5 5L16 11.5"/><path d="M13 17.5 11.5 19a3.5 3.5 0 0 1-5-5L8 12.5"/></svg>
-        <b>레버리지 ETF 설계</b> 시리즈 · 2편 중 1편째
-      </div>
-      <div class="series-steps">
-        <div class="series-step current">
-          <div class="dot"></div>
-          <span>레버리지 ETF의 일일 리밸런싱은 최선인가</span>
-        </div>
-        <div class="series-step done">
-          <div class="dot"></div>
-          <a href="grid-search.html">리밸런싱 파라미터 최적화는 성과를 개선하는가</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="post-body">
-    <article>
-
+<article class="tx">
 <h2 id="sec-intro">1. 서론</h2>
 
 <p>QLD와 TQQQ 같은 레버리지 ETF는 매일 목표 배수를 다시 맞춘다. 나스닥100이 오늘 1% 오르면 TQQQ는 3% 오르도록, 하루의 수익률에만 배수가 걸린다. 이 구조는 장기간의 3배를 보장하지 않는다. 지수가 오르내림을 반복하며 제자리로 돌아와도 매일 노출을 재조정하는 상품은 원금이 줄어든다. 오른 뒤에 노출을 늘리고 내린 뒤에 줄이는 셈이라 변동성 자체가 비용이 된다.</p>
 
 <p>이 현상을 <strong>변동성 끌림(Volatility Drag)</strong>이라 부른다. 연속복리 근사로 쓰면 레버리지 배수 \(L\)의 기대수익률은 다음과 같다.</p>
 
-<div class="disp-eq">\[ R_{leveraged} \approx L\mu - \frac{1}{2}L^2\sigma^2 \]</div>
+<div class="disp-eq" id="eq-1"><div class="eq">\[ R_{leveraged} \approx L\mu - \frac{1}{2}L^2\sigma^2 \]</div><span class="eqn">(1)</span></div>
 
-<div style="font-family:var(--sans);font-size:0.72rem;color:var(--ink-muted);line-height:1.9;margin:-0.8rem 0 1.2rem;padding:0 0.5rem;">
+<div class="note">
 \(L\) : 레버리지 배수<br>
 \(\mu\) : 기초자산 기대수익률(연율)<br>
 \(\sigma\) : 기초자산 변동성(연율)
@@ -113,8 +46,6 @@
 
 <p>본 글은 일일 재조정을 포함한 7개 리밸런싱 규칙을 나스닥100 실데이터로 백테스트하고, 비용 모델을 실제 QLD·TQQQ와 대조해 검증한다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-rules">2. 7개 리밸런싱 규칙</h2>
 
 <p>기존 레버리지 ETF는 일일 재조정 하나뿐이다. 여기에 6개를 더해 비교한다. 목표 배수는 전부 2배(\(f=2\))를 기준으로 삼는다.</p>
@@ -122,7 +53,7 @@
 <div class="table-wrap">
   <p class="table-num">표 1</p>
   <p class="table-caption">7개 리밸런싱 규칙 정의</p>
-  <table>
+  <div class="tb"><table class="txt">
     <thead><tr><th>#</th><th>규칙</th><th>정의</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>일일</td><td>매일 정확히 2배로 재조정 (현재 표준 상품 구조)</td></tr>
@@ -133,10 +64,10 @@
       <tr><td>6</td><td>추세추종</td><td>\(f_t = 2 + k\times\text{momentum}_t\) — 60일 모멘텀에 비례해 노출 조절</td></tr>
       <tr><td>7</td><td>변동성타겟형</td><td>\(f_t = \sigma_{target}/\hat\sigma_t\) — 배수 자체를 버리고 목표 변동성(연 20%)에 맞춰 노출 결정</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
-<div style="font-family:var(--sans);font-size:0.72rem;color:var(--ink-muted);line-height:1.9;margin:0.8rem 0 1.5rem;padding:0.8rem 1rem;background:var(--bg-card);border-left:2px solid var(--rule);">
+<div class="note">
 \(f_t\) : \(t\)일 목표 레버리지 노출<br>
 \(\sigma_{ref}\) : 기준 변동성 — IS 구간(2010–2019) 평균 실현변동성(연환산 15.9%)으로 캘리브레이션<br>
 \(\hat\sigma_t\) : \(t\)일 시점의 추정 실현변동성(20일 롤링, 연환산)<br>
@@ -145,17 +76,15 @@
 \(\sigma_{target}\) : 목표 변동성(연 20%로 고정)
 </div>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-method">3. 방법론</h2>
 
 <h3 id="sec-cost">3.1 비용 모델</h3>
 
 <p>레버리지는 실제로는 스왑이나 선물로 구현되고, 여기에 조달비용과 거래비용이 붙는다. 만기 롤오버까지 재현하는 대신, 비용을 외생 변수로 처리했다.</p>
 
-<div class="disp-eq">\[ R_t = f_{t-1} R_{index,t} - (f_{t-1}-1)\cdot r_{funding,t} - c_{txn} \]</div>
+<div class="disp-eq" id="eq-2"><div class="eq">\[ R_t = f_{t-1} R_{index,t} - (f_{t-1}-1)\cdot r_{funding,t} - c_{txn} \]</div><span class="eqn">(2)</span></div>
 
-<div style="font-family:var(--sans);font-size:0.72rem;color:var(--ink-muted);line-height:1.9;margin:-0.8rem 0 1.2rem;padding:0 0.5rem;">
+<div class="note">
 \(f_{t-1}\) : 전일 종가 기준 레버리지 노출<br>
 \(R_{index,t}\) : \(t\)일 기초자산(나스닥100) 수익률<br>
 \(r_{funding,t}\) : \(t\)일 시점의 조달비용(연율, 일할 적용) — 아래 참고<br>
@@ -180,7 +109,7 @@
 <div class="table-wrap table-center-first">
   <p class="table-num">표 2</p>
   <p class="table-caption">스프레드 가정별 CAGR 격차 (이론값 − 실제값, %p)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>스프레드</th><th>2x, IS</th><th>3x, IS</th><th>2x, OS</th><th>3x, OS</th></tr></thead>
     <tbody>
       <tr class="hl"><td><strong>0bp</strong></td><td><strong>−1.0</strong></td><td><strong>−5.7</strong></td><td><strong>+0.7</strong></td><td><strong>+0.4</strong></td></tr>
@@ -188,7 +117,7 @@
       <tr><td>100bp</td><td>−2.3</td><td>−8.5</td><td>−0.6</td><td>−2.2</td></tr>
       <tr><td>200bp</td><td>−3.6</td><td>−11.3</td><td>−1.9</td><td>−4.7</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <p>3배 IS는 스프레드를 0으로 낮춰도 −5.7%p 격차가 남는다. 조달비용보다는 증권대여 수익이나 지수 구성 방식 차이처럼 이 모델에 없는 요인일 가능성이 크다. 나머지 세 조합은 0bp에서 1%p 이내로 맞아 0bp를 기본값으로 썼다.</p>
@@ -196,53 +125,53 @@
 <div class="table-wrap table-center-first">
   <p class="table-num">표 3</p>
   <p class="table-caption">이론적 일일 리밸런싱 vs 실제 상품 (스프레드 0bp 기준)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th></th><th>CAGR</th><th>연변동성</th><th>MDD</th></tr></thead>
     <tbody>
-      <tr><td>이론 2x [IS 2010–19]</td><td>31.2%</td><td>34.6%</td><td class="neg">−42.6%</td></tr>
-      <tr class="hl"><td><strong>QLD 실제 [IS]</strong></td><td><strong>32.2%</strong></td><td><strong>34.4%</strong></td><td class="neg"><strong>−42.5%</strong></td></tr>
-      <tr><td>이론 3x [IS 2010–19]</td><td>42.7%</td><td>51.9%</td><td class="neg">−58.3%</td></tr>
-      <tr class="hl"><td><strong>TQQQ 실제 [IS]</strong></td><td><strong>48.3%</strong></td><td><strong>51.7%</strong></td><td class="neg"><strong>−58.1%</strong></td></tr>
-      <tr style="border-top:1px solid var(--rule);"><td>이론 2x [OS 2020–25]</td><td>29.4%</td><td>51.3%</td><td class="neg">−63.6%</td></tr>
-      <tr class="hl"><td><strong>QLD 실제 [OS]</strong></td><td><strong>28.7%</strong></td><td><strong>50.6%</strong></td><td class="neg"><strong>−63.7%</strong></td></tr>
-      <tr><td>이론 3x [OS 2020–25]</td><td>30.7%</td><td>77.0%</td><td class="neg">−81.8%</td></tr>
-      <tr class="hl"><td><strong>TQQQ 실제 [OS]</strong></td><td><strong>30.2%</strong></td><td><strong>74.9%</strong></td><td class="neg"><strong>−81.7%</strong></td></tr>
+      <tr><td>이론 2x [IS 2010–19]</td><td>31.2%</td><td>34.6%</td><td>−42.6%</td></tr>
+      <tr class="hl"><td><strong>QLD 실제 [IS]</strong></td><td><strong>32.2%</strong></td><td><strong>34.4%</strong></td><td><strong>−42.5%</strong></td></tr>
+      <tr><td>이론 3x [IS 2010–19]</td><td>42.7%</td><td>51.9%</td><td>−58.3%</td></tr>
+      <tr class="hl"><td><strong>TQQQ 실제 [IS]</strong></td><td><strong>48.3%</strong></td><td><strong>51.7%</strong></td><td><strong>−58.1%</strong></td></tr>
+      <tr style="border-top:1px solid var(--rule);"><td>이론 2x [OS 2020–25]</td><td>29.4%</td><td>51.3%</td><td>−63.6%</td></tr>
+      <tr class="hl"><td><strong>QLD 실제 [OS]</strong></td><td><strong>28.7%</strong></td><td><strong>50.6%</strong></td><td><strong>−63.7%</strong></td></tr>
+      <tr><td>이론 3x [OS 2020–25]</td><td>30.7%</td><td>77.0%</td><td>−81.8%</td></tr>
+      <tr class="hl"><td><strong>TQQQ 실제 [OS]</strong></td><td><strong>30.2%</strong></td><td><strong>74.9%</strong></td><td><strong>−81.7%</strong></td></tr>
     </tbody>
-  </table>
-  <p class="table-source">MDD 격차는 네 조합 모두 0.2%p 이내, 연변동성은 3배 OS(2.1%p)를 빼면 1%p 이내, CAGR은 3배 IS(5.7%p)를 빼면 1%p 이내</p>
+  </table></div>
+  <p class="note">MDD 격차는 네 조합 모두 0.2%p 이내, 연변동성은 3배 OS(2.1%p)를 빼면 1%p 이내, CAGR은 3배 IS(5.7%p)를 빼면 1%p 이내</p>
 </div>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-results">4. IS/OS 성과</h2>
 
 <p>IS(2010–2019)는 저금리 장기 강세장, OS(2020–2025)는 코로나 급락과 급반등, 2022년 하락장, AI 랠리가 섞인 구간이다. 서로 다른 국면을 배치해 IS에서 관찰된 패턴이 낯선 환경에서도 유지되는지 확인했다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 0 — 규칙별 누적성장 추이 (2010–2025, 로그축)</p>
-  <canvas id="equity-chart" height="280"></canvas>
-  <p class="table-source" style="margin-top:.5rem;">공통 비용모델(실측 기준금리, 스프레드 0bp + 5bp 거래비용) 적용, 초기값 1.0 기준</p>
+  <p class="viz-title"><b>그림 1</b>규칙별 누적성장 추이 (2010–2025, 로그축)</p>
+  <canvas id="equity-chart" height="340"></canvas>
+  <p class="note">공통 비용모델(실측 기준금리, 스프레드 0bp + 5bp 거래비용) 적용, 초기값 1.0 기준</p>
 </div>
+
+<p>16년 누적으로는 월간(86.2배), 주간(76.6배), 일일(72.6배), 변동성연동(72.2배) 순이며, 같은 기간 기초지수는 13.8배다. 추세추종은 평균 노출이 2.22배로 가장 높았는데도 35.9배에 그쳤고, 평균 노출이 1.34배인 변동성타겟형은 22.2배였다.</p>
 
 <h3 id="sec-is">4.1 IS 구간 (2010–2019)</h3>
 
 <div class="table-wrap">
   <p class="table-num">표 4</p>
   <p class="table-caption">IS 구간 성과 (2010–2019)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>규칙</th><th>CAGR</th><th>연변동성</th><th>MDD</th><th>Sharpe</th><th>Calmar</th></tr></thead>
     <tbody>
-      <tr><td>기초지수</td><td>16.8%</td><td>17.3%</td><td class="neg">−23.0%</td><td>0.98</td><td>0.73</td></tr>
-      <tr><td>일일</td><td>31.2%</td><td>34.6%</td><td class="neg">−42.6%</td><td>0.96</td><td>0.73</td></tr>
-      <tr><td>주간</td><td>31.0%</td><td>34.8%</td><td class="neg">−42.7%</td><td>0.95</td><td>0.73</td></tr>
-      <tr><td>월간</td><td class="pos"><strong>31.9%</strong></td><td>35.5%</td><td class="neg">−43.8%</td><td>0.96</td><td>0.73</td></tr>
-      <tr class="hl"><td><strong>변동성연동</strong></td><td>30.8%</td><td>34.5%</td><td class="neg">−35.8%</td><td>0.98</td><td>0.86</td></tr>
-      <tr><td>드리프트</td><td>30.0%</td><td>32.3%</td><td class="neg">−41.1%</td><td>0.97</td><td>0.73</td></tr>
-      <tr><td>추세추종</td><td>27.1%</td><td>35.5%</td><td class="neg">−38.9%</td><td>0.88</td><td>0.70</td></tr>
-      <tr class="hl"><td><strong>변동성타겟형</strong></td><td>21.2%</td><td>22.6%</td><td class="neg">−23.6%</td><td><strong>1.00</strong></td><td><strong>0.90</strong></td></tr>
+      <tr><td>기초지수</td><td>16.8%</td><td>17.3%</td><td>−23.0%</td><td>0.98</td><td>0.73</td></tr>
+      <tr><td>일일</td><td>31.2%</td><td>34.6%</td><td>−42.6%</td><td>0.96</td><td>0.73</td></tr>
+      <tr><td>주간</td><td>31.0%</td><td>34.8%</td><td>−42.7%</td><td>0.95</td><td>0.73</td></tr>
+      <tr><td>월간</td><td><strong>31.9%</strong></td><td>35.5%</td><td>−43.8%</td><td>0.96</td><td>0.73</td></tr>
+      <tr class="hl"><td><strong>변동성연동</strong></td><td>30.8%</td><td>34.5%</td><td>−35.8%</td><td>0.98</td><td>0.86</td></tr>
+      <tr><td>드리프트</td><td>30.0%</td><td>32.3%</td><td>−41.1%</td><td>0.97</td><td>0.73</td></tr>
+      <tr><td>추세추종</td><td>27.1%</td><td>35.5%</td><td>−38.9%</td><td>0.88</td><td>0.70</td></tr>
+      <tr class="hl"><td><strong>변동성타겟형</strong></td><td>21.2%</td><td>22.6%</td><td>−23.6%</td><td><strong>1.00</strong></td><td><strong>0.90</strong></td></tr>
     </tbody>
-  </table>
-  <p class="table-source">굵게 표시 = 각 지표별 최상위권</p>
+  </table></div>
+  <p class="note">굵게 표시 = 각 지표별 최상위권</p>
 </div>
 
 <p><strong>강세장에서는 규칙 간 격차가 크지 않았다.</strong> 목표 배수를 유지하는 월간·일일이 CAGR 상위권을 차지했고, 노출을 낮게 가져가는 변동성타겟형은 절대수익을 포기하는 대신 Sharpe와 Calmar가 가장 높았다. 드리프트는 이 구간에서 일일과 비슷한 위험조정 성과를 냈지만 MDD(−41.1%)는 변동성연동(−35.8%)만큼 방어적이지 않았다.</p>
@@ -252,34 +181,32 @@
 <div class="table-wrap">
   <p class="table-num">표 5</p>
   <p class="table-caption">OS 구간 성과 (2020–2025)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>규칙</th><th>CAGR</th><th>연변동성</th><th>MDD</th><th>Sharpe</th><th>Calmar</th></tr></thead>
     <tbody>
-      <tr><td>기초지수</td><td>19.4%</td><td>25.7%</td><td class="neg">−35.6%</td><td>0.82</td><td>0.55</td></tr>
-      <tr><td>일일</td><td>29.4%</td><td>51.3%</td><td class="neg">−63.6%</td><td>0.77</td><td>0.46</td></tr>
-      <tr><td>주간</td><td>30.9%</td><td>51.6%</td><td class="neg">−63.1%</td><td>0.78</td><td>0.49</td></tr>
-      <tr><td>월간</td><td class="pos"><strong>32.0%</strong></td><td>53.9%</td><td class="neg">−62.7%</td><td>0.79</td><td>0.51</td></tr>
-      <tr class="hl"><td><strong>변동성연동</strong></td><td>29.4%</td><td>34.9%</td><td class="neg">−43.5%</td><td>0.94</td><td>0.68</td></tr>
-      <tr><td>드리프트</td><td>26.5%</td><td>49.7%</td><td class="neg">−63.1%</td><td>0.72</td><td>0.42</td></tr>
-      <tr class="hl"><td style="color:#c0392b;"><strong>추세추종</strong></td><td>21.0%</td><td>51.3%</td><td class="neg"><strong>−71.2%</strong></td><td>0.66</td><td>0.30</td></tr>
-      <tr class="hl"><td><strong>변동성타겟형</strong></td><td>21.2%</td><td>22.5%</td><td class="neg">−28.5%</td><td><strong>0.99</strong></td><td>0.74</td></tr>
+      <tr><td>기초지수</td><td>19.4%</td><td>25.7%</td><td>−35.6%</td><td>0.82</td><td>0.55</td></tr>
+      <tr><td>일일</td><td>29.4%</td><td>51.3%</td><td>−63.6%</td><td>0.77</td><td>0.46</td></tr>
+      <tr><td>주간</td><td>30.9%</td><td>51.6%</td><td>−63.1%</td><td>0.78</td><td>0.49</td></tr>
+      <tr><td>월간</td><td><strong>32.0%</strong></td><td>53.9%</td><td>−62.7%</td><td>0.79</td><td>0.51</td></tr>
+      <tr class="hl"><td><strong>변동성연동</strong></td><td>29.4%</td><td>34.9%</td><td>−43.5%</td><td>0.94</td><td>0.68</td></tr>
+      <tr><td>드리프트</td><td>26.5%</td><td>49.7%</td><td>−63.1%</td><td>0.72</td><td>0.42</td></tr>
+      <tr class="hl"><td><strong>추세추종</strong></td><td>21.0%</td><td>51.3%</td><td><strong>−71.2%</strong></td><td>0.66</td><td>0.30</td></tr>
+      <tr class="hl"><td><strong>변동성타겟형</strong></td><td>21.2%</td><td>22.5%</td><td>−28.5%</td><td><strong>0.99</strong></td><td>0.74</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">추세추종은 CAGR·MDD·Sharpe·Calmar 모두 최하위</p>
+  </table></div>
+  <p class="note">추세추종은 CAGR·MDD·Sharpe·Calmar 모두 최하위</p>
 </div>
 
 <p><strong>여러 국면이 섞인 OS에서는 변동성 기반 규칙이 앞섰다.</strong> 변동성연동과 변동성타겟형은 MDD를 각각 −43.5%, −28.5%로 줄이면서 Sharpe도 가장 높았다. 반대로 추세추종은 CAGR이 가장 낮고 MDD는 −71.2%로 7개 규칙 중 가장 깊었다. IS에서 준수했던 드리프트는 OS에서 Sharpe 0.72, MDD −63.1%로 일일 리밸런싱보다 나은 점이 없었다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-exposure">5. 추세추종의 실패 원인: 2020년 노출 궤적</h2>
 
 <p>추세추종의 부진은 2020년 한 해의 노출(\(f_t\)) 시계열에서 드러난다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 1 — 2020년 실현 레버리지 노출 \(f_t\) (코로나 급락 및 반등)</p>
-  <canvas id="exposure-chart" height="260"></canvas>
-  <p class="table-source" style="margin-top:.5rem;">점선 = 목표 배수 2.0x<br>배경색: 20일 이동평균 상회 시 초록·하회 시 빨강,<br>진하기는 평상시 변동성(IS 평균 15.9%) 초과분에 비례(45% 이상이면 포화)</p>
+  <p class="viz-title"><b>그림 2</b>2020년 실현 레버리지 노출 \(f_t\) (코로나 급락 및 반등)</p>
+  <canvas id="exposure-chart" height="420"></canvas>
+  <p class="note">위 칸은 나스닥100 지수, 아래 칸은 규칙별 노출 배수다.<br>붉은 구간은 지수가 20일 이동평균을 밑돈 시기, 점선은 목표 배수 2.0x다.<br>지수는 5거래일 간격 값을 이어 그렸다.</p>
 </div>
 
 <p><strong>추세추종은 하락과 반등 모두에서 한 박자씩 늦었다.</strong> 2월 급락 직전까지 2.7배 근처의 고노출을 유지하다가, 하락이 상당히 진행된 3월 중순에야 노출을 1배 근처로 낮춘다. 급반등 이후인 5~6월에는 강해진 모멘텀 신호를 따라 노출을 캡 상한인 3.5배까지 올렸고, 그 상태로 이후의 조정을 맞았다.</p>
@@ -288,28 +215,24 @@
 
 <p>드리프트는 2020년만 보면 밴드 안에서 노출이 완만하게 표류해 극단적인 실패도 성공도 없었지만, OS 전체로는 Sharpe 0.72로 일일 리밸런싱(0.77)보다 낮다. 원인은 아직 확인하지 못했다. 하락하면 노출이 올라가고 상승하면 내려가는 구조인 데다 전체 기간 평균 노출도 1.81x로 일일(2.00x)보다 낮아, 고금리 구간에 노출이 높았다는 설명은 맞지 않는다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-regime">6. 국면별 분석: 하락장은 변동성타겟형, 상승장은 주간·월간</h2>
 
-<div class="table-wrap table-center-first">
+<div class="table-wrap nar table-center-first">
   <p class="table-num">표 6</p>
   <p class="table-caption">국면별 최고 구간수익률 · 최저 MDD 규칙</p>
-  <table>
+  <div class="tb"><table class="txt">
     <thead><tr><th>국면</th><th>최고 구간수익률</th><th>최저 MDD</th></tr></thead>
     <tbody>
-      <tr><td>2020 코로나 급락 (2/19–3/23)</td><td class="neg">변동성타겟형 (−18.1%)</td><td class="neg">변동성타겟형 (−19.6%)</td></tr>
-      <tr><td>2020 급반등 (3/23–12/31)</td><td class="pos">주간 (+221%)</td><td class="neg">변동성타겟형 (−11.2%)</td></tr>
-      <tr><td>2022 금리인상 하락장</td><td class="neg">변동성타겟형 (−23.3%)</td><td class="neg">변동성타겟형 (−26.2%)</td></tr>
-      <tr><td>2023–2025 AI 랠리</td><td class="pos">월간 (+324%)</td><td class="neg">변동성타겟형 (−22.4%)</td></tr>
+      <tr><td>2020 코로나 급락 (2/19–3/23)</td><td>변동성타겟형 (−18.1%)</td><td>변동성타겟형 (−19.6%)</td></tr>
+      <tr><td>2020 급반등 (3/23–12/31)</td><td>주간 (+221%)</td><td>변동성타겟형 (−11.2%)</td></tr>
+      <tr><td>2022 금리인상 하락장</td><td>변동성타겟형 (−23.3%)</td><td>변동성타겟형 (−26.2%)</td></tr>
+      <tr><td>2023–2025 AI 랠리</td><td>월간 (+324%)</td><td>변동성타겟형 (−22.4%)</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">구간수익률 = 해당 기간의 실제 누적수익률(연환산 아님)</p>
+  </table></div>
+  <p class="note">구간수익률 = 해당 기간의 실제 누적수익률(연환산 아님)</p>
 </div>
 
 <p><strong>하락·고변동성 국면에서는 변동성타겟형이 가장 방어적이고, 상승 국면에서는 배수를 그대로 유지하는 주간·월간이 앞선다.</strong> 변동성타겟형은 2배라는 배수가 아니라 변동성 자체를 목표로 삼기 때문에, 네 국면 모두에서 MDD가 가장 작은 대신 강세장의 수익은 일부 포기한다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-conc">7. 결론</h2>
 
@@ -320,86 +243,31 @@
 <p>이 결과가 최적의 규칙을 정해 주지는 않는다. 강세장에서 이기는 규칙과 급락장에서 방어하는 규칙이 다르고, 변동성 추정 윈도우를 조정하거나 드리프트 밴드폭·추세추종 계수를 IS에서 그리드서치로 최적화했을 때도 이 순위가 유지되는지는 아직 확인하지 않았다. 실제 상품화를 고려하면 매일 크게 바뀌는 노출을 설명 가능한 상품 스펙으로 만드는 일과, "목표 배수"가 불명확한 상품이 규제상 허용되는지도 과제로 남는다.</p>
 
 <div class="footnotes">
-  <p><sup>1</sup> IS(2010–2019)/OS(2020–2025) 분리, \(\sigma_{ref}\)는 IS 구간에서만 캘리브레이션 후 OS에 고정 적용(룩어헤드 방지). 스프레드는 IS·OS·2x·3x 네 조합 대비 QLD·TQQQ 실측 CAGR 격차를 최소화하는 값으로 그리드서치. 그 외 파라미터(캡 범위, 밴드폭, 모멘텀 계수, 목표변동성 20%)는 임의 초기값이며 그리드서치 최적화는 미실시.</p>
-  <p><sup>2</sup> 데이터: 나스닥100 지수(2009.01–2026.07), QQQ·QLD·TQQQ Adjusted Close(Yahoo Finance 기준), 연준 실효 기준금리(FRED FEDFUNDS, 월별). 전부 일별/월별 실측 데이터.</p>
-  <p>2026.11 수정 — 5장 드리프트 OS 성과 설명을 "노출·금리 타이밍이 우연히 겹쳤다"는 추정 대신 경로 미확인으로 정정, 7장 결론의 리밸런싱 주기 효과를 IS·OS 구간별로 구분. 결론 변동 없음.</p>
-  <p>2027.1 수정 — 표 3 주석의 격차 범위를 표의 값에 맞게 정정(3배 OS 연변동성 2.1%p), 문장 정리. 결론 변동 없음.</p>
+<section>
+<h3>각주</h3>
+<p><sup>1</sup> IS(2010–2019)/OS(2020–2025) 분리, \(\sigma_{ref}\)는 IS 구간에서만 캘리브레이션 후 OS에 고정 적용(룩어헤드 방지). 스프레드는 IS·OS·2x·3x 네 조합 대비 QLD·TQQQ 실측 CAGR 격차를 최소화하는 값으로 그리드서치. 그 외 파라미터(캡 범위, 밴드폭, 모멘텀 계수, 목표변동성 20%)는 임의 초기값이며 그리드서치 최적화는 미실시.</p>
+</section>
+<section>
+<h3>참고 자료</h3>
+<p>데이터: 나스닥100 지수(2009.01–2026.07), QQQ·QLD·TQQQ Adjusted Close(Yahoo Finance 기준), 연준 실효 기준금리(FRED FEDFUNDS, 월별). 전부 일별/월별 실측 데이터.</p>
+</section>
+<section>
+<h3>수정 이력</h3>
+<p>2026.11 수정 — 5장 드리프트 OS 성과 설명을 "노출·금리 타이밍이 우연히 겹쳤다"는 추정 대신 경로 미확인으로 정정, 7장 결론의 리밸런싱 주기 효과를 IS·OS 구간별로 구분. 결론 변동 없음.</p>
+<p>2027.1 수정 — 표 3 주석의 격차 범위를 표의 값에 맞게 정정(3배 OS 연변동성 2.1%p), 문장 정리. 결론 변동 없음.</p>
+</section>
 </div>
+</article>
 
-    </article>
-
-    <aside class="side-rail">
-      <div class="viz-wrap">
-        <div class="viz-title">규칙별 최종 누적성장 (2010–2025)</div>
-        <div class="side-table-wrap">
-        <table class="side-table">
-          <colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>
-          <thead><tr><th>규칙</th><th>누적배수</th><th>평균노출</th></tr></thead>
-          <tbody>
-            <tr><td>기초지수</td><td>13.8x</td><td>1.00x</td></tr>
-            <tr><td>일일</td><td>72.6x</td><td>2.00x</td></tr>
-            <tr><td>주간</td><td>76.6x</td><td>2.00x</td></tr>
-            <tr class="hl"><td style="font-weight:600;">월간</td><td class="pos"><strong>86.2x</strong></td><td>1.99x</td></tr>
-            <tr><td>변동성연동</td><td>72.2x</td><td>2.07x</td></tr>
-            <tr><td>드리프트</td><td>63.2x</td><td>1.81x</td></tr>
-            <tr><td>추세추종</td><td>35.9x</td><td>2.22x</td></tr>
-            <tr><td>변동성타겟형</td><td>22.2x</td><td>1.34x</td></tr>
-          </tbody>
-        </table>
-        </div>
-        <p class="table-source">2010.01–2025.12 전체구간, 실측 기준금리 기반</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">공통 비용 모델</div>
-        <div style="font-size:0.82rem;text-align:center;padding:0.6rem 0.3rem;color:var(--ink);line-height:1.9;">
-          \(R_t = f_{t-1}R_{index,t} - (f_{t-1}-1)r_{funding,t} - c_{txn}\)
-        </div>
-        <p class="table-source">\(r_{funding,t}=\)FRED 실효기준금리(월별), 스프레드 0bp<br>\(c_{txn}=5\)bp/노출변화</p>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">실제 상품 대조 (2020–2025)</div>
-        <div class="side-table-wrap">
-        <table class="side-table">
-          <colgroup><col style="width:34%"><col style="width:22%"><col style="width:22%"><col style="width:22%"></colgroup>
-          <thead><tr><th>상품</th><th>CAGR</th><th>MDD</th><th>Sharpe</th></tr></thead>
-          <tbody>
-            <tr><td>QQQ(1x)</td><td>19.8%</td><td class="neg">−35.1%</td><td>0.84</td></tr>
-            <tr class="hl"><td style="font-weight:600;">QLD(2x)</td><td class="pos">28.7%</td><td class="neg">−63.7%</td><td>0.75</td></tr>
-            <tr><td>TQQQ(3x)</td><td>30.2%</td><td class="neg">−81.7%</td><td>0.73</td></tr>
-          </tbody>
-        </table>
-        </div>
-      </div>
-
-      <div class="viz-wrap" style="margin-top:1rem;">
-        <div class="viz-title">Sharpe 상위 규칙 (OS 기준)</div>
-        <div class="side-table-wrap">
-        <table class="side-table">
-          <colgroup><col style="width:44%"><col style="width:28%"><col style="width:28%"></colgroup>
-          <thead><tr><th>규칙</th><th>Sharpe</th><th>MDD</th></tr></thead>
-          <tbody>
-            <tr class="hl"><td style="font-weight:600;">변동성타겟형</td><td class="pos"><strong>0.99</strong></td><td class="neg">−28.5%</td></tr>
-            <tr><td>변동성연동</td><td class="pos">0.94</td><td class="neg">−43.5%</td></tr>
-            <tr><td>월간</td><td>0.79</td><td class="neg">−62.7%</td></tr>
-            <tr><td>주간</td><td>0.78</td><td class="neg">−63.1%</td></tr>
-            <tr><td>일일</td><td>0.77</td><td class="neg">−63.6%</td></tr>
-            <tr><td>드리프트</td><td>0.72</td><td class="neg">−63.1%</td></tr>
-            <tr style="border-top:1px solid var(--rule);"><td style="color:#c0392b;font-weight:600;">추세추종</td><td class="neg">0.66</td><td class="neg">−71.2%</td></tr>
-          </tbody>
-        </table>
-        </div>
-      </div>
-    </aside>
-
-    </div>
-  </div>
+<div id="foot"></div>
+</div>
+<nav class="toc" aria-label="목차"><b>목차</b><a href="#sec-intro">1. 서론</a><a href="#sec-rules">2. 7개 리밸런싱 규칙</a><a href="#sec-method">3. 방법론</a><div class="subs"><div><a href="#sec-cost">3.1 비용 모델</a><a href="#sec-validate">3.2 실제 상품과의 대조</a></div></div><a href="#sec-results">4. IS/OS 성과</a><div class="subs"><div><a href="#sec-is">4.1 IS (2010–2019)</a><a href="#sec-os">4.2 OS (2020–2025)</a></div></div><a href="#sec-exposure">5. 추세추종의 실패 원인</a><a href="#sec-regime">6. 국면별 분석</a><a href="#sec-conc">7. 결론</a></nav>
+</main>
 </div>
 
 <script>
-const FONT="'Noto Sans KR','EB Garamond',sans-serif";
-const GR='#e7e2d8',TC='#78716c';
+const FONT="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif";
+const GR='#e2e5ea',TC='#59616e';
 const base={responsive:true,plugins:{legend:{display:false},tooltip:{titleFont:{family:FONT},bodyFont:{family:FONT}}},scales:{x:{ticks:{color:TC,font:{family:FONT,size:10}},grid:{color:GR},border:{color:GR}},y:{ticks:{color:TC,font:{family:FONT,size:10}},grid:{color:GR},border:{color:GR}}}};
 
 // ── 데이터 (2010-2025, 5거래일 간격 다운샘플) ──
@@ -420,17 +288,17 @@ EXP_vollink=[3.5,3.412,3.387,3.235,3.147,2.942,2.297,2.168,1.94,1.934,1.948,1.87
 EXP_trend=[2.742,2.714,2.644,2.742,2.809,2.635,2.63,2.558,2.721,2.762,2.778,2.824,2.268,2.092,2.386,1.757,1.279,1.355,1.022,1.258,1.446,1.316,1.488,1.611,1.777,1.596,1.827,1.921,1.676,1.781,1.734,1.753,2.368,2.548,2.339,3.105,3.5,3.415,3.5,3.5,3.34,3.5,3.424,3.4,3.053,3.323,3.165,2.835,3.035,3.073,3.182,2.941,2.885,3.027,3.083,3.145,3.208,3.06,2.605,2.714,2.467,2.438,2.494,2.43,2.325,2.517,2.532,2.549,2.469,2.246,1.905,2.414,2.298,2.225,2.151,1.992,1.943,2.358,2.616,2.405,2.697,2.886,2.595,2.542,2.707];
 EXP_volbudget=[2.329,2.145,2.129,2.034,1.978,1.849,1.444,1.363,1.219,1.216,1.224,1.175,0.83,0.691,0.532,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.618,0.658,0.669,0.802,0.797,0.935,1.204,1.138,0.822,0.824,0.878,0.816,0.759,0.742,0.716,0.923,0.937,0.847,0.81,0.861,0.89,0.908,0.906,0.848,0.924,1.122,1.129,1.157,0.748,0.612,0.598,0.59,0.557,0.541,0.547,0.667,0.717,0.706,0.704,0.804,0.839,0.721,0.665,0.668,0.633,0.644,0.638,0.746,0.83,1.189,1.318,1.554,1.591,1.63,1.679,1.832];
 REGIME_INTENSITY=[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.017,0.019,0.015,0.038,-0.282,-0.448,-0.746,-0.999,-1.0,-1.0,-1.0,-1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.942,0.861,0.565,0.498,0.481,0.311,0.316,0.188,0.025,0.058,0.29,0.287,0.236,0.295,0.359,0.38,0.413,0.198,0.187,0.265,-0.302,0.252,0.226,0.211,0.212,0.264,0.198,0.066,0.063,0.048,0.373,-0.576,-0.603,-0.619,-0.687,-0.724,0.711,0.483,0.412,0.427,0.43,0.308,-0.273,-0.407,0.488,0.483,0.54,0.52,0.532,0.375,0.281,0.032,0.0,0.0,0.0,0.0,0.0,0.0];
-// ── Fig.0: 누적성장 곡선 (log scale) ──
+// ── 그림 0: 누적성장 곡선 (log scale) ──
 new Chart(document.getElementById('equity-chart'),{type:'line',
   data:{labels:EQ_LABELS,datasets:[
-    {label:'기초지수',data:EQ_idx,borderColor:'rgba(168,162,158,0.95)',borderWidth:2,borderDash:[5,3],pointRadius:0,fill:false,tension:0.15},
-    {label:'일일',data:EQ_daily,borderColor:'rgba(44,95,138,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15},
-    {label:'주간',data:EQ_weekly,borderColor:'rgba(91,140,90,0.75)',borderWidth:1.2,pointRadius:0,fill:false,tension:0.15},
-    {label:'월간',data:EQ_monthly,borderColor:'rgba(138,107,44,0.9)',borderWidth:1.6,pointRadius:0,fill:false,tension:0.15},
-    {label:'변동성연동',data:EQ_vollink,borderColor:'rgba(146,64,14,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15},
-    {label:'드리프트',data:EQ_drift,borderColor:'rgba(91,60,140,0.75)',borderWidth:1.2,pointRadius:0,fill:false,tension:0.15},
+    {label:'기초지수',data:EQ_idx,borderColor:'rgba(160,168,180,0.95)',borderWidth:2,borderDash:[5,3],pointRadius:0,fill:false,tension:0.15},
+    {label:'일일',data:EQ_daily,borderColor:'rgba(214,106,36,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15},
+    {label:'주간',data:EQ_weekly,borderColor:'rgba(22,138,124,0.75)',borderWidth:1.2,pointRadius:0,fill:false,tension:0.15},
+    {label:'월간',data:EQ_monthly,borderColor:'rgba(52,58,68,0.95)',borderWidth:1.6,pointRadius:0,fill:false,tension:0.15},
+    {label:'변동성연동',data:EQ_vollink,borderColor:'rgba(42,69,146,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15},
+    {label:'드리프트',data:EQ_drift,borderColor:'rgba(133,83,184,0.75)',borderWidth:1.2,pointRadius:0,fill:false,tension:0.15},
     {label:'추세추종',data:EQ_trend,borderColor:'rgba(192,57,43,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15},
-    {label:'변동성타겟형',data:EQ_volbudget,borderColor:'rgba(44,150,150,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15}
+    {label:'변동성타겟형',data:EQ_volbudget,borderColor:'rgba(32,150,190,0.85)',borderWidth:1.4,pointRadius:0,fill:false,tension:0.15}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:10},boxWidth:14}},
@@ -440,58 +308,34 @@ new Chart(document.getElementById('equity-chart'),{type:'line',
       y:{...base.scales.y,type:'logarithmic',title:{display:true,text:'누적성장 배수 (로그축)',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── Fig.1: 2020년 노출 궤적 ──
-const regimeBg = {
-  id: 'regimeBg',
-  beforeDatasetsDraw(chart) {
-    const {ctx, chartArea, scales: {x}} = chart;
-    if (!chartArea) return;
-    const n = REGIME_INTENSITY.length;
-    const grad = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
-    REGIME_INTENSITY.forEach((v, i) => {
-      const offset = Math.min(1, Math.max(0, i / (n - 1)));
-      const isGreen = v >= 0;
-      const alpha = Math.abs(v) * (isGreen ? 0.18 : 0.22);
-      const rgb = isGreen ? '46,125,79' : '192,57,43';
-      grad.addColorStop(offset, `rgba(${rgb},${alpha.toFixed(3)})`);
-    });
-    ctx.save();
-    ctx.fillStyle = grad;
-    ctx.fillRect(chartArea.left, chartArea.top, chartArea.right - chartArea.left, chartArea.bottom - chartArea.top);
-    ctx.restore();
-  }
-};
+// ── 그림 1: 2020년 노출 궤적 ──
+// 나스닥100 (2020년 초=100). 5거래일 간격 누적성장 값을 차트의 날짜에 맞춰 보간했다
+const IDX_2020=[100.4,101.7,102.6,103.5,104.7,105.4,104.8,106.0,108.2,109.2,109.5,108.5,103.7,96.9,97.4,96.5,92.8,87.0,80.1,84.2,86.8,86.4,89.9,95.4,98.1,100.2,101.0,101.2,101.2,104.4,106.6,106.8,107.1,107.5,109.4,111.3,113.4,114.1,113.9,115.7,116.8,116.4,118.7,122.2,122.4,122.9,124.1,123.5,122.1,125.3,127.5,127.7,128.5,129.6,134.1,138.1,141.2,136.4,127.7,127.2,126.5,125.2,127.9,132.6,132.4,133.1,135.5,135.2,133.6,131.4,131.7,136.7,137.2,135.4,136.5,137.9,139.7,141.6,143.5,142.4,142.5,145.0,146.3,147.0,146.8];
+
 new Chart(document.getElementById('exposure-chart'),{type:'line',
-  plugins:[regimeBg],
+  plugins:[belowBand(REGIME_INTENSITY)],
   data:{labels:EXP_LABELS,datasets:[
-    {label:'목표 2.0x',data:EXP_LABELS.map(()=>2.0),borderColor:'rgba(120,113,108,0.6)',borderWidth:1,borderDash:[5,4],pointRadius:0,fill:false,tension:0},
-    {label:'드리프트',data:EXP_drift,borderColor:'rgba(91,60,140,0.85)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
-    {label:'변동성연동',data:EXP_vollink,borderColor:'rgba(146,64,14,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
-    {label:'추세추종',data:EXP_trend,borderColor:'rgba(192,57,43,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
-    {label:'변동성타겟형',data:EXP_volbudget,borderColor:'rgba(44,150,150,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2}
+    {label:'나스닥100 (연초=100)',data:IDX_2020,yAxisID:'idx',borderColor:'rgba(52,58,68,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
+    {label:'목표 2.0x',yAxisID:'y',data:EXP_LABELS.map(()=>2.0),borderColor:'rgba(89,97,110,0.6)',borderWidth:1,borderDash:[5,4],pointRadius:0,fill:false,tension:0},
+    {label:'드리프트',yAxisID:'y',data:EXP_drift,borderColor:'rgba(133,83,184,0.85)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
+    {label:'변동성연동',yAxisID:'y',data:EXP_vollink,borderColor:'rgba(42,69,146,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
+    {label:'추세추종',yAxisID:'y',data:EXP_trend,borderColor:'rgba(192,57,43,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2},
+    {label:'변동성타겟형',yAxisID:'y',data:EXP_volbudget,borderColor:'rgba(32,150,190,0.9)',borderWidth:1.8,pointRadius:0,fill:false,tension:0.2}
   ]},
   options:{...base,plugins:{...base.plugins,
     legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:16}},
-    tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y.toFixed(2)}x`}}},
+    tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.dataset.yAxisID==='idx'?c.parsed.y.toFixed(1):c.parsed.y.toFixed(2)+'x'}`}}},
     scales:{
       x:{...base.scales.x,ticks:{...base.scales.x.ticks,autoSkip:true,maxTicksLimit:12,maxRotation:0}},
-      y:{...base.scales.y,min:0,max:3.7,title:{display:true,text:'노출 배수 (x)',color:TC,font:{family:FONT,size:10}}}}}
+      idx:{...base.scales.y,stack:'v',stackWeight:1,weight:2,min:60,max:160,ticks:{...base.scales.y.ticks,stepSize:20,callback:v=>v===100||v===140?v:''},title:{display:true,text:'지수',color:TC,font:{family:FONT,size:10}}},
+      y:{...base.scales.y,stack:'v',stackWeight:2.6,weight:1,min:0,max:3.7,ticks:{...base.scales.y.ticks,stepSize:1,callback:v=>Number.isInteger(v)?v+'x':''},title:{display:true,text:'노출 배수 (x)',color:TC,font:{family:FONT,size:10}}}}}
 });
 
-// ── 네비 ──
-const tagBtn=document.getElementById('tag-btn'),treeDrop=document.getElementById('tree-drop'),overlay=document.getElementById('overlay');
-tagBtn.addEventListener('click',e=>{e.stopPropagation();const o=treeDrop.classList.toggle('open');tagBtn.classList.toggle('open',o);overlay.classList.toggle('show',o);});
-overlay.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-document.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-
-// ── TOC ──
-const tocItems=document.querySelectorAll('.toc-item'),sections=document.querySelectorAll('h2[id],h3[id]');
-window.addEventListener('scroll',()=>{let cur='';sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id;});tocItems.forEach(t=>{const h=t.getAttribute('href')||'';t.classList.toggle('on',h==='#'+cur);});});
-
-// ── KaTeX ──
+// 수식
 renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}]});
 </script>
 <script src="../../footnotes.js"></script>
+<script>Site.foot()</script>
 <script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

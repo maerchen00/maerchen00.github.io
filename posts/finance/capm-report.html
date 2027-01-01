@@ -1,86 +1,33 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAPM은 미래 수익률을 설명하는가</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="../../common.css"/>
-<link rel="stylesheet" href="../../article.css"/>
+<meta name="description" content="2018–2022년에 추정한 증권시장선으로 2023–2025년 수익률을 설명한다. 베타는 수익률의 방향을 유의하게 설명했지만, 크기는 과소추정했고 설명력도 19%에 그쳤다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-<style>.compare-card .cc-eq { font-size: 0.88rem; }</style>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="../../chart-theme.js"></script>
+<script src="../../posts.js"></script>
+<script src="../../site.js"></script>
 </head>
-<body>
+<body data-post="capm-report">
+<div class="ly">
+<aside class="sd" id="sd"></aside>
+<script>Site.sidebar()</script>
+<main class="mi ap">
+<div>
+<header class="ph">
+<h1>CAPM은 미래 수익률을 설명하는가</h1>
+<p class="post-sub">S&amp;P500 60종목으로 검정한 증권시장선의 표본 외 설명력</p>
+</header>
+<script>Site.head()</script>
 
-<div class="overlay" id="overlay"></div>
-
-<nav class="nav">
-  <div class="nav-logo">무제</div>
-  <div class="nav-right">
-    <a class="nav-back" href="../../index.html">← 목록으로</a>
-    <span class="nav-tag" id="tag-btn">Finance ▾
-      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
-        <div class="td-item d1">Economics</div>
-        <a class="td-item d2" href="../economics/great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
-        <a class="td-item d2" href="../economics/slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Finance</div>
-        <a class="td-item d2 active" href="capm-report.html">CAPM SML의 OOS 설명력 검정</a>
-        <a class="td-item d2" href="volatility-harvesting.html">변동성 수확</a>
-        <a class="td-item d2" href="leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
-        <a class="td-item d2" href="grid-search.html">리밸런싱 파라미터 그리드서치</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Math</div>
-        <a class="td-item d2" href="../math/gbm-verification.html">기하 브라운 운동 실증검증</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Club</div>
-        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
-        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
-        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
-        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
-        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Portfolio</div>
-        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
-      </div>
-    </span>
-    <span class="nav-date">2025. 6</span>
-  </div>
-</nav>
-
-<div class="page-wrap">
-
-  <!-- TOC -->
-  <div class="toc-panel">
-    <div class="toc-head">목차</div>
-    <a class="toc-item on" href="#sec-intro">1. 서론</a>
-    <a class="toc-item" href="#sec-beta">2. \(\beta\) 추정</a>
-    <a class="toc-item sub" href="#sec-dw">자기상관 검정</a>
-    <a class="toc-item sub" href="#sec-alpha">\(\alpha\) 검정</a>
-    <a class="toc-item" href="#sec-sml">3. 세 SML 비교</a>
-        <a class="toc-item" href="#sec-os">4. OS 설명력 검정</a>
-    <a class="toc-item sub" href="#sec-hetero">CAPM SML 검정 및 IS 실증 SML 비교</a>
-    <a class="toc-item sub" href="#sec-slope-test">IS·OS 구조 동일성</a>
-    <a class="toc-item" href="#sec-quint">5. 퀸타일 포트폴리오</a>
-    <a class="toc-item" href="#sec-port">6. 전략 비교</a>
-    <a class="toc-item" href="#sec-conc">7. 결론</a>
-  </div>
-
-  <!-- 본문 -->
-  <div class="post-wrap">
-    <div class="post-header">
-      <div class="post-cat">Finance</div>
-      <h1>CAPM은 미래 수익률을 설명하는가</h1>
-      <p class="post-sub">S&amp;P500 60종목으로 검정한 증권시장선의 표본 외 설명력</p>
-      <div class="post-meta">2025. 6</div>
-    </div>
-
-    <div class="post-body">
-    <article>
-
+<article class="tx">
 <h2 id="sec-intro">1. 서론</h2>
 
 <p>자본자산가격결정모형(Capital Asset Pricing Model, CAPM)은 체계적 위험(\(\beta\))과 기대수익률 사이의 선형 관계를 예측한다. 이 관계는 증권시장선(Security Market Line, SML)으로 표현되는데, CAPM이 성립한다면 SML의 절편은 무위험수익률(\(R_{\mathrm{f}}\))과, 기울기는 시장위험프리미엄(Equity Risk Premium, \(\mathrm{ERP} = R_{\mathrm{m}} - R_{\mathrm{f}}\))과 일치해야 한다.</p>
@@ -89,20 +36,18 @@
 
 <p>분석 대상은 S&amp;P500 구성 종목 중 7개 섹터 60개 종목이다. IS 기간(2018.01–2022.12)에서 \(\beta\)와 SML을 추정하고, OS 기간(2023.01–2025.12)의 실제 수익률과 대조한다. OS 정보는 검증에만 쓰며 예측에 사용하지 않는다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-beta">2. 분석 방법 및 \(\beta\) 추정</h2>
 
 <p>각 종목에 대해 IS 기간 동안 다음 시계열 회귀를 수행하였다. 시장 초과수익률(\(R_{\mathrm{m}} - R_{\mathrm{f}}\))에 대한 OLS 회귀로 \(\beta\)를 추정하며, 무위험수익률은 Investing.com의 미국 3개월 국채 수익률(월별 종가 기준)을 사용한다.</p>
 
-<div class="disp-eq">\[ R_{it} - R_{\mathrm{f}t} = \alpha_i + \beta_i\left(R_{\mathrm{m}t} - R_{\mathrm{f}t}\right) + \varepsilon_{it} \]</div>
+<div class="disp-eq" id="eq-1"><div class="eq">\[ R_{it} - R_{\mathrm{f}t} = \alpha_i + \beta_i\left(R_{\mathrm{m}t} - R_{\mathrm{f}t}\right) + \varepsilon_{it} \]</div><span class="eqn">(1)</span></div>
 
 <p>60개 종목 모두에서 p(\(\beta\)) &lt; 0.01로 베타가 유의하게 추정되었다. \(\beta\)의 분포는 0.374(DUK)에서 2.045(TSLA)까지 넓게 퍼져 있으며 평균은 1.028이다. 섹터 평균으로는 유틸리티·헬스케어·소비재가 0.8 미만의 저베타, 에너지·테크가 1.3 이상의 고베타에 속한다.</p>
 
 <div class="table-wrap">
   <p class="table-num">표 1</p>
   <p class="table-caption">섹터별 \(\beta\) 분포 (IS 2018.01–2022.12)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>섹터</th><th>종목 수</th><th>\(\beta\) 평균</th><th>\(\beta\) 최솟값</th><th>\(\beta\) 최댓값</th></tr></thead>
     <tbody>
       <tr><td>Tech</td><td>10</td><td>1.345</td><td>0.753</td><td>2.045</td></tr>
@@ -113,23 +58,95 @@
       <tr><td>Indust</td><td>8</td><td>1.169</td><td>0.977</td><td>1.421</td></tr>
       <tr><td>Util</td><td>4</td><td>0.464</td><td>0.374</td><td>0.550</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">섹터 평균 기준 에너지·테크: \(\beta \geq 1.3\) 고베타 &nbsp;/&nbsp; 유틸리티·헬스케어·소비재: \(\beta < 0.8\) 저베타</p>
+  </table></div>
+  <p class="note">섹터 평균 기준 에너지·테크: \(\beta \geq 1.3\) 고베타<br>유틸리티·헬스케어·소비재: \(\beta < 0.8\) 저베타</p>
 </div>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 1 — \(\beta\) 분포 · 섹터별 색상 분류 (60종목)</p>
-  <canvas id="beta-hist" height="130"></canvas>
+  <p class="viz-title"><b>그림 1</b>\(\beta\) 분포 · 섹터별 색상 분류 (60종목)</p>
+  <canvas id="beta-hist" height="210"></canvas>
   <div class="legend-row">
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(44,95,138,0.85)"></span>Tech</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(91,140,90,0.85)"></span>Health</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(139,26,26,0.85)"></span>Finance</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(138,107,44,0.85)"></span>Consumer</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(196,144,122,0.85)"></span>Energy</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(122,75,140,0.85)"></span>Indust</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(128,96,80,0.85)"></span>Util</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(214,106,36,0.85)"></span>Tech</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(22,138,124,0.85)"></span>Health</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(200,56,72,0.85)"></span>Finance</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(201,148,26,0.85)"></span>Consumer</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(128,152,212,0.85)"></span>Energy</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(133,83,184,0.85)"></span>Indust</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(110,122,140,0.85)"></span>Util</div>
   </div>
 </div>
+
+<details class="fold">
+  <summary>60개 종목의 회귀 결과 전체 보기</summary>
+  <div>
+  <div class="tb tall"><table>
+            <thead><tr><th>종목</th><th>\(\beta\)</th><th>\(\alpha\)(%/월)</th><th>Pred(%/월)</th></tr></thead>
+            <tbody>
+          <tr><td style="color:#d66a24;font-weight:600;">AAPL</td><td>1.24</td><td class="pos sig">+1.49*</td><td>1.53%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">MSFT</td><td>0.94</td><td class="pos sig">+1.32**</td><td>1.23%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">NVDA</td><td>1.77</td><td>+1.67</td><td>2.04%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">META</td><td>1.17</td><td>-0.85</td><td>1.45%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">INTC</td><td>0.75</td><td>-0.96</td><td>1.05%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">AMD</td><td>2.03</td><td class="pos sig">+3.18*</td><td>2.29%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">TSLA</td><td>2.04</td><td>+3.61</td><td>2.30%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">ORCL</td><td>1.01</td><td>+0.57</td><td>1.30%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">QCOM</td><td>1.26</td><td>+0.91</td><td>1.54%</td></tr>
+          <tr><td style="color:#d66a24;font-weight:600;">ADBE</td><td>1.24</td><td>+0.60</td><td>1.52%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">JNJ</td><td>0.55</td><td>+0.28</td><td>0.86%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">PFE</td><td>0.66</td><td>+0.71</td><td>0.96%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">UNH</td><td>0.74</td><td class="pos sig">+1.22*</td><td>1.04%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">ABT</td><td>0.68</td><td>+0.85</td><td>0.99%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">MRK</td><td>0.42</td><td class="pos sig">+1.29*</td><td>0.73%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">AMGN</td><td>0.65</td><td>+0.65</td><td>0.96%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">MDT</td><td>0.75</td><td>-0.28</td><td>1.05%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">BMY</td><td>0.43</td><td>+0.36</td><td>0.75%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">ISRG</td><td>1.35</td><td>+0.79</td><td>1.63%</td></tr>
+          <tr><td style="color:#168a7c;font-weight:600;">GILD</td><td>0.48</td><td>+0.49</td><td>0.80%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">JPM</td><td>1.12</td><td>+0.11</td><td>1.41%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">BAC</td><td>1.42</td><td>-0.22</td><td>1.69%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">GS</td><td>1.39</td><td>+0.09</td><td>1.67%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">MS</td><td>1.33</td><td>+0.48</td><td>1.61%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">WFC</td><td>1.17</td><td>-0.81</td><td>1.46%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">BLK</td><td>1.30</td><td>+0.16</td><td>1.58%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">AXP</td><td>1.15</td><td>+0.29</td><td>1.43%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">TRV</td><td>0.67</td><td>+0.40</td><td>0.98%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">PGR</td><td>0.44</td><td class="pos sig">+1.48*</td><td>0.75%</td></tr>
+          <tr><td style="color:#c83848;font-weight:600;">COF</td><td>1.41</td><td>-0.40</td><td>1.69%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">KO</td><td>0.59</td><td>+0.48</td><td>0.90%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">PG</td><td>0.41</td><td>+0.82</td><td>0.72%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">WMT</td><td>0.55</td><td>+0.47</td><td>0.85%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">MCD</td><td>0.63</td><td>+0.55</td><td>0.94%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">HD</td><td>0.95</td><td>+0.59</td><td>1.24%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">TGT</td><td>1.02</td><td>+1.30</td><td>1.32%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">COST</td><td>0.76</td><td class="pos sig">+1.23*</td><td>1.06%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">NKE</td><td>1.09</td><td>+0.68</td><td>1.38%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">CL</td><td>0.50</td><td>-0.03</td><td>0.81%</td></tr>
+          <tr><td style="color:#c9941a;font-weight:600;">EL</td><td>0.94</td><td>+0.80</td><td>1.23%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">XOM</td><td>1.08</td><td>+0.59</td><td>1.37%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">CVX</td><td>1.15</td><td>+0.55</td><td>1.44%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">COP</td><td>1.33</td><td>+1.39</td><td>1.61%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">SLB</td><td>1.81</td><td>-0.20</td><td>2.07%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">EOG</td><td>1.55</td><td>+0.48</td><td>1.82%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">PSX</td><td>1.39</td><td>+0.11</td><td>1.67%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">VLO</td><td>1.60</td><td>+0.76</td><td>1.88%</td></tr>
+          <tr><td style="color:#8098d4;font-weight:600;">MPC</td><td>1.57</td><td>+1.15</td><td>1.85%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">BA</td><td>1.42</td><td>-0.73</td><td>1.70%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">HON</td><td>1.10</td><td>+0.24</td><td>1.39%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">CAT</td><td>1.09</td><td>+0.50</td><td>1.38%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">GE</td><td>1.22</td><td>-0.84</td><td>1.51%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">MMM</td><td>0.98</td><td class="neg sig">-1.34**</td><td>1.27%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">UPS</td><td>1.11</td><td>+0.50</td><td>1.40%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">FDX</td><td>1.34</td><td>-0.87</td><td>1.62%</td></tr>
+          <tr><td style="color:#8553b8;font-weight:600;">DE</td><td>1.10</td><td>+1.40</td><td>1.39%</td></tr>
+          <tr><td style="color:#6e7a8c;font-weight:600;">AMT</td><td>0.55</td><td>+0.57</td><td>0.86%</td></tr>
+          <tr><td style="color:#6e7a8c;font-weight:600;">NEE</td><td>0.47</td><td class="pos sig">+1.24*</td><td>0.78%</td></tr>
+          <tr><td style="color:#6e7a8c;font-weight:600;">DUK</td><td>0.37</td><td>+0.48</td><td>0.69%</td></tr>
+          <tr><td style="color:#6e7a8c;font-weight:600;">SO</td><td>0.46</td><td>+0.80</td><td>0.77%</td></tr>
+            </tbody>
+          </table></div>
+  <p class="note">*p≤0.10, **p≤0.05 (α의 유의성)<br>종목 색은 그림 1의 섹터 색과 같다</p>
+  </div>
+</details>
 
 <h3 id="sec-dw">자기상관 검정</h3>
 <p>잔차의 자기상관을 Durbin-Watson(DW) 검정으로 확인하였다. 60개 종목 중 58개가 정상 범위(1.5~2.5) 내에 위치한다(mean = 1.993). FDX(DW=1.294)·NEE(DW=2.696)는 경계선이나 Newey-West 조정 후에도 \(\beta\) 유의성이 유지된다.</p>
@@ -139,13 +156,11 @@
 
 <p>10% 수준에서는 AMD(+3.185%), AAPL(+1.492%), PGR(+1.478%), MRK(+1.289%), NEE(+1.236%), COST(+1.226%), UNH(+1.223%) 등 7개 종목이 추가된다. \(\alpha\) 유의 종목이 5% 기준 3%, 10% 기준 15%에 그친다는 점에서 IS 기간 데이터는 CAPM과 크게 모순되지 않는다.</p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-sml">3. 세 SML 비교 — CAPM, IS 실증, OS 실제</h2>
 
 <p>\(\beta\) 추정이 끝나면 세 SML을 도출할 수 있다. CAPM SML(\(R_{\mathrm{f}} + \beta_{i,\mathrm{IS}}\cdot\mathrm{ERP}\))은 이론값을 그대로 대입하면 되고, IS 실증 SML은 \(\beta\)를 설명변수로 한 횡단면 회귀로 추정한다. OS 실제 SML은 OS 기간 데이터로 사후적으로 관찰한 것으로 예측에 사용하지 않는다.</p>
 
-<div class="disp-eq">\[ E(R_i)_{\mathrm{IS}} = \gamma_{0,\mathrm{IS}} + \gamma_{1,\mathrm{IS}}\cdot\beta_{i,\mathrm{IS}} + u_i \]</div>
+<div class="disp-eq" id="eq-2"><div class="eq">\[ E(R_i)_{\mathrm{IS}} = \gamma_{0,\mathrm{IS}} + \gamma_{1,\mathrm{IS}}\cdot\beta_{i,\mathrm{IS}} + u_i \]</div><span class="eqn">(2)</span></div>
 
 <div class="kpi-grid">
   <div class="kpi"><div class="kpi-label">\(\gamma_{0,\mathrm{IS}}\)</div><div class="kpi-val">0.328%</div><div class="kpi-sub">이론 \(R_{\mathrm{f}}\) = 0.110%</div></div>
@@ -157,16 +172,16 @@
 <p>\(\gamma_{1,\mathrm{IS}} = 0.965\%\)로 이론 ERP(0.639%)의 151% 수준이며 유의하다(p = 0.0006). IS 기간(2018–2022)에 실현된 \(\beta\) 프리미엄이 CAPM의 이론 예측보다 높았다는 의미다. 코로나 이후 회복장(2020–2021)에서 고베타 종목의 수익률이 저베타 종목을 크게 상회하며 기울기를 끌어올린 것이 주된 원인으로 보인다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 2 — IS SML: \(\beta\) vs IS 평균수익률 (횡단면 회귀)</p>
-  <canvas id="cs-is-chart" height="250"></canvas>
+  <p class="viz-title"><b>그림 2</b>IS SML: \(\beta\) vs IS 평균수익률 (횡단면 회귀)</p>
+  <canvas id="cs-is-chart" height="300"></canvas>
   <div class="legend-row" style="margin-top:.6rem;">
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(44,95,138,0.85)"></span>Tech</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(91,140,90,0.85)"></span>Health</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(139,26,26,0.85)"></span>Finance</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(138,107,44,0.85)"></span>Consumer</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(196,144,122,0.85)"></span>Energy</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(122,75,140,0.85)"></span>Indust</div>
-    <div class="legend-item"><span class="legend-dot" style="background:rgba(128,96,80,0.85)"></span>Util</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(214,106,36,0.85)"></span>Tech</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(22,138,124,0.85)"></span>Health</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(200,56,72,0.85)"></span>Finance</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(201,148,26,0.85)"></span>Consumer</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(128,152,212,0.85)"></span>Energy</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(133,83,184,0.85)"></span>Indust</div>
+    <div class="legend-item"><span class="legend-dot" style="background:rgba(110,122,140,0.85)"></span>Util</div>
   </div>
 </div>
 
@@ -177,12 +192,12 @@
     <div class="cc-sub">절편 = \(R_{\mathrm{f}}\) = 0.110%<br>기울기 = ERP = 0.639%<br>CAPM이 예측하는 기댓값</div>
   </div>
   <div class="compare-card">
-    <div class="cc-label" style="color:#2c5f8a;">IS 실증 SML</div>
+    <div class="cc-label" style="color:#d66a24;">IS 실증 SML</div>
     <div class="cc-eq">\(E(R_i) = \gamma_{0,\mathrm{IS}} + \gamma_{1,\mathrm{IS}}\cdot\beta_{i,\mathrm{IS}}\)</div>
     <div class="cc-sub">절편 = 0.328% (이론의 299%)<br>기울기 = 0.965% (이론의 151%)<br>IS 횡단면 회귀로 추정</div>
   </div>
   <div class="compare-card">
-    <div class="cc-label" style="color:#5b8c5a;">OS 실제 SML</div>
+    <div class="cc-label" style="color:#168a7c;">OS 실제 SML</div>
     <div class="cc-eq">\(E(R_i) = \gamma_{0,\mathrm{OS}} + \gamma_{1,\mathrm{OS}}\cdot\beta_{i,\mathrm{OS}}\)</div>
     <div class="cc-sub">절편 = -0.157%<br>기울기 = 1.699% (이론의 266%)<br>OS에서 관찰 (보조)</div>
   </div>
@@ -192,16 +207,12 @@
 
 <p>절편은 반대 방향이다. IS 추정 \(\gamma_0\)(0.328%)가 이론 \(R_{\mathrm{f}}\)(0.110%)보다 높고, OS에서는 음수(−0.157%)로 떨어진다. \(\beta=0\)인 자산의 수익률이 무위험수익률과 일치하지 않는다는 CAPM의 잘 알려진 경험적 한계로 보인다.<sup>1</sup></p>
 
-<div class="divider">· · ·</div>
-
 <h2 id="sec-os">4. CAPM SML의 OS 설명력 검정</h2>
 
 <p>CAPM SML(\(R_{\mathrm{f}} + \beta_{i,\mathrm{IS}}\cdot\mathrm{ERP}\))이 OS 실제 수익률을 설명하는지 검정한다. 아울러 IS 실증 SML(\(\gamma_{0,\mathrm{IS}} + \gamma_{1,\mathrm{IS}}\cdot\beta_{i,\mathrm{IS}}\))이 규모 예측을 개선하는지도 함께 확인한다.</p>
 
-<div class="disp-eq">
-\[ \mathrm{Actual}_{i,\mathrm{OS}} = \alpha + \delta\cdot \mathrm{Pred}_i + u_i \]
-<span style="display:block;margin-top:0.6rem;font-size:0.8em;color:var(--ink-muted);">\[ H_0: \delta = 0, \quad H_1: \delta > 0 \]</span>
-</div>
+<div class="disp-eq" id="eq-3"><div class="eq">\[ \mathrm{Actual}_{i,\mathrm{OS}} = \alpha + \delta\cdot \mathrm{Pred}_i + u_i \]
+<span style="display:block;margin-top:0.6rem;font-size:0.8em;color:var(--ink-muted);">\[ H_0: \delta = 0, \quad H_1: \delta > 0 \]</span></div><span class="eqn">(3)</span></div>
 
 <h3 id="sec-hetero">CAPM SML 검정 및 IS 실증 SML 비교</h3>
 <p>Breusch-Pagan 검정(LM = 7.413, p = 0.0065)과 White 검정(LM = 7.595, p = 0.0224) 모두 5% 수준에서 이분산을 확인한다. White HC3 표준오차를 적용한다.</p>
@@ -209,32 +220,32 @@
 <div class="table-wrap">
   <p class="table-num">표 2</p>
   <p class="table-caption">OLS vs White HC 표준오차 비교 (IS 실증 SML 기준)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>표준오차 방식</th><th>SE(δ)</th><th>t 통계량</th><th>p (양측)</th><th>p (단측)</th></tr></thead>
     <tbody>
       <tr><td>OLS (등분산 가정)</td><td>0.5161</td><td>3.675</td><td>0.0005</td><td>0.0003</td></tr>
       <tr class="hl"><td><strong>HC3 (소표본 교정)</strong></td><td><strong>0.6190</strong></td><td><strong>3.058</strong></td><td><strong>0.0034</strong></td><td><strong>0.0017</strong></td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <div class="table-wrap">
   <p class="table-num">표 3</p>
   <p class="table-caption">CAPM SML과 IS 실증 SML의 OS 설명력 비교 (HC3 기준)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>예측 모형</th><th>예측식</th><th>δ</th><th>R²</th><th>RMSE</th><th>p (HC3, 단측)</th></tr></thead>
     <tbody>
       <tr><td>CAPM SML</td><td>\(R_{\mathrm{f}} + \beta_{i,\mathrm{IS}}\cdot\mathrm{ERP}\)</td><td>2.856</td><td>0.189</td><td>1.804%</td><td>0.0017</td></tr>
       <tr class="hl"><td><strong>IS 실증 SML</strong></td><td><strong>\(\gamma_{0,\mathrm{IS}} + \gamma_{1,\mathrm{IS}}\cdot\beta_{i,\mathrm{IS}}\)</strong></td><td><strong>1.892</strong></td><td>0.189</td><td><strong>1.633%</strong></td><td>0.0017</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">R²·Corr 동일(둘 다 β의 선형함수) / δ와 RMSE에서 차이</p>
+  </table></div>
+  <p class="note">R²·Corr 동일(둘 다 β의 선형함수)<br>δ와 RMSE에서 차이</p>
 </div>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 3 — OOS 설명력 검정: \(\mathrm{Pred}_i\) vs \(\mathrm{Actual}_{i,\mathrm{OS}}\)</p>
-  <canvas id="oos-scatter" height="290"></canvas>
-  <p class="table-source" style="margin-top:.4rem;">실선: IS 실증 \(\delta\)=1.892 &nbsp;/&nbsp; 1점쇄선: CAPM 이론 \(\delta\)=2.856 (HC3 p=0.0017) &nbsp;/&nbsp; 점선: \(\delta\)=1 완벽예측 기준</p>
+  <p class="viz-title"><b>그림 3</b>OOS 설명력 검정: \(\mathrm{Pred}_i\) vs \(\mathrm{Actual}_{i,\mathrm{OS}}\)</p>
+  <canvas id="oos-scatter" height="350"></canvas>
+  <p class="note">실선: IS 실증 \(\delta\)=1.892 / 1점쇄선: CAPM 이론 \(\delta\)=2.856 (HC3 p=0.0017)<br>점선: \(\delta\)=1 완벽예측 기준</p>
 </div>
 
 <div class="kpi-grid">
@@ -250,14 +261,12 @@
 
 <h3 id="sec-slope-test">IS·OS 횡단면 구조 동일성 검정</h3>
 <p>IS와 OS에서 추정된 횡단면 회귀가 구조적으로 동일한지를 Chow 검정으로 확인한다. 두 회귀 모두 동일한 \(\beta_{\mathrm{IS}}\)를 설명변수로 사용하며, \(\gamma_0\)·\(\gamma_1\) 두 계수를 동시에 비교한다.</p>
-<div class="disp-eq">
-\[ F = \dfrac{(\mathrm{SSE}_{\mathrm{pool}} - \mathrm{SSE}_{\mathrm{IS}} - \mathrm{SSE}_{\mathrm{OS}}) / k}{(\mathrm{SSE}_{\mathrm{IS}} + \mathrm{SSE}_{\mathrm{OS}}) / (2n - 2k)} \]
-<span style="display:block;margin-top:0.6rem;font-size:0.8em;color:var(--ink-muted);">\[ H_0: \gamma_{0,\mathrm{IS}} = \gamma_{0,\mathrm{OS}} \;\text{and}\; \gamma_{1,\mathrm{IS}} = \gamma_{1,\mathrm{OS}} \]</span>
-</div>
+<div class="disp-eq" id="eq-4"><div class="eq">\[ F = \dfrac{(\mathrm{SSE}_{\mathrm{pool}} - \mathrm{SSE}_{\mathrm{IS}} - \mathrm{SSE}_{\mathrm{OS}}) / k}{(\mathrm{SSE}_{\mathrm{IS}} + \mathrm{SSE}_{\mathrm{OS}}) / (2n - 2k)} \]
+<span style="display:block;margin-top:0.6rem;font-size:0.8em;color:var(--ink-muted);">\[ H_0: \gamma_{0,\mathrm{IS}} = \gamma_{0,\mathrm{OS}} \;\text{and}\; \gamma_{1,\mathrm{IS}} = \gamma_{1,\mathrm{OS}} \]</span></div><span class="eqn">(4)</span></div>
 <div class="table-wrap">
   <p class="table-num">표 4</p>
   <p class="table-caption">Chow 검정 결과 (\(k=2,\; n=60\))</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th></th><th>IS 횡단면</th><th>OS 횡단면</th></tr></thead>
     <tbody>
       <tr><td>\(\gamma_0\) (절편)</td><td>0.328%</td><td>−0.406%</td></tr>
@@ -265,25 +274,23 @@
       <tr class="hl"><td><strong>F(2, 116)</strong></td><td colspan="2" style="text-align:center;"><strong>1.372</strong></td></tr>
       <tr><td>p값</td><td colspan="2" style="text-align:center;">0.258</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 <p>5% 수준에서 \(H_0\)를 기각하지 못한다. IS와 OS 횡단면 관계가 구조적으로 동일하다는 귀무가설을 통계적으로 부정할 수 없다. 다만 \(\gamma_0\)(0.328% → −0.406%)와 \(\gamma_1\)(0.965% → 1.826%)의 실질적 변화, 그리고 n=60의 표본 제약을 감안하면 검정력 부족 가능성을 배제할 수 없다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-quint">5. 퀸타일 포트폴리오 — IS 실증 SML의 투자 유효성</h2>
 
 <p>IS 실증 SML의 예측값(\(\mathrm{Pred}_i\)) 기준으로 60개 종목을 5분위 정렬하고 OS 실제 수익률과 비교한다.</p>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 4 — 퀸타일별 IS 예측 vs OS 실제 수익률</p>
-  <canvas id="quint-chart" height="180"></canvas>
+  <p class="viz-title"><b>그림 4</b>퀸타일별 IS 예측 vs OS 실제 수익률</p>
+  <canvas id="quint-chart" height="220"></canvas>
 </div>
 
 <div class="table-wrap">
   <p class="table-num">표 5</p>
   <p class="table-caption">\(\mathrm{Pred}_i\) 기준 퀸타일 포트폴리오 OS 성과 (2023.01–2025.12)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>구간</th><th>Pred 평균</th><th>IS 실제</th><th>OS 실제</th><th>OS CAGR</th></tr></thead>
     <tbody>
       <tr><td>Q1 (Low)</td><td>0.782%</td><td>1.097%</td><td>0.798%</td><td>9.29%</td></tr>
@@ -292,20 +299,18 @@
       <tr><td>Q4</td><td>1.542%</td><td>1.166%</td><td>2.220%</td><td>28.69%</td></tr>
       <tr class="hl"><td>Q5 (High)</td><td>1.887%</td><td>1.936%</td><td>2.509%</td><td>32.39%</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">구간당 12종목 / IS 고정 가중치 / 월간 리밸런싱</p>
+  </table></div>
+  <p class="note">구간당 12종목<br>IS 고정 가중치<br>월간 리밸런싱</p>
 </div>
 
 <p>\(\mathrm{Pred}_i\) 기준 5분위 정렬의 결과는 대체로 β-수익률 관계의 유효성을 지지한다. Q2를 제외하면 Q1(0.798%)에서 Q5(2.509%)까지 OS 실제 수익률이 증가하며, Q5의 OS CAGR(32.39%)은 S&amp;P500(21.26%)을 11.1%p 상회한다. 예측값이 높은 종목군이 실제로도 높은 수익을 기록했다는 점에서, δ&gt;0의 통계적 결과가 포트폴리오 단위에서도 대체로 확인된다. 다만 Q2(0.707%)가 Q1(0.798%)을 하회한 점은 예외로, 중간 구간에서의 잡음은 피하기 어려워 보인다. 이 증가 패턴이 강세장 구간의 고베타 테크 편중 효과인지, β-수익률 관계의 구조적 반영인지는 다양한 시장 국면에서의 추가 검증이 필요하다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-port">6. \(\beta\)/SML 기반 포트폴리오 전략 비교</h2>
 
 <div class="table-wrap">
   <p class="table-num">표 6</p>
   <p class="table-caption">포트폴리오 전략 구성 원칙</p>
-  <table>
+  <div class="tb"><table class="txt">
     <thead><tr><th>전략</th><th>구성 원칙</th><th>활용 정보</th></tr></thead>
     <tbody>
       <tr class="hl"><td><strong>Pred-High (Q5)</strong></td><td>\(\mathrm{Pred}_i\) 상위 12종목 동일가중</td><td>IS 실증 SML 예측값</td></tr>
@@ -316,18 +321,18 @@
       <tr><td>Min-Var</td><td>IS 공분산 행렬 최소화</td><td>공분산(간접)</td></tr>
       <tr><td>Alpha-Long</td><td>IS \(\alpha_i>0\) 종목 동일가중 (48종목)</td><td>IS 잔차</td></tr>
     </tbody>
-  </table>
+  </table></div>
 </div>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 5 — 누적 수익률 (OS 2023.01–2025.12)</p>
-  <canvas id="cum-chart" height="240"></canvas>
+  <p class="viz-title"><b>그림 5</b>누적 수익률 (OS 2023.01–2025.12)</p>
+  <canvas id="cum-chart" height="290"></canvas>
 </div>
 
 <div class="table-wrap">
   <p class="table-num">표 7</p>
   <p class="table-caption">포트폴리오 성과 지표 (OS 2023.01–2025.12, n=36)</p>
-  <table>
+  <div class="tb"><table>
     <thead><tr><th>전략</th><th>CAGR</th><th>Sharpe</th><th>Sortino</th><th>Jensen \(\alpha\)</th><th>MDD</th><th>\(\beta\)</th></tr></thead>
     <tbody>
       <tr class="hl"><td><strong>Pred-High (Q5)</strong></td><td>32.39%</td><td>1.323</td><td>1.874</td><td>+0.554%</td><td>13.07%</td><td>1.617</td></tr>
@@ -340,23 +345,21 @@
       <tr><td>Pred-Low (Q1)</td><td>9.29%</td><td>0.409</td><td>0.436</td><td>-2.410%</td><td>8.49%</td><td>0.469</td></tr>
       <tr><td>Min-Var</td><td>10.38%</td><td>0.472</td><td>0.523</td><td>-1.411%</td><td>8.09%</td><td>0.475</td></tr>
     </tbody>
-  </table>
-  <p class="table-source">Jensen \(\alpha\): 연환산 / MDD: 최대낙폭 / Sharpe·Sortino: 연환산</p>
+  </table></div>
+  <p class="note">Jensen \(\alpha\): 연환산<br>MDD: 최대낙폭<br>Sharpe·Sortino: 연환산</p>
 </div>
 
 <div class="viz-wrap">
-  <p class="viz-title">Fig. 6 — CAGR 및 Jensen \(\alpha\) 비교</p>
+  <p class="viz-title"><b>그림 6</b>CAGR 및 Jensen \(\alpha\) 비교</p>
   <div class="chart-2col">
-    <div class="chart-box"><p class="chart-label">CAGR (%)</p><canvas id="cagr-bar" height="190"></canvas></div>
-    <div class="chart-box"><p class="chart-label">Jensen \(\alpha\) (%, 연환산)</p><canvas id="jensen-bar" height="190"></canvas></div>
+    <div class="chart-box"><p class="chart-label">CAGR (%)</p><canvas id="cagr-bar" height="230"></canvas></div>
+    <div class="chart-box"><p class="chart-label">Jensen \(\alpha\) (%, 연환산)</p><canvas id="jensen-bar" height="230"></canvas></div>
   </div>
 </div>
 
 <p><strong>Pred-High(Q5)</strong>가 CAGR 32.39%, Jensen \(\alpha\) +0.554%로 유일하게 리스크 조정 후 초과수익을 기록하였다. IS 실증 SML이 높게 예측한 고베타 테크(NVDA·AMD·TSLA), 에너지(SLB·VLO·MPC 등), 금융(BAC·COF·GS) 중심의 12종목에서 그 예측이 OS에 걸쳐 실현된 셈이다. 다만 MDD가 13.07%로 전략 중 가장 깊고, Sharpe로 비교하면 1.323으로 S&amp;P500(1.286)과의 차이가 크지 않다. 초과수익의 상당 부분은 높은 변동성을 감내한 대가로 보아야 한다.</p>
 
 <p>나머지 전략에서의 Jensen \(\alpha\)는 모두 음수를 기록했다. High-Beta(CAGR 22.44%, Jensen \(\alpha\) −1.770%)는 수익 자체는 높으나 β 1.199에 비해 리스크 조정 기준으로는 시장을 하회한다. Alpha-Long(Jensen \(\alpha\) −4.573%)은 IS 잔차가 양수인 종목을 선택했으나 가장 저조하였다. IS 알파는 기업 고유의 일회성 요인을 반영하는 경우가 많아 OS 예측 지표로는 작동하지 않았다. 방어적 관점에서는 Low-Beta(MDD 7.15%)와 Min-Var(MDD 8.09%)가 하방 위험을 가장 잘 통제하였으나, 이들 전략의 진가는 강세장보다 하락장에서 확인해야 한다.</p>
-
-<div class="divider">· · ·</div>
 
 <h2 id="sec-conc">7. 결론</h2>
 
@@ -367,106 +370,41 @@
 <p>본 분석은 60개 대형주와 36개월이라는 제한된 표본, 그리고 무엇보다 대세 상승장에 편중된 구간에서 이루어졌다는 명확한 한계를 지닌다. 표본 60종목은 분석 시점의 S&amp;P500 구성종목에서 골랐기 때문에, IS 기간 중 지수에 없던 종목(예: TSLA, 2020년 12월 편입)이 포함되는 선정 편향(Selection Bias)도 있다. 고베타 종목이 시장 상승분을 증폭시킨 강세장과 달리, 하락장이나 횡보장에서도 IS 실증 SML의 롱 포트폴리오(Q5)가 초과수익을 유지할지는 확인되지 않았다. 향후에는 가치(Value)나 모멘텀(Momentum) 등 이질적인 팩터들을 결합한 다요인(Multi-factor) 모형으로 확장하여 규모 예측의 오차를 줄이고 다양한 시장 국면에서의 강건성을 검증하는 것이 다음 과제가 될 것이다.</p>
 
 <div class="footnotes">
-  <p><sup>1</sup> Black, F., Jensen, M. C., &amp; Scholes, M. (1972). The capital asset pricing model: Some empirical tests. In M. C. Jensen (Ed.), <em>Studies in the Theory of Capital Markets</em>. Praeger.</p>
-  <p><sup>2</sup> Sharpe, W. F. (1964). Capital asset prices: A theory of market equilibrium under conditions of risk. <em>Journal of Finance</em>, 19(3), 425–442.</p>
-  <p><sup>3</sup> Lintner, J. (1965). The valuation of risk assets and the selection of risky investments in stock portfolios and capital budgets. <em>Review of Economics and Statistics</em>, 47(1), 13–37.</p>
-  <p><sup>4</sup> Fama, E. F., &amp; MacBeth, J. D. (1973). Risk, return, and equilibrium: Empirical tests. <em>Journal of Political Economy</em>, 81(3), 607–636.</p>
-  <p><sup>5</sup> 데이터: Yahoo Finance 월말 Adj Close (2017.12–2025.12) &nbsp;/&nbsp; 무위험수익률: Investing.com, United States 3-Month Bond Yield 월별 종가 연율 → 월환산</p>
-  <p>2026.11 수정 — IS α 검정 결론을 "성립한다"에서 "모순되지 않는다"로 정정(귀무가설 미기각과 모형 성립을 혼동), 퀸타일 수익률의 "단조증가" 표현을 Q2 예외를 반영해 완화, Sortino 비율 연환산 누락(×√12) 수정, 표본선정편향 한계 추가. 결론 변동 없음.</p>
-  <p>2027.1 수정 — 표 1의 섹터별 \(\beta\)를 Fig. 1·종목별 회귀 결과와 일치하도록 재집계, Q5 구성 섹터 설명과 사이드바 α 주석 정정, 문장 정리. 결론 변동 없음.</p>
+<section>
+<h3>각주</h3>
+<p><sup>1</sup> Black, F., Jensen, M. C., &amp; Scholes, M. (1972). The capital asset pricing model: Some empirical tests. In M. C. Jensen (Ed.), <em>Studies in the Theory of Capital Markets</em>. Praeger.</p>
+</section>
+<section>
+<h3>참고 자료</h3>
+<p>Sharpe, W. F. (1964). Capital asset prices: A theory of market equilibrium under conditions of risk. <em>Journal of Finance</em>, 19(3), 425–442.</p>
+<p>Lintner, J. (1965). The valuation of risk assets and the selection of risky investments in stock portfolios and capital budgets. <em>Review of Economics and Statistics</em>, 47(1), 13–37.</p>
+<p>Fama, E. F., &amp; MacBeth, J. D. (1973). Risk, return, and equilibrium: Empirical tests. <em>Journal of Political Economy</em>, 81(3), 607–636.</p>
+<p>데이터: Yahoo Finance 월말 Adj Close (2017.12–2025.12) / 무위험수익률: Investing.com, United States 3-Month Bond Yield 월별 종가 연율 → 월환산</p>
+</section>
+<section>
+<h3>수정 이력</h3>
+<p>2026.11 수정 — IS α 검정 결론을 "성립한다"에서 "모순되지 않는다"로 정정(귀무가설 미기각과 모형 성립을 혼동), 퀸타일 수익률의 "단조증가" 표현을 Q2 예외를 반영해 완화, Sortino 비율 연환산 누락(×√12) 수정, 표본선정편향 한계 추가. 결론 변동 없음.</p>
+<p>2027.1 수정 — 표 1의 섹터별 \(\beta\)를 그림 1·종목별 회귀 결과와 일치하도록 재집계, Q5 구성 섹터 설명과 종목별 표 α 주석 정정, 문장 정리. 결론 변동 없음.</p>
+</section>
 </div>
+</article>
 
-    </article>
-
-    <aside class="side-rail">
-      <div class="viz-wrap">
-        <div class="viz-title">종목별 회귀 결과 (60종목, IS 2018.01–2022.12)</div>
-        <div class="side-table-wrap">
-          <table class="side-table">
-            <colgroup><col style="width:28%"><col style="width:20%"><col style="width:26%"><col style="width:26%"></colgroup>
-            <thead><tr><th>종목</th><th>\(\beta\)</th><th>\(\alpha\)(%/월)</th><th>Pred(%/월)</th></tr></thead>
-            <tbody>
-          <tr><td style="color:#2c5f8a;font-weight:600;">AAPL</td><td>1.24</td><td class="pos sig">+1.49*</td><td>1.53%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">MSFT</td><td>0.94</td><td class="pos sig">+1.32**</td><td>1.23%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">NVDA</td><td>1.77</td><td class="pos">+1.67</td><td>2.04%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">META</td><td>1.17</td><td class="neg">-0.85</td><td>1.45%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">INTC</td><td>0.75</td><td class="neg">-0.96</td><td>1.05%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">AMD</td><td>2.03</td><td class="pos sig">+3.18*</td><td>2.29%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">TSLA</td><td>2.04</td><td class="pos">+3.61</td><td>2.30%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">ORCL</td><td>1.01</td><td class="pos">+0.57</td><td>1.30%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">QCOM</td><td>1.26</td><td class="pos">+0.91</td><td>1.54%</td></tr>
-          <tr><td style="color:#2c5f8a;font-weight:600;">ADBE</td><td>1.24</td><td class="pos">+0.60</td><td>1.52%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">JNJ</td><td>0.55</td><td class="pos">+0.28</td><td>0.86%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">PFE</td><td>0.66</td><td class="pos">+0.71</td><td>0.96%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">UNH</td><td>0.74</td><td class="pos sig">+1.22*</td><td>1.04%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">ABT</td><td>0.68</td><td class="pos">+0.85</td><td>0.99%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">MRK</td><td>0.42</td><td class="pos sig">+1.29*</td><td>0.73%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">AMGN</td><td>0.65</td><td class="pos">+0.65</td><td>0.96%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">MDT</td><td>0.75</td><td class="neg">-0.28</td><td>1.05%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">BMY</td><td>0.43</td><td class="pos">+0.36</td><td>0.75%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">ISRG</td><td>1.35</td><td class="pos">+0.79</td><td>1.63%</td></tr>
-          <tr><td style="color:#5b8c5a;font-weight:600;">GILD</td><td>0.48</td><td class="pos">+0.49</td><td>0.80%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">JPM</td><td>1.12</td><td class="pos">+0.11</td><td>1.41%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">BAC</td><td>1.42</td><td class="neg">-0.22</td><td>1.69%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">GS</td><td>1.39</td><td class="pos">+0.09</td><td>1.67%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">MS</td><td>1.33</td><td class="pos">+0.48</td><td>1.61%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">WFC</td><td>1.17</td><td class="neg">-0.81</td><td>1.46%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">BLK</td><td>1.30</td><td class="pos">+0.16</td><td>1.58%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">AXP</td><td>1.15</td><td class="pos">+0.29</td><td>1.43%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">TRV</td><td>0.67</td><td class="pos">+0.40</td><td>0.98%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">PGR</td><td>0.44</td><td class="pos sig">+1.48*</td><td>0.75%</td></tr>
-          <tr><td style="color:#8b1a1a;font-weight:600;">COF</td><td>1.41</td><td class="neg">-0.40</td><td>1.69%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">KO</td><td>0.59</td><td class="pos">+0.48</td><td>0.90%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">PG</td><td>0.41</td><td class="pos">+0.82</td><td>0.72%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">WMT</td><td>0.55</td><td class="pos">+0.47</td><td>0.85%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">MCD</td><td>0.63</td><td class="pos">+0.55</td><td>0.94%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">HD</td><td>0.95</td><td class="pos">+0.59</td><td>1.24%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">TGT</td><td>1.02</td><td class="pos">+1.30</td><td>1.32%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">COST</td><td>0.76</td><td class="pos sig">+1.23*</td><td>1.06%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">NKE</td><td>1.09</td><td class="pos">+0.68</td><td>1.38%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">CL</td><td>0.50</td><td class="neg">-0.03</td><td>0.81%</td></tr>
-          <tr><td style="color:#8a6b2c;font-weight:600;">EL</td><td>0.94</td><td class="pos">+0.80</td><td>1.23%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">XOM</td><td>1.08</td><td class="pos">+0.59</td><td>1.37%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">CVX</td><td>1.15</td><td class="pos">+0.55</td><td>1.44%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">COP</td><td>1.33</td><td class="pos">+1.39</td><td>1.61%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">SLB</td><td>1.81</td><td class="neg">-0.20</td><td>2.07%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">EOG</td><td>1.55</td><td class="pos">+0.48</td><td>1.82%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">PSX</td><td>1.39</td><td class="pos">+0.11</td><td>1.67%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">VLO</td><td>1.60</td><td class="pos">+0.76</td><td>1.88%</td></tr>
-          <tr><td style="color:#c4907a;font-weight:600;">MPC</td><td>1.57</td><td class="pos">+1.15</td><td>1.85%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">BA</td><td>1.42</td><td class="neg">-0.73</td><td>1.70%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">HON</td><td>1.10</td><td class="pos">+0.24</td><td>1.39%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">CAT</td><td>1.09</td><td class="pos">+0.50</td><td>1.38%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">GE</td><td>1.22</td><td class="neg">-0.84</td><td>1.51%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">MMM</td><td>0.98</td><td class="neg sig">-1.34**</td><td>1.27%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">UPS</td><td>1.11</td><td class="pos">+0.50</td><td>1.40%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">FDX</td><td>1.34</td><td class="neg">-0.87</td><td>1.62%</td></tr>
-          <tr><td style="color:#7a4b8c;font-weight:600;">DE</td><td>1.10</td><td class="pos">+1.40</td><td>1.39%</td></tr>
-          <tr><td style="color:#806050;font-weight:600;">AMT</td><td>0.55</td><td class="pos">+0.57</td><td>0.86%</td></tr>
-          <tr><td style="color:#806050;font-weight:600;">NEE</td><td>0.47</td><td class="pos sig">+1.24*</td><td>0.78%</td></tr>
-          <tr><td style="color:#806050;font-weight:600;">DUK</td><td>0.37</td><td class="pos">+0.48</td><td>0.69%</td></tr>
-          <tr><td style="color:#806050;font-weight:600;">SO</td><td>0.46</td><td class="pos">+0.80</td><td>0.77%</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-source">*p≤0.10 &nbsp;**p≤0.05 (IS 시계열 회귀 α 유의성) &nbsp;/&nbsp; 색상 = 섹터 (Fig.1과 동일)</p>
-      </div>
-    </aside>
-
-    </div>
-  </div>
+<div id="foot"></div>
+</div>
+<nav class="toc" aria-label="목차"><b>목차</b><a href="#sec-intro">1. 서론</a><a href="#sec-beta">2. \(\beta\) 추정</a><div class="subs"><div><a href="#sec-dw">자기상관 검정</a><a href="#sec-alpha">\(\alpha\) 검정</a></div></div><a href="#sec-sml">3. 세 SML 비교</a><a href="#sec-os">4. OS 설명력 검정</a><div class="subs"><div><a href="#sec-hetero">CAPM SML 검정 및 IS 실증 SML 비교</a><a href="#sec-slope-test">IS·OS 구조 동일성</a></div></div><a href="#sec-quint">5. 퀸타일 포트폴리오</a><a href="#sec-port">6. 전략 비교</a><a href="#sec-conc">7. 결론</a></nav>
+</main>
 </div>
 
 <script>
-const FONT="'Noto Sans KR','EB Garamond',sans-serif";
-const GR='#e7e2d8',TC='#78716c';
+const FONT="'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif";
+const GR='#e2e5ea',TC='#59616e';
 const base={responsive:true,plugins:{legend:{display:false},tooltip:{titleFont:{family:FONT},bodyFont:{family:FONT}}},scales:{x:{ticks:{color:TC,font:{family:FONT,size:10}},grid:{color:GR},border:{color:GR}},y:{ticks:{color:TC,font:{family:FONT,size:10}},grid:{color:GR},border:{color:GR}}}};
 
 const tickers=["AAPL","MSFT","NVDA","META","INTC","AMD","TSLA","ORCL","QCOM","ADBE","JNJ","PFE","UNH","ABT","MRK","AMGN","MDT","BMY","ISRG","GILD","JPM","BAC","GS","MS","WFC","BLK","AXP","TRV","PGR","COF","KO","PG","WMT","MCD","HD","TGT","COST","NKE","CL","EL","XOM","CVX","COP","SLB","EOG","PSX","VLO","MPC","BA","HON","CAT","GE","MMM","UPS","FDX","DE","AMT","NEE","DUK","SO"];
 new Chart(document.getElementById('beta-hist'),{type:'bar',
   data:{labels:tickers,
   datasets:[{data:[1.2441,0.9353,1.7723,1.1655,0.7531,2.0296,2.0449,1.0079,1.2569,1.2372,0.5465,0.6594,0.7429,0.6816,0.4169,0.6537,0.7459,0.4343,1.3522,0.4848,1.1201,1.4152,1.391,1.3305,1.1693,1.302,1.1465,0.674,0.4415,1.407,0.5921,0.4068,0.545,0.6316,0.949,1.0239,0.7603,1.09,0.4986,0.9366,1.08,1.1534,1.3264,1.8069,1.5454,1.3886,1.6043,1.575,1.421,1.0972,1.0944,1.2239,0.9771,1.1071,1.3361,1.0991,0.5501,0.4731,0.374,0.4596],
-  backgroundColor:["rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)"],
+  backgroundColor:["rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)"],
   borderWidth:0,borderRadius:2}]},
   options:{...base,plugins:{...base.plugins,tooltip:{callbacks:{label:c=>`β=${c.parsed.y.toFixed(3)}`}}},
     scales:{x:{...base.scales.x,ticks:{...base.scales.x.ticks,font:{family:FONT,size:7},maxRotation:72},title:{display:true,text:'종목 (60개, 섹터별)',color:TC,font:{family:FONT,size:11}}},y:{...base.scales.y,title:{display:true,text:'β 추정값',color:TC,font:{family:FONT,size:11}}}}}
@@ -478,10 +416,10 @@ const sX=[0.2,2.2],sY=sX.map(x=>g0+g1*x),cY=sX.map(x=>rf+erp*x);
 new Chart(document.getElementById('cs-is-chart'),{type:'scatter',
   data:{datasets:[
     {data:[{"x":1.2441,"y":2.3961},{"x":0.9353,"y":2.0237},{"x":1.7723,"y":2.9116},{"x":1.1655,"y":0.0065},{"x":0.7531,"y":-0.3661},{"x":2.0296,"y":4.5906},{"x":2.0449,"y":5.0292},{"x":1.0079,"y":1.3256},{"x":1.2569,"y":1.828},{"x":1.2372,"y":1.5022},{"x":0.5465,"y":0.7423},{"x":0.6594,"y":1.2394},{"x":0.7429,"y":1.8078},{"x":0.6816,"y":1.3972},{"x":0.4169,"y":1.6656},{"x":0.6537,"y":1.1746},{"x":0.7459,"y":0.3056},{"x":0.4343,"y":0.7472},{"x":1.3522,"y":1.7686},{"x":0.4848,"y":0.9108},{"x":1.1201,"y":0.9369},{"x":1.4152,"y":0.7969},{"x":1.391,"y":1.0909},{"x":1.3305,"y":1.4429},{"x":1.1693,"y":0.0463},{"x":1.302,"y":1.1031},{"x":1.1465,"y":1.1324},{"x":0.674,"y":0.9399},{"x":0.4415,"y":1.8701},{"x":1.407,"y":0.6055},{"x":0.5921,"y":0.9717},{"x":0.4068,"y":1.1918},{"x":0.545,"y":0.9294},{"x":0.6316,"y":1.063},{"x":0.949,"y":1.3031},{"x":1.0239,"y":2.0609},{"x":0.7603,"y":1.8221},{"x":1.09,"y":1.4835},{"x":0.4986,"y":0.3952},{"x":0.9366,"y":1.513},{"x":1.08,"y":1.3922},{"x":1.1534,"y":1.3999},{"x":1.3264,"y":2.3519},{"x":1.8069,"y":1.0639},{"x":1.5454,"y":1.5801},{"x":1.3886,"y":1.109},{"x":1.6043,"y":1.9004},{"x":1.575,"y":2.2623},{"x":1.421,"y":0.2928},{"x":1.0972,"y":1.0516},{"x":1.0944,"y":1.3125},{"x":1.2239,"y":0.0511},{"x":0.9771,"y":-0.6049},{"x":1.1071,"y":1.3224},{"x":1.3361,"y":0.0925},{"x":1.0991,"y":2.2083},{"x":0.5501,"y":1.0275},{"x":0.4731,"y":1.6491},{"x":0.374,"y":0.8335},{"x":0.4596,"y":1.2061}],
-    backgroundColor:["rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)"],
+    backgroundColor:["rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)"],
     pointRadius:5,pointHoverRadius:7},
-    {data:sX.map((x,i)=>({'x':x,'y':sY[i]})),type:'line',borderColor:'#92400e',borderWidth:1.8,pointRadius:0,fill:false,borderDash:[5,3],label:'IS 실증 SML'},
-    {data:sX.map((x,i)=>({'x':x,'y':cY[i]})),type:'line',borderColor:'#5b8c5a',borderWidth:1.5,pointRadius:0,fill:false,borderDash:[8,4],label:'CAPM SML'}
+    {data:sX.map((x,i)=>({'x':x,'y':sY[i]})),type:'line',borderColor:'#2a4592',borderWidth:1.8,pointRadius:0,fill:false,borderDash:[5,3],label:'IS 실증 SML'},
+    {data:sX.map((x,i)=>({'x':x,'y':cY[i]})),type:'line',borderColor:'#168a7c',borderWidth:1.5,pointRadius:0,fill:false,borderDash:[8,4],label:'CAPM SML'}
   ]},
   options:{...base,interaction:{mode:'point',intersect:true},
     plugins:{...base.plugins,
@@ -494,15 +432,15 @@ new Chart(document.getElementById('cs-is-chart'),{type:'scatter',
 });
 
 const od=[{"x":1.5285,"y":2.2902,"name":"AAPL"},{"x":1.2306,"y":2.2022,"name":"MSFT"},{"x":2.038,"y":8.0769,"name":"NVDA"},{"x":1.4526,"y":5.3178,"name":"META"},{"x":1.0548,"y":2.1078,"name":"INTC"},{"x":2.2862,"y":4.474,"name":"AMD"},{"x":2.3009,"y":5.0104,"name":"TSLA"},{"x":1.3006,"y":3.2157,"name":"ORCL"},{"x":1.5408,"y":1.7768,"name":"QCOM"},{"x":1.5218,"y":0.5548,"name":"ADBE"},{"x":0.8555,"y":0.8139,"name":"JNJ"},{"x":0.9644,"y":-1.379,"name":"PFE"},{"x":1.0449,"y":-0.6649,"name":"UNH"},{"x":0.9858,"y":0.6862,"name":"ABT"},{"x":0.7305,"y":0.2845,"name":"MRK"},{"x":0.9589,"y":1.1044,"name":"AMGN"},{"x":1.0479,"y":1.0952,"name":"MDT"},{"x":0.7472,"y":-0.1685,"name":"BMY"},{"x":1.6328,"y":2.4796,"name":"ISRG"},{"x":0.7959,"y":1.4416,"name":"GILD"},{"x":1.4089,"y":2.8394,"name":"JPM"},{"x":1.6936,"y":1.8922,"name":"BAC"},{"x":1.6702,"y":3.1007,"name":"GS"},{"x":1.6118,"y":2.6476,"name":"MS"},{"x":1.4563,"y":2.7895,"name":"WFC"},{"x":1.5843,"y":1.5678,"name":"BLK"},{"x":1.4343,"y":2.9203,"name":"AXP"},{"x":0.9785,"y":1.5145,"name":"TRV"},{"x":0.7542,"y":1.9268,"name":"PGR"},{"x":1.6856,"y":3.2097,"name":"COF"},{"x":0.8995,"y":0.5835,"name":"KO"},{"x":0.7207,"y":0.1645,"name":"PG"},{"x":0.854,"y":2.6399,"name":"WMT"},{"x":0.9375,"y":0.6738,"name":"MCD"},{"x":1.2437,"y":0.635,"name":"HD"},{"x":1.316,"y":-0.5333,"name":"TGT"},{"x":1.0617,"y":2.0536,"name":"COST"},{"x":1.3798,"y":-1.1569,"name":"NKE"},{"x":0.8093,"y":0.3052,"name":"CL"},{"x":1.2318,"y":-1.4875,"name":"EL"},{"x":1.3702,"y":0.6763,"name":"XOM"},{"x":1.441,"y":0.094,"name":"CVX"},{"x":1.6079,"y":-0.1562,"name":"COP"},{"x":2.0714,"y":-0.3777,"name":"SLB"},{"x":1.8191,"y":-0.0306,"name":"EOG"},{"x":1.6678,"y":1.1917,"name":"PSX"},{"x":1.876,"y":1.304,"name":"VLO"},{"x":1.8476,"y":1.4682,"name":"MPC"},{"x":1.6991,"y":0.7905,"name":"BA"},{"x":1.3867,"y":0.1971,"name":"HON"},{"x":1.3841,"y":2.9896,"name":"CAT"},{"x":1.509,"y":5.3815,"name":"GE"},{"x":1.2709,"y":1.9575,"name":"MMM"},{"x":1.3963,"y":-0.8911,"name":"UPS"},{"x":1.6172,"y":1.9005,"name":"FDX"},{"x":1.3885,"y":0.5678,"name":"DE"},{"x":0.859,"y":0.0339,"name":"AMT"},{"x":0.7847,"y":0.3886,"name":"NEE"},{"x":0.6891,"y":0.7787,"name":"DUK"},{"x":0.7717,"y":0.9692,"name":"SO"}];
-const oc=["rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(44,95,138,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(91,140,90,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(139,26,26,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(138,107,44,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(196,144,122,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(122,75,140,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)","rgba(128,96,80,0.82)"];
+const oc=["rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(214,106,36,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(22,138,124,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(200,56,72,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(201,148,26,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(128,152,212,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(133,83,184,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)","rgba(110,122,140,0.82)"];
 const aO=-1.0276,de=1.8925,deT=2.856;
 const pMn=Math.min(...od.map(d=>d.x))-0.05,pMx=Math.max(...od.map(d=>d.x))+0.05;
 new Chart(document.getElementById('oos-scatter'),{type:'scatter',
   data:{datasets:[
     {data:od.map(d=>({'x':d.x,'y':d.y})),backgroundColor:oc,pointRadius:5,pointHoverRadius:7},
-    {data:[{x:pMn,y:aO+de*pMn},{x:pMx,y:aO+de*pMx}],type:'line',borderColor:'#92400e',borderWidth:2,pointRadius:0,fill:false,label:`δ=${de.toFixed(3)} (IS 실증)`},
-    {data:[{x:pMn,y:aO+deT*pMn},{x:pMx,y:aO+deT*pMx}],type:'line',borderColor:'#5b8c5a',borderWidth:1.6,borderDash:[3,2],pointRadius:0,fill:false,label:`δ=${deT.toFixed(3)} (CAPM 이론)`},
-    {data:[{x:pMn,y:aO+pMn},{x:pMx,y:aO+pMx}],type:'line',borderColor:'#a8a29e',borderWidth:1.3,borderDash:[6,3],pointRadius:0,fill:false,label:'δ=1 기준'}
+    {data:[{x:pMn,y:aO+de*pMn},{x:pMx,y:aO+de*pMx}],type:'line',borderColor:'#2a4592',borderWidth:2,pointRadius:0,fill:false,label:`δ=${de.toFixed(3)} (IS 실증)`},
+    {data:[{x:pMn,y:aO+deT*pMn},{x:pMx,y:aO+deT*pMx}],type:'line',borderColor:'#168a7c',borderWidth:1.6,borderDash:[3,2],pointRadius:0,fill:false,label:`δ=${deT.toFixed(3)} (CAPM 이론)`},
+    {data:[{x:pMn,y:aO+pMn},{x:pMx,y:aO+pMx}],type:'line',borderColor:'#a0a8b4',borderWidth:1.3,borderDash:[6,3],pointRadius:0,fill:false,label:'δ=1 기준'}
   ]},
   options:{...base,interaction:{mode:'point',intersect:true},
     plugins:{legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},filter:it=>it.datasetIndex!==0}},tooltip:{callbacks:{
@@ -514,9 +452,9 @@ new Chart(document.getElementById('oos-scatter'),{type:'scatter',
 
 new Chart(document.getElementById('quint-chart'),{type:'bar',
   data:{labels:["Q1 (Low)","Q2","Q3","Q4","Q5 (High)"],datasets:[
-    {label:'IS SML 예측',data:[0.782,1.033,1.357,1.542,1.887],backgroundColor:'rgba(168,162,158,0.4)',borderColor:'#a8a29e',borderWidth:1,borderRadius:2},
-    {label:'IS 실제',data:[1.097,1.158,1.244,1.166,1.936],backgroundColor:'rgba(78,71,64,0.35)',borderColor:'#78716c',borderWidth:1,borderRadius:2},
-    {label:'OS 실제',data:[0.798,0.707,1.118,2.22,2.509],backgroundColor:['rgba(160,140,120,0.8)','rgba(138,107,44,0.7)','rgba(44,95,138,0.7)','rgba(122,75,140,0.75)','rgba(91,140,90,0.9)'],borderWidth:0,borderRadius:2}
+    {label:'IS SML 예측',data:[0.782,1.033,1.357,1.542,1.887],backgroundColor:'rgba(160,168,180,0.4)',borderColor:'#a0a8b4',borderWidth:1,borderRadius:2},
+    {label:'IS 실제',data:[1.097,1.158,1.244,1.166,1.936],backgroundColor:'rgba(78,71,64,0.35)',borderColor:'#59616e',borderWidth:1,borderRadius:2},
+    {label:'OS 실제',data:[0.798,0.707,1.118,2.22,2.509],backgroundColor:['rgba(160,168,180,0.8)','rgba(201,148,26,0.7)','rgba(214,106,36,0.7)','rgba(133,83,184,0.75)','rgba(22,138,124,0.9)'],borderWidth:0,borderRadius:2}
   ]},
   options:{...base,plugins:{...base.plugins,legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11}}}},scales:{x:{...base.scales.x},y:{...base.scales.y,title:{display:true,text:'월평균수익률 (%)',color:TC,font:{family:FONT,size:11}}}}}
 });
@@ -524,47 +462,30 @@ new Chart(document.getElementById('quint-chart'),{type:'bar',
 new Chart(document.getElementById('cum-chart'),{type:'line',
   data:{labels:["Start","2023-01","2023-02","2023-03","2023-04","2023-05","2023-06","2023-07","2023-08","2023-09","2023-10","2023-11","2023-12","2024-01","2024-02","2024-03","2024-04","2024-05","2024-06","2024-07","2024-08","2024-09","2024-10","2024-11","2024-12","2025-01","2025-02","2025-03","2025-04","2025-05","2025-06","2025-07","2025-08","2025-09","2025-10","2025-11","2025-12"],
   datasets:[
-    {label:'Pred-High (Q5)',data:[0,14.324,13.671,16.143,11.648,15.148,24.508,38.215,34.38,32.056,25.636,38.368,49.199,50.976,58.072,71.071,61.405,65.78,69.479,75.363,70.577,69.09,66.785,85.539,76.186,82.448,78.482,69.694,61.288,79.411,94.956,103.547,113.633,120.84,133.794,128.499,132.034],borderColor:'#5b8c5a',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
-    {label:'High-Beta',data:[0,8.779,6.182,9.548,9.777,8.439,16.744,23.529,19.552,15.892,11.723,22.159,29.782,30.501,35.715,43.611,37.124,41.108,43.938,48.223,49.613,51.914,49.22,60.105,51.938,58.675,57.632,50.203,43.476,52.999,62.651,65.335,70.892,75.403,82.055,81.568,83.565],borderColor:'#92400e',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
-    {label:'Beta-Neutral',data:[0,5.65,2.189,5.334,6.723,3.311,10.01,14.65,11.111,7.516,5.067,13.557,19.722,20.609,24.191,30.884,25.125,28.928,30.602,35.221,38.144,40.488,37.672,45.78,37.897,44.063,45.72,40.273,34.495,40.484,47.205,48.068,53.051,56.282,59.791,61.934,62.497],borderColor:'#2c5f8a',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
-    {label:'Low-Beta',data:[0,3.285,-0.486,2.745,4.658,0.246,5.76,8.837,5.774,2.256,1.059,7.955,12.99,14.167,16.692,22.569,17.403,21.188,22.095,27.049,31.162,33.575,30.656,37.074,29.412,34.762,38.162,34.512,29.437,33.029,37.369,37.166,41.807,44.289,46.267,50.217,49.756],borderColor:'#8a6b2c',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
-    {label:'Pred-Low (Q1)',data:[0,-2.104,-5.889,-2.211,0.103,-5.755,-2.421,-2.816,-4.59,-8.396,-6.163,-3.504,-1.298,0.466,1.369,6.39,2.749,7.567,7.243,13.537,21.167,23.672,20.928,25.127,17.528,20.398,27.517,28.031,24.872,24.381,23.211,21.655,24.783,25.173,24.481,32.084,30.541],borderColor:'#c4907a',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
-    {label:'EW',data:[0,6.093,2.75,5.926,7.157,4.031,10.949,15.879,12.281,8.675,5.998,14.751,21.113,21.978,25.778,32.632,26.775,30.604,32.431,37.01,39.733,42.073,39.272,47.751,39.826,46.07,47.377,41.665,35.758,42.222,49.333,50.433,55.495,58.894,62.809,64.622,65.37],borderColor:'#78716c',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false,tension:0.2},
-    {label:'S&P500',data:[0,6.175,3.403,7.027,8.594,8.864,15.91,19.52,17.402,11.683,9.228,18.969,24.23,26.205,32.733,36.85,31.155,37.453,42.219,43.829,47.113,50.084,48.599,57.114,53.187,57.326,55.085,46.161,45.046,53.97,61.608,65.11,68.258,74.201,78.153,78.385,78.291],borderColor:'#1c1917',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false,tension:0.2}
+    {label:'Pred-High (Q5)',data:[0,14.324,13.671,16.143,11.648,15.148,24.508,38.215,34.38,32.056,25.636,38.368,49.199,50.976,58.072,71.071,61.405,65.78,69.479,75.363,70.577,69.09,66.785,85.539,76.186,82.448,78.482,69.694,61.288,79.411,94.956,103.547,113.633,120.84,133.794,128.499,132.034],borderColor:'#168a7c',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
+    {label:'High-Beta',data:[0,8.779,6.182,9.548,9.777,8.439,16.744,23.529,19.552,15.892,11.723,22.159,29.782,30.501,35.715,43.611,37.124,41.108,43.938,48.223,49.613,51.914,49.22,60.105,51.938,58.675,57.632,50.203,43.476,52.999,62.651,65.335,70.892,75.403,82.055,81.568,83.565],borderColor:'#2a4592',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
+    {label:'Beta-Neutral',data:[0,5.65,2.189,5.334,6.723,3.311,10.01,14.65,11.111,7.516,5.067,13.557,19.722,20.609,24.191,30.884,25.125,28.928,30.602,35.221,38.144,40.488,37.672,45.78,37.897,44.063,45.72,40.273,34.495,40.484,47.205,48.068,53.051,56.282,59.791,61.934,62.497],borderColor:'#d66a24',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
+    {label:'Low-Beta',data:[0,3.285,-0.486,2.745,4.658,0.246,5.76,8.837,5.774,2.256,1.059,7.955,12.99,14.167,16.692,22.569,17.403,21.188,22.095,27.049,31.162,33.575,30.656,37.074,29.412,34.762,38.162,34.512,29.437,33.029,37.369,37.166,41.807,44.289,46.267,50.217,49.756],borderColor:'#c9941a',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
+    {label:'Pred-Low (Q1)',data:[0,-2.104,-5.889,-2.211,0.103,-5.755,-2.421,-2.816,-4.59,-8.396,-6.163,-3.504,-1.298,0.466,1.369,6.39,2.749,7.567,7.243,13.537,21.167,23.672,20.928,25.127,17.528,20.398,27.517,28.031,24.872,24.381,23.211,21.655,24.783,25.173,24.481,32.084,30.541],borderColor:'#8098d4',borderWidth:2,pointRadius:0,fill:false,tension:0.2},
+    {label:'EW',data:[0,6.093,2.75,5.926,7.157,4.031,10.949,15.879,12.281,8.675,5.998,14.751,21.113,21.978,25.778,32.632,26.775,30.604,32.431,37.01,39.733,42.073,39.272,47.751,39.826,46.07,47.377,41.665,35.758,42.222,49.333,50.433,55.495,58.894,62.809,64.622,65.37],borderColor:'#59616e',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false,tension:0.2},
+    {label:'S&P500',data:[0,6.175,3.403,7.027,8.594,8.864,15.91,19.52,17.402,11.683,9.228,18.969,24.23,26.205,32.733,36.85,31.155,37.453,42.219,43.829,47.113,50.084,48.599,57.114,53.187,57.326,55.085,46.161,45.046,53.97,61.608,65.11,68.258,74.201,78.153,78.385,78.291],borderColor:'#1b1e23',borderWidth:1.5,borderDash:[6,3],pointRadius:0,fill:false,tension:0.2}
   ]},
   options:{...base,plugins:{...base.plugins,legend:{display:true,position:'top',labels:{color:TC,font:{family:FONT,size:11},boxWidth:18,padding:8}}},
     scales:{x:{...base.scales.x,ticks:{...base.scales.x.ticks,maxTicksLimit:9}},y:{...base.scales.y,title:{display:true,text:'누적수익률 (%)',color:TC,font:{family:FONT,size:11}}}}}
 });
 
 const pL=["Pred-High","High-Beta","S&P500","EW","Beta-Neutral","Alpha-Long","Low-Beta","Pred-Low","Min-Var"];
-const pC=["#5b8c5a","#92400e","#1c1917","#78716c","#2c5f8a","#7a4b8c","#8a6b2c","#c4907a","#a8a29e"];
+const pC=["#168a7c","#2a4592","#1b1e23","#59616e","#d66a24","#8553b8","#c9941a","#8098d4","#a0a8b4"];
 new Chart(document.getElementById('cagr-bar'),{type:'bar',
   data:{labels:pL,datasets:[{data:[32.39,22.44,21.26,18.25,17.57,15.83,14.41,9.29,10.38],backgroundColor:pC,borderRadius:2,borderWidth:0}]},
   options:{...base,indexAxis:'y',plugins:{...base.plugins,tooltip:{callbacks:{label:c=>`${c.parsed.x.toFixed(2)}%`}}},scales:{x:{...base.scales.x,ticks:{...base.scales.x.ticks,callback:v=>`${v}%`}},y:{...base.scales.y,ticks:{...base.scales.y.ticks,font:{family:FONT,size:10}}}}}
 });
 new Chart(document.getElementById('jensen-bar'),{type:'bar',
-  data:{labels:pL,datasets:[{data:[0.554,-1.770,0,-2.897,-3.082,-4.573,-3.569,-2.410,-1.411],backgroundColor:[0.554,-1.770,0,-2.897,-3.082,-4.573,-3.569,-2.410,-1.411].map(v=>v>0?'rgba(91,140,90,0.85)':v===0?'rgba(168,162,158,0.5)':'rgba(146,64,14,0.7)'),borderRadius:2,borderWidth:0}]},
+  data:{labels:pL,datasets:[{data:[0.554,-1.770,0,-2.897,-3.082,-4.573,-3.569,-2.410,-1.411],backgroundColor:[0.554,-1.770,0,-2.897,-3.082,-4.573,-3.569,-2.410,-1.411].map(v=>v>0?'rgba(22,138,124,0.85)':v===0?'rgba(160,168,180,0.5)':'rgba(42,69,146,0.7)'),borderRadius:2,borderWidth:0}]},
   options:{...base,indexAxis:'y',plugins:{...base.plugins,tooltip:{callbacks:{label:c=>`${c.parsed.x.toFixed(3)}%`}}},scales:{x:{...base.scales.x,ticks:{...base.scales.x.ticks,callback:v=>`${v}%`}},y:{...base.scales.y,ticks:{...base.scales.y.ticks,font:{family:FONT,size:10}}}}}
 });
 
-// 드롭다운
-const tagBtn=document.getElementById('tag-btn');
-const treeDrop=document.getElementById('tree-drop');
-const overlay=document.getElementById('overlay');
-tagBtn.addEventListener('click',e=>{e.stopPropagation();const open=treeDrop.classList.toggle('open');tagBtn.classList.toggle('open',open);overlay.classList.toggle('show',open);});
-overlay.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-document.addEventListener('click',()=>{treeDrop.classList.remove('open');tagBtn.classList.remove('open');overlay.classList.remove('show');});
-
-// TOC 활성화
-const tocItems=document.querySelectorAll('.toc-item');
-const sections=document.querySelectorAll('h2[id],h3[id]');
-window.addEventListener('scroll',()=>{
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-80)cur=s.id;});
-  tocItems.forEach(item=>{const href=item.getAttribute('href')||'';item.classList.toggle('on',href==='#'+cur);});
-});
-
-// 수식 렌더링 (KaTeX)
+// 수식
 renderMathInElement(document.body,{
   delimiters:[
     {left:'\\(',right:'\\)',display:false},
@@ -573,6 +494,7 @@ renderMathInElement(document.body,{
 });
 </script>
 <script src="../../footnotes.js"></script>
+<script>Site.foot()</script>
 <script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

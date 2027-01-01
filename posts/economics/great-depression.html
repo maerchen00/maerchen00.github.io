@@ -1,92 +1,29 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>오스트리아 학파는 대공황을 어떻게 설명하는가</title>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;500&family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../common.css" />
-  <link rel="stylesheet" href="../../article.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <style>
-    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
-    .chart-box { background: var(--bg); border-radius: 2px; padding: 0.8rem 0.9rem 0.6rem; }
-    .chart-label { font-family: var(--sans); font-size: 0.65rem; color: var(--ink-muted); margin-bottom: 0.4rem; }
-    .chart-val { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; color: var(--accent); line-height: 1.2; margin-bottom: 0.5rem; }
-    .chart-box canvas { width: 100% !important; }
-    .pie-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-    .pie-box { background: var(--bg); border-radius: 2px; padding: 0.8rem 0.9rem; display: flex; align-items: center; gap: 1rem; }
-    .pie-box canvas { width: 100px !important; height: 100px !important; flex-shrink: 0; }
-    @media (max-width: 560px) { .chart-grid, .pie-row { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오스트리아 학파는 대공황을 어떻게 설명하는가</title>
+<meta name="description" content="오스트리아 학파 경기변동이론(ABCT)을 통해 1920년대 신용팽창이 어떻게 대공황의 구조적 원인이 되었는지를 검토한다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../../style.css">
+<script src="../../posts.js"></script>
+<script src="../../site.js"></script>
 </head>
-<body>
+<body data-post="great-depression">
+<div class="ly">
+<aside class="sd" id="sd"></aside>
+<script>Site.sidebar()</script>
+<main class="mi ap">
+<div>
+<header class="ph">
+<h1>오스트리아 학파는 대공황을 어떻게 설명하는가</h1>
+<p class="post-sub">오스트리아 학파 경기변동이론으로 본 1929년</p>
+</header>
+<script>Site.head()</script>
 
-<div class="overlay" id="overlay"></div>
-
-<nav class="nav">
-  <div class="nav-logo">무제</div>
-  <div class="nav-right">
-    <a class="nav-back" href="../../index.html">← 목록으로</a>
-    <span class="nav-tag" id="tag-btn">Economics ▾
-      <div class="tree-drop" id="tree-drop" onclick="event.stopPropagation()">
-        <div class="td-item d1">Economics</div>
-        <a class="td-item d2 active" href="great-depression.html">오스트리아 학파는 대공황을 어떻게 설명하는가</a>
-        <a class="td-item d2" href="slutsky-lagrangian.html">슬러츠키 방정식 ① 라그랑주 승수와 유테 헤시안</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Finance</div>
-        <a class="td-item d2" href="../finance/capm-report.html">CAPM SML의 OOS 설명력 검정</a>
-        <a class="td-item d2" href="../finance/volatility-harvesting.html">변동성 수확</a>
-        <a class="td-item d2" href="../finance/leverage-rebalancing.html">레버리지 리밸런싱 설계</a>
-        <a class="td-item d2" href="../finance/grid-search.html">리밸런싱 파라미터 그리드서치</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Math</div>
-        <a class="td-item d2" href="../math/gbm-verification.html">기하 브라운 운동 실증검증</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Club</div>
-        <a class="td-item d2" href="../club/portfolio-report.html">개인 포트폴리오 보고서</a>
-        <a class="td-item d2" href="../club/kodex-bank.html">국내 은행주 ETF (KODEX 은행)</a>
-        <a class="td-item d2" href="../club/yield-curve.html">수익률 곡선 분석 및 예측</a>
-        <a class="td-item d2" href="../club/macro-indicators.html">경기지표 분석</a>
-        <a class="td-item d2" href="../club/year-end-macro-report.html">기말 경기 분석 보고서</a>
-        <div class="td-divider"></div>
-        <div class="td-item d1">Portfolio</div>
-        <a class="td-item d2" href="../portfolio.html">포트폴리오 공개</a>
-      </div>
-    </span>
-    <span class="nav-date">2025. 5</span>
-  </div>
-</nav>
-
-<div class="page-wrap">
-
-  <!-- TOC 고정 사이드바 -->
-  <div class="toc-panel">
-    <div class="toc-head">목차</div>
-    <a class="toc-item on" href="#sec-intro">1. 서론</a>
-    <a class="toc-item" href="#sec-abct">2. 왜곡된 금리와 말투자</a>
-    <a class="toc-item" href="#sec-1920">3. 저축을 앞지른 신용</a>
-    <a class="toc-item" href="#sec-trigger">4. 신용팽창의 중단</a>
-    <a class="toc-item" href="#sec-bust">5. 침체의 심화</a>
-    <a class="toc-item sub" href="#sec-debt">⑴ 가계부채</a>
-    <a class="toc-item sub" href="#sec-asset">⑵ 주가 폭락과 디플레이션</a>
-    <a class="toc-item sub" href="#sec-bank">⑶ 은행공황</a>
-    <a class="toc-item" href="#sec-end">6. 결론</a>
-  </div>
-
-  <!-- 본문 -->
-  <div class="post-wrap">
-    <div class="post-header">
-      <div class="post-cat">Economics</div>
-      <h1>오스트리아 학파는 대공황을 어떻게 설명하는가</h1>
-      <p class="post-sub">오스트리아 학파 경기변동이론으로 본 1929년</p>
-      <div class="post-meta">2025. 5</div>
-    </div>
-
-    <div class="post-body">
-    <article>
-
-      <h2 id="sec-intro">1. 서론</h2>
+<article class="tx">
+<h2 id="sec-intro">1. 서론</h2>
 
       <p>1929년 10월 15일, 어빙 피셔(Irving Fisher)는 "주가는 영구적으로 높은 고원에 도달했다(Stock prices have reached what looks like a permanently high plateau)"고 말했다. 1920년대 내내 물가가 안정되고 실업률이 낮았으며, 자동차·라디오·전기제품의 보급으로 미국 가정의 생활 수준도 크게 높아진 시기였다. 연방준비제도가 통화를 안정적으로 관리하는 한 심각한 경기침체는 재발하지 않는다는 믿음이 경제학계 전반에 퍼져 있었고, 피셔의 발언도 이러한 지표와 믿음에 근거했다.</p>
 
@@ -96,7 +33,7 @@
 
       <p>두 진단은 1920년대의 호황을 서로 다르게 읽는다. 물가를 기준으로 삼으면 1929년은 안정된 경제를 덮친 뜻밖의 충격이지만, 신용을 기준으로 삼으면 안정되어 보였던 호황 자체가 설명의 대상이 된다. 그렇다면 물가가 오르지 않는 동안 경제의 어느 곳에서 왜곡이 쌓이고 있었는가. 또 호황기의 왜곡만으로 10년 넘게 이어진 침체까지 설명할 수 있는가. 앞의 물음은 1920년대의 신용과 투자 자료에서, 뒤의 물음은 폭락 이후 가계와 은행에서 벌어진 일에서 답을 찾아야 한다.</p>
 
-      <h2 id="sec-abct">2. 오스트리아 학파 경기변동이론: 왜곡된 금리와 말투자</h2>
+<h2 id="sec-abct">2. 오스트리아 학파 경기변동이론: 왜곡된 금리와 말투자</h2>
 
       <p>오스트리아 학파 경기변동이론(Austrian Business Cycle Theory, ABCT)은 금리를 저축과 투자를 조율하는 신호로 본다. 자유로운 시장에서 금리는 현재 소비와 미래 소비 사이의 선택, 즉 시간선호에 대한 사회 전체의 판단을 반영한다. 저축이 늘면 금리가 내려가고, 기업가는 이를 신호로 삼아 생산 구조를 더 자본집약적이고 장기적인 방향으로 전환한다.</p>
 
@@ -115,10 +52,10 @@
 
       <p>1차 세계대전 이후 미국 경제는 빠르게 회복해 1919년부터 1929년까지 GNP가 연평균 3.4% 성장했고, 소비는 10년간 55% 늘었다. 그러나 같은 시기 은행 신용은 통화량보다 훨씬 빠르게 증가했다. 1921년부터 1929년까지 M1(요구불예금+현금)이 26% 늘어나는 동안 상업은행의 대출은 37%, <strong>은행 투자는 70% 증가했다.</strong><sup>4</sup> 오스트리아 학파의 해석에 따르면 이는 실제 저축이 뒷받침되지 않은 신용이며, 그 결과 낮아진 금리가 평시라면 채산성이 맞지 않았을 장기 투자를 수익성 있어 보이게 만들었다.</p>
 
-      <div class="table-wrap table-center-first">
+      <div class="table-wrap nar table-center-first">
         <p class="table-num">표 1</p>
         <p class="table-caption">상업은행 대출·투자와 통화량 비교 (단위: 십억 달러)</p>
-        <table>
+        <div class="tb"><table>
           <thead><tr><th>연도</th><th>M1</th><th>은행대출</th><th>은행투자</th></tr></thead>
           <tbody>
             <tr><td>1921</td><td>20.9</td><td>26.2</td><td>8.1</td></tr>
@@ -126,8 +63,8 @@
             <tr class="highlight"><td>1929</td><td>26.2</td><td>35.7</td><td>13.7</td></tr>
             <tr><td>증감 ('21→'29)</td><td>+26%</td><td>+37%</td><td>+70%</td></tr>
           </tbody>
-        </table>
-        <p class="table-source">자료: Gordon(1974)</p>
+        </table></div>
+        <p class="note">자료: Gordon(1974)</p>
       </div>
 
       <p>신용이 가장 뚜렷하게 유입된 부문은 주택이었다. 은행과 저축대부조합의 건설 대출이 급증하면서<sup>5</sup> 모기지 부채는 1919년 80억 달러에서 1929년 270억 달러로 세 배 이상 늘었고, 빈 아파트와 분할만 된 채 개발되지 않은 택지가 수년간 방치됐다. 내구소비재 시장에서는 할부금융이 소비를 떠받쳐, 개인 소득 대비 소비자 부채 비율이 1918~1920년 4.5%에서 1929년 9% 이상으로 두 배가 되었으며 1927년에는 미국 신차의 3분의 2 가까이가 할부로 팔렸다.<sup>5</sup></p>
@@ -148,18 +85,18 @@
 
       <p>1929년 소비자의 비모기지 부채는 소득의 9.3%인 76억 달러로, 1939년에야 다시 넘어선 규모였다. 당시 할부 계약은 연체 즉시 제품이 회수되고 이미 납부한 원금까지 잃는 구조여서 채무불이행의 비용이 컸고, 소비자는 할부금을 갚기 위해 다른 지출을 극단적으로 줄였다.<sup>7</sup> 그 결과 1929~1930년 소비지출은 6.2% 감소해, 1920~1921년(−4.6%)과 1937~1938년(−2.2%) 침체 때보다 감소 폭이 컸다. 다만 1930년의 감소분에는 증권 중개수수료의 급감이 포함되어 있어, 이를 제외하면 감소율은 4.6%로 낮아진다.</p>
 
-      <div class="table-wrap table-center-first">
+      <div class="table-wrap nar table-center-first">
         <p class="table-num">표 2</p>
         <p class="table-caption">경기침체 시기별 소비지출 변화 비교</p>
-        <table>
+        <div class="tb"><table>
           <thead><tr><th>시기</th><th>소비지출 변화율</th></tr></thead>
           <tbody>
-            <tr><td>1920–1921<br><span style="font-size:0.65rem;color:var(--accent-muted);">(1차 대전 전후 불황)</span></td><td>−4.6%</td></tr>
-            <tr class="highlight"><td>1929–1930<br><span style="font-size:0.65rem;color:var(--accent-muted);">(대공황 초기)</span></td><td>−6.2%</td></tr>
-            <tr><td>1937–1938<br><span style="font-size:0.65rem;color:var(--accent-muted);">(루스벨트 침체)</span></td><td>−2.2%</td></tr>
+            <tr><td>1920–1921 <span class="dim">(1차 대전 전후 불황)</span></td><td>−4.6%</td></tr>
+            <tr class="highlight"><td>1929–1930 <span class="dim">(대공황 초기)</span></td><td>−6.2%</td></tr>
+            <tr><td>1937–1938 <span class="dim">(루스벨트 침체)</span></td><td>−2.2%</td></tr>
           </tbody>
-        </table>
-        <p class="table-source">자료: Olney(1999), 표 IV</p>
+        </table></div>
+        <p class="note">자료: Olney(1999), 표 IV</p>
       </div>
 
       <h3 id="sec-asset">⑵ 주가 폭락과 디플레이션: 소득 불확실성과 순자산 감소</h3>
@@ -168,10 +105,10 @@
 
       <p>디플레이션은 가계의 재무 상태를 추가로 악화시켰다. 명목 부채가 그대로여도 물가가 내려가면 실질 상환 부담은 커지며, 실질 가계부채는 1929년 653억 달러에서 1930년 781억 달러로 약 20% 증가했다.<sup>9</sup> 같은 기준의 가계 순자산은 1929년 8,441억 달러에서 1933년 7,527억 달러로 약 11% 감소해, <strong>부채 부담이 늘고 자산이 줄어드는 충격이 동시에 소비를 제약했다.</strong></p>
 
-      <div class="table-wrap table-center-first">
+      <div class="table-wrap nar table-center-first">
         <p class="table-num">표 3</p>
         <p class="table-caption">가계부채 및 순자산 추이 (단위: 10억 달러, 1958년 불변가격)</p>
-        <table>
+        <div class="tb"><table>
           <thead><tr><th>연도</th><th>가계부채</th><th>금융자산</th><th>가계 순자산</th></tr></thead>
           <tbody>
             <tr><td>1929</td><td>65.3</td><td>637.8</td><td>844.1</td></tr>
@@ -180,8 +117,8 @@
             <tr><td>1932</td><td>81.0</td><td>533.7</td><td>755.1</td></tr>
             <tr class="highlight"><td>1933</td><td>75.9</td><td>545.3</td><td>752.7</td></tr>
           </tbody>
-        </table>
-        <p class="table-source">자료: Mishkin(1978)</p>
+        </table></div>
+        <p class="note">자료: Mishkin(1978)</p>
       </div>
 
       <h3 id="sec-bank">⑶ 은행공황: 연준의 방치와 신용 경색</h3>
@@ -195,134 +132,30 @@
       <p>그러나 대공황의 깊이와 기간까지 이 이론만으로 설명하기는 어렵다. 통화주의는 연준이 은행 도산과 통화량 감소를 막지 못한 점을 더 결정적인 원인으로 보고,<sup>10</sup> 케인즈 학파는 총수요 붕괴와 재정정책의 부재를 지적한다. 5장의 2차적 현상 역시 상당 부분 이들 설명과 겹친다. 따라서 오스트리아 학파의 이론은 대공황 전체에 대한 단일한 설명보다는 <strong>위기의 출발점에 대한 설명</strong>으로 볼 때 설득력이 크다.</p>
 
       <div class="footnotes">
-        <p><sup>1</sup> Rothbard, M.N. (1969). <em>Economic Depressions: Their Cause and Cure.</em> Ludwig von Mises Institute.; Ebeling, R.M. (2017). "America's Great Depression and Austrian Business Cycle Theory." <em>The Future of Freedom Foundation.</em></p>
-        <p><sup>2</sup> <em>Monatsberichte des Österreichischen Institutes für Konjunkturforschung</em>, 3(2), 1929년 2월; 3(10), 1929년 10월 26일, 182쪽.</p>
-        <p><sup>3</sup> Herger, N. (2021). "Mr. Hayek and the Classics." <em>Quarterly Journal of Austrian Economics</em>, 24(1), 79–109.</p>
-        <p><sup>4</sup> Gordon, R.A. (1974). <em>Economic Instability and Growth: The American Record.</em> Harper and Row.</p>
-        <p><sup>5</sup> Eichengreen, B. &amp; Mitchener, K. (2004). "The Great Depression as a Credit Boom Gone Wrong." <em>Research in Economic History</em>, 22, 183–237.</p>
-        <p><sup>6</sup> Haberler, G. (1937). <em>Prosperity and Depression.</em> Geneva: League of Nations.; Garrison, R.W. (1996). <em>The Austrian Theory of Trade Cycle and Other Essays.</em> Ludwig von Mises Institute.</p>
-        <p><sup>7</sup> Olney, M.L. (1999). "Avoiding Default: The Role of Credit in the Consumption Collapse of 1930." <em>Quarterly Journal of Economics</em>, 114(1), 319–335.</p>
-        <p><sup>8</sup> Romer, C.D. (1990). "The Great Crash and the Onset of the Great Depression." <em>Quarterly Journal of Economics</em>, 105(3), 597–624.</p>
-        <p><sup>9</sup> Mishkin, F.S. (1978). "The Household Balance Sheet and the Great Depression." <em>Journal of Economic History</em>, 38(4), 918–937.</p>
-        <p><sup>10</sup> Friedman, M. &amp; Schwartz, A.J. (1963). <em>A Monetary History of the United States, 1867–1960.</em> Princeton University Press.</p>
-      </div>
+<section>
+<h3>각주</h3>
+<p><sup>1</sup> Rothbard, M.N. (1969). <em>Economic Depressions: Their Cause and Cure.</em> Ludwig von Mises Institute.; Ebeling, R.M. (2017). "America's Great Depression and Austrian Business Cycle Theory." <em>The Future of Freedom Foundation.</em></p>
+<p><sup>2</sup> <em>Monatsberichte des Österreichischen Institutes für Konjunkturforschung</em>, 3(2), 1929년 2월; 3(10), 1929년 10월 26일, 182쪽.</p>
+<p><sup>3</sup> Herger, N. (2021). "Mr. Hayek and the Classics." <em>Quarterly Journal of Austrian Economics</em>, 24(1), 79–109.</p>
+<p><sup>4</sup> Gordon, R.A. (1974). <em>Economic Instability and Growth: The American Record.</em> Harper and Row.</p>
+<p><sup>5</sup> Eichengreen, B. &amp; Mitchener, K. (2004). "The Great Depression as a Credit Boom Gone Wrong." <em>Research in Economic History</em>, 22, 183–237.</p>
+<p><sup>6</sup> Haberler, G. (1937). <em>Prosperity and Depression.</em> Geneva: League of Nations.; Garrison, R.W. (1996). <em>The Austrian Theory of Trade Cycle and Other Essays.</em> Ludwig von Mises Institute.</p>
+<p><sup>7</sup> Olney, M.L. (1999). "Avoiding Default: The Role of Credit in the Consumption Collapse of 1930." <em>Quarterly Journal of Economics</em>, 114(1), 319–335.</p>
+<p><sup>8</sup> Romer, C.D. (1990). "The Great Crash and the Onset of the Great Depression." <em>Quarterly Journal of Economics</em>, 105(3), 597–624.</p>
+<p><sup>9</sup> Mishkin, F.S. (1978). "The Household Balance Sheet and the Great Depression." <em>Journal of Economic History</em>, 38(4), 918–937.</p>
+<p><sup>10</sup> Friedman, M. &amp; Schwartz, A.J. (1963). <em>A Monetary History of the United States, 1867–1960.</em> Princeton University Press.</p>
+</section>
+</div>
+</article>
 
-    </article>
-
-    <aside class="side-rail">
-      <div class="viz-wrap">
-        <div class="viz-title">대공황의 충격 — 주요 경제 지표 (1929–1933)</div>
-        <div class="chart-grid">
-          <div class="chart-box">
-            <div class="chart-label">실질 GDP (1929 = 100)</div>
-            <div class="chart-val">▾26% 감소</div>
-            <canvas id="gdp-chart" height="90"></canvas>
-          </div>
-          <div class="chart-box">
-            <div class="chart-label">산업생산 지수 (1929 = 100)</div>
-            <div class="chart-val">▾46% 하락</div>
-            <canvas id="ip-chart" height="90"></canvas>
-          </div>
-          <div class="chart-box">
-            <div class="chart-label">실업률 (%)</div>
-            <div class="chart-val">▴21.7%p 상승</div>
-            <canvas id="unemp-chart" height="90"></canvas>
-          </div>
-          <div class="chart-box">
-            <div class="chart-label">다우존스 산업지수 (DJIA)</div>
-            <div class="chart-val">▾89% 하락</div>
-            <canvas id="dow-chart" height="90"></canvas>
-          </div>
-        </div>
-        <div class="pie-row">
-          <div class="pie-box">
-            <canvas id="bank-chart" width="100" height="100"></canvas>
-            <div style="flex:1;">
-              <div class="chart-label" style="margin-bottom:0.6rem;">미국 상업은행 현황 (1929→1933)</div>
-              <div style="display:flex;gap:1.2rem;">
-                <div>
-                  <div style="font-family:var(--sans);font-size:0.62rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.3rem;"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;flex-shrink:0;"></span>감소</div>
-                  <div style="padding-left:1rem;text-align:right;"><div style="font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--accent);line-height:1.1;white-space:nowrap;">10,763개</div><div style="font-family:var(--sans);font-size:0.58rem;color:var(--accent);">43.1%</div></div>
-                </div>
-                <div>
-                  <div style="font-family:var(--sans);font-size:0.62rem;color:var(--ink-muted);display:flex;align-items:center;gap:0.3rem;"><span style="width:7px;height:7px;border-radius:50%;background:var(--ink-dim);display:inline-block;flex-shrink:0;"></span>존속</div>
-                  <div style="padding-left:1rem;text-align:right;"><div style="font-family:var(--serif);font-size:1.1rem;font-weight:600;color:var(--ink-muted);line-height:1.1;white-space:nowrap;">14,207개</div><div style="font-family:var(--sans);font-size:0.58rem;color:var(--ink-muted);">56.9%</div></div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="pie-box" style="flex-direction:column;align-items:flex-start;justify-content:center;gap:0.3rem;">
-            <div class="chart-label">침체 지속</div>
-            <div style="font-family:var(--serif);font-size:2.8rem;font-weight:600;color:var(--accent);line-height:1;">10년</div>
-            <div style="font-family:var(--sans);font-size:0.7rem;color:var(--ink-muted);margin-top:0.3rem;">1930년대 전반에 걸쳐 회복 지연</div>
-          </div>
-        </div>
-        <p class="table-source">자료: BEA·연준(FRED, 연평균), Lebergott(실업률), Historical Statistics of the United States(은행 수)</p>
-      </div>
-    </aside>
-
-    </div>
-  </div>
+<div id="foot"></div>
+</div>
+<nav class="toc" aria-label="목차"><b>목차</b><a href="#sec-intro">1. 서론</a><a href="#sec-abct">2. 왜곡된 금리와 말투자</a><a href="#sec-1920">3. 저축을 앞지른 신용</a><a href="#sec-trigger">4. 신용팽창의 중단</a><a href="#sec-bust">5. 침체의 심화</a><div class="subs"><div><a href="#sec-debt">⑴ 가계부채</a><a href="#sec-asset">⑵ 주가 폭락과 디플레이션</a><a href="#sec-bank">⑶ 은행공황</a></div></div><a href="#sec-end">6. 결론</a></nav>
+</main>
 </div>
 
-<script>
-  const lineOpts = (labels, data, unit='') => ({
-    type: 'line',
-    data: { labels, datasets: [{ data, borderColor: '#92400e', backgroundColor: 'rgba(146,64,14,0.07)', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#92400e', fill: true, tension: 0.3 }] },
-    options: {
-      responsive: true,
-      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y + unit } } },
-      scales: {
-        x: { ticks: { color: '#78716c', font: { size: 10, family: 'Noto Sans KR' }, maxRotation: 0, minRotation: 0 }, grid: { color: '#e7e2d8' }, border: { color: '#e7e2d8' } },
-        y: { ticks: { color: '#78716c', font: { size: 10, family: 'Noto Sans KR' } }, grid: { color: '#e7e2d8' }, border: { color: '#e7e2d8' } }
-      }
-    }
-  });
-  new Chart(document.getElementById('gdp-chart'), lineOpts(['1929','1930','1931','1932','1933'],[100,91.5,85.6,74.6,73.7]));
-  new Chart(document.getElementById('ip-chart'), lineOpts(['1929','1930','1931','1932','1933'],[100,83.1,68.8,53.7,63.6]));
-  new Chart(document.getElementById('unemp-chart'), lineOpts(['1929','1930','1931','1932','1933'],[3.2,8.7,15.9,23.6,24.9],'%'));
-  new Chart(document.getElementById('dow-chart'), lineOpts(["'29.9","'30.3","'30.9","'31.3","'31.9","'32.3","'32.7","'33.3"],[381,273,215,180,100,73,41,66]));
-  new Chart(document.getElementById('bank-chart'), {
-    type: 'doughnut',
-    data: { labels: ['감소','존속'], datasets: [{ data: [10763,14207], backgroundColor: ['#92400e','#a8a29e'], borderWidth: 0, hoverOffset: 4 }] },
-    options: { responsive: false, cutout: '60%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.parsed.toLocaleString() + '개' } } } }
-  });
-
-  // 드롭다운
-  const tagBtn = document.getElementById('tag-btn');
-  const treeDrop = document.getElementById('tree-drop');
-  const overlay = document.getElementById('overlay');
-
-  tagBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const open = treeDrop.classList.toggle('open');
-    tagBtn.classList.toggle('open', open);
-    overlay.classList.toggle('show', open);
-  });
-  overlay.addEventListener('click', () => {
-    treeDrop.classList.remove('open');
-    tagBtn.classList.remove('open');
-    overlay.classList.remove('show');
-  });
-  document.addEventListener('click', () => {
-    treeDrop.classList.remove('open');
-    tagBtn.classList.remove('open');
-    overlay.classList.remove('show');
-  });
-
-  // TOC 활성화
-  const tocItems = document.querySelectorAll('.toc-item');
-  const sections = document.querySelectorAll('h2[id], h3[id]');
-  window.addEventListener('scroll', () => {
-    let cur = '';
-    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 80) cur = s.id; });
-    tocItems.forEach(item => {
-      const href = item.getAttribute('href') || '';
-      item.classList.toggle('on', href === '#' + cur);
-    });
-  });
-</script>
 <script src="../../footnotes.js"></script>
+<script>Site.foot()</script>
 <script data-goatcounter="https://maerchen00.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
