@@ -95,12 +95,12 @@ strong { font-weight: 700; }
 .po article { display: grid; grid-template-columns: minmax(0, 1fr) 208px; gap: 34px; align-items: start; padding: 30px 0; border-bottom: 1px solid var(--rule); }
 .po h2 { font-size: 21px; line-height: 1.45; font-weight: 700; letter-spacing: -.02em; margin: 3px 0 6px; }
 .po h2 a { transition: color .15s; }
-.po article:hover h2 a { color: var(--accent); }
+.po article:has(h2 a:hover, .ta:hover) h2 a { color: var(--accent); }
 .po p { font-size: 15px; line-height: 1.7; color: #474e59; margin-bottom: 13px; }
 /* 시리즈의 편 번호와 예정 글 */
 .mt[data-no]::before { content: attr(data-no); font-weight: 700; color: var(--accent); }
 .soon article { display: block; padding: 20px 0; }
-.soon h2, .soon article:hover h2 { font-size: 18px; color: var(--ink-dim); font-weight: 600; margin: 2px 0 0; }
+.soon h2 { font-size: 18px; color: var(--ink-dim); font-weight: 600; margin: 2px 0 0; }
 .none { padding: 50px 0; color: var(--ink-muted); }
 .mt { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
 .mt b { font-weight: 700; color: var(--c); }
@@ -111,7 +111,7 @@ strong { font-weight: 700; }
 /* 보고서는 표지 첫 장이 보이게 테두리만 두른다 */
 .th.pg::after { content: ''; position: absolute; inset: 0; border: 1px solid #d5dae2; border-radius: inherit; }
 .th.pg img { object-position: left top; }
-a:hover > .th img, article:hover .th img { transform: scale(1.04); }
+a:hover > .th img, .po article:has(h2 a:hover, .ta:hover) .th img { transform: scale(1.04); }
 
 /* ── 글 ── */
 .ap { display: grid; grid-template-columns: minmax(0, 770px) 196px; justify-content: space-between; gap: 40px; }
@@ -322,5 +322,5 @@ canvas { max-width: 100%; }
 /* 운영체제에서 애니메이션을 꺼 둔 경우: 확대 효과와 긴 스크롤 이동만 끈다 */
 @media (prefers-reduced-motion: reduce) {
   .tag, .fl button { animation: none !important; }
-  .tag:active, a:hover > .th img, article:hover .th img { transform: none; }
+  .tag:active, a:hover > .th img, .po article:has(h2 a:hover, .ta:hover) .th img { transform: none; }
 }
