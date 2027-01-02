@@ -185,6 +185,8 @@ canvas { max-width: 100%; }
 .tx th { padding: 7px 12px; font-weight: 600; text-align: right; color: var(--ink); background: var(--bg-card); border-bottom: 1px solid #c8cdd6; vertical-align: bottom; }
 .tx td { padding: 6px 12px; text-align: right; border-bottom: 1px solid #eceef2; }
 .tx th:first-child, .tx td:first-child { text-align: left; }
+.tx th.l, .tx td.l { text-align: left; }
+.tx th.l:last-child, .tx td.l:last-child { padding-left: 40px; }
 .tx table.tight td { white-space: nowrap; }
 .tx table.tight th, .tx table.tight td { padding-left: 7px; padding-right: 7px; font-size: 14px; }
 .tx tr:last-child td { border-bottom: 0; }
@@ -195,8 +197,20 @@ canvas { max-width: 100%; }
 .tx td.sig { font-weight: 700; }
 .tx table.pair td:nth-child(3), .tx table.pair th:nth-child(3) { text-align: left; padding-left: 40px; }
 .tx table.txt th, .tx table.txt td { text-align: left; }
-.tb.tall { max-height: 420px; overflow-y: auto; }
-.tb.tall th { position: sticky; top: 0; z-index: 1; }
+/* 나란히 놓는 긴 표: 섹터마다 한 칸씩, 좌우 줄을 맞춘다 */
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: end; }
+.duo .tb { margin: 0; border-top: 0; border-bottom: 0; }
+.duo .tb:nth-child(-n+2) { border-top: 2px solid var(--ink); margin-top: 10px; }
+.duo .tb:nth-last-child(-n+2) { border-bottom: 1px solid #b6bcc7; }
+.tx .duo table { table-layout: fixed; }
+.duo col:nth-child(1) { width: 24%; } .duo col:nth-child(2) { width: 19%; } .duo col:nth-child(3) { width: 29%; } .duo col:nth-child(4) { width: 28%; }
+.tx .duo th { white-space: nowrap; }
+.tx .duo td { padding-top: 4px; padding-bottom: 4px; }
+.tx .duo .sec td { padding-top: 12px; font-size: 13px; font-weight: 700; }
+.tx .duo th:nth-child(3), .tx .duo td:nth-child(3) { padding-right: 16px; }
+/* 유의성 별표는 숫자 자리 밖에 둔다 */
+.tx td:has(.st) { position: relative; }
+.st { position: absolute; }
 
 /* 접어 두는 표, 모바일 메뉴 */
 .fold { margin: 24px 0; }
@@ -283,6 +297,11 @@ canvas { max-width: 100%; }
   .po .bd { display: contents; }
   .po .hd { grid-column: 1; }
   .po h2 { font-size: 18px; }
+  .duo { grid-template-columns: 1fr; }
+  .duo .tb:nth-child(2) { border-top: 0; margin-top: 0; }
+  .duo .tb:nth-child(2) thead, .duo .tb:last-child .sec { display: none; }
+  .duo .tb:nth-last-child(2) { border-bottom: 0; }
+  .tx .duo .tb:nth-last-child(2) tr:last-child td { border-bottom: 1px solid #eceef2; }
   .po p, .po .tg { grid-column: 1 / -1; margin: 0; }
   .po .ta { grid-column: 2; grid-row: 1; }
   .po .th { aspect-ratio: 1; }
